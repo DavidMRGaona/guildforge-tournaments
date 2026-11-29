@@ -418,8 +418,10 @@ final class RoundsRelationManager extends RelationManager
             // The row as it was when the form opened
             Hidden::make('original'),
 
+            // A number: since Filament 5.12.1 a plain text input refuses a non-string state, even disabled
             TextInput::make('table_number')
                 ->label(__('tournaments::messages.fields.table_number'))
+                ->integer()
                 ->disabled(),
 
             TextInput::make('player1_name')
