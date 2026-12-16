@@ -42,6 +42,8 @@ final class GameProfileResource extends BaseResource
 {
     protected static ?string $model = GameProfileModel::class;
 
+    protected static ?string $recordTitleAttribute = 'name';
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cube';
 
     protected static ?int $navigationSort = 40;
