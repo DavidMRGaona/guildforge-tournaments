@@ -92,7 +92,10 @@ final class TournamentResource extends BaseResource
      */
     public static function getGlobalSearchEloquentQuery(): Builder
     {
-        return parent::getGlobalSearchEloquentQuery()->with('event');
+        /** @var Builder<TournamentModel> $query */
+        $query = parent::getGlobalSearchEloquentQuery();
+
+        return $query->with('event');
     }
 
     /**
