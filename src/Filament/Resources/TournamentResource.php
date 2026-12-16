@@ -36,6 +36,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Modules\Tournaments\Domain\Enums\ByeAssignment;
@@ -67,6 +68,8 @@ final class TournamentResource extends BaseResource
 
     protected static ?int $navigationSort = 20;
 
+    protected static ?string $recordTitleAttribute = 'name';
+
     public static function getNavigationGroup(): string
     {
         return PanelNavigationGroup::Activities->getLabel();
@@ -80,6 +83,34 @@ final class TournamentResource extends BaseResource
     public static function getModelLabel(): string
     {
         return __('tournaments::messages.resource.singular');
+    }
+
+    /**
+     * Same query as the list, plus what the details read.
+     *
+     * @return Builder<TournamentModel>
+     */
+    public static function getGlobalSearchEloquentQuery(): Builder
+    {
+        /** @var Builder<TournamentModel> $query */
+        $query = parent::getGlobalSearchEloquentQuery();
+
+        return $query->with('event');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        if (! $record instanceof TournamentModel) {
+            return [];
+        }
+
+        return array_filter([
+            __('tournaments::messages.resource.fields.event') => $record->event?->title,
+            __('tournaments::messages.fields.status') => $record->status->label(),
+        ]);
     }
 
     public static function getPluralModelLabel(): string
