@@ -10,6 +10,8 @@ use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
 use App\Domain\Mail\Content\MailContentDocument;
 use App\Notifications\Support\EditableMailMessage;
+use App\Notifications\Support\EscapesMarkdown;
+use Closure;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -57,11 +59,11 @@ final class TournamentCancelledNotification extends Notification implements HasM
             'tournament' => $this->tournamentName,
         ]))
             ->greeting(__('tournaments::messages.emails.tournament_cancelled.greeting', [
-                'name' => $this->participantName,
+                'name' => EscapesMarkdown::escape($this->participantName),
             ]))
-            ->line(__('tournaments::messages.emails.tournament_cancelled.intro', [
-                'tournament' => $this->tournamentName,
-            ]));
+            ->line(LiteralLine::of(fn (Closure $value): string => __('tournaments::messages.emails.tournament_cancelled.intro', [
+                'tournament' => $value($this->tournamentName),
+            ])));
 
         if ($this->eventDate !== null) {
             $message->line('**'.__('tournaments::messages.emails.tournament_cancelled.event_date').':** '.$this->eventDate);

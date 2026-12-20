@@ -9,6 +9,7 @@ use App\Application\Mail\Contracts\HasMailSubject;
 use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
 use App\Application\SiteNotifications\DTOs\SiteNotificationGroupDTO;
+use Closure;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -38,6 +39,7 @@ final class MatchResultDisputedNotification extends Notification implements HasM
         private readonly ?string $disputerId = null,
         private readonly ?string $plainDisputerName = null,
         private readonly ?string $plainResult = null,
+        private readonly ?string $plainReason = null,
     ) {}
 
     public function mailCategory(): string
@@ -67,12 +69,13 @@ final class MatchResultDisputedNotification extends Notification implements HasM
         }
 
         $message
-            ->line(__('tournaments::messages.emails.match_result_disputed.intro', [
-                'disputer' => $this->disputerName,
-                'tournament' => $this->tournamentName,
-                'result' => $this->result,
-            ]))
-            ->line('**'.__('tournaments::messages.emails.match_result_disputed.reason').':** '.$this->reason);
+            // Names, result and reason come escaped from the listener; their plain copies for the text part
+            ->line(LiteralLine::of(fn (Closure $value): string => __('tournaments::messages.emails.match_result_disputed.intro', [
+                'disputer' => $value($this->plainDisputerName ?? $this->disputerName, $this->disputerName),
+                'tournament' => $value($this->tournamentName),
+                'result' => $value($this->plainResult ?? $this->result, $this->result),
+            ])))
+            ->line(LiteralLine::of(fn (Closure $value): string => '**'.__('tournaments::messages.emails.match_result_disputed.reason').':** '.$value($this->plainReason ?? $this->reason, $this->reason)));
 
         if ($this->toOrganization) {
             return $message->line(__('tournaments::messages.emails.match_result_disputed.organization'));

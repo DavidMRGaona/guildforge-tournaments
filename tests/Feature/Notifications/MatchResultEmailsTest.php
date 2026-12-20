@@ -80,7 +80,7 @@ final class MatchResultEmailsTest extends ModuleTestCase
         $this->assertStringContainsString(route('tournaments.show', $this->tournament->slug), $mails[0]['text']);
     }
 
-    public function test_the_mail_keeps_escaping_the_names_for_markdown(): void
+    public function test_the_names_stay_text_in_both_parts(): void
     {
         $this->reporter->update(['name' => 'Ana_B']);
         $rival = UserModel::factory()->create(['name' => 'Luis', 'email' => 'luis@example.com']);
@@ -88,8 +88,12 @@ final class MatchResultEmailsTest extends ModuleTestCase
 
         $this->report($match, 20, 15);
 
+        // Escaped for the HTML part, where Markdown would read it; as written in the plain text
         $mails = $this->mails();
-        $this->assertStringContainsString('Gana Ana\_B (20-15)', $mails[0]['text']);
+        $this->assertStringContainsString('Gana Ana_B (20-15)', $mails[0]['html']);
+        $this->assertStringNotContainsString('<em>', $mails[0]['html']);
+        $this->assertStringContainsString('Gana Ana_B (20-15)', $mails[0]['text']);
+        $this->assertStringNotContainsString('\\', $mails[0]['text']);
     }
 
     public function test_trusted_mode_mail_tells_rival_to_talk_to_the_organizer(): void
@@ -134,7 +138,7 @@ final class MatchResultEmailsTest extends ModuleTestCase
         $this->assertSame([], $this->mails());
     }
 
-    public function test_dispute_mails_organizer_and_reporter_with_escaped_reason(): void
+    public function test_dispute_mails_organizer_and_reporter_with_the_reason_as_text(): void
     {
         $rival = UserModel::factory()->create(['name' => 'Luis', 'email' => 'luis@example.com']);
         $match = $this->match($this->entry(['user_id' => $rival->id]));
@@ -149,7 +153,11 @@ final class MatchResultEmailsTest extends ModuleTestCase
         $this->assertEqualsCanonicalizing(['organizacion@example.com', 'ana@example.com'], array_column($mails, 'to'));
         foreach ($mails as $mail) {
             $this->assertStringContainsString('Luis', $mail['text']);
-            $this->assertStringContainsString('Fue \*empate\* \[ver\]', $mail['text']);
+            $this->assertStringContainsString('Fue *empate* [ver](http://evil.example)', $mail['html']);
+            $this->assertStringNotContainsString('href="http://evil.example"', $mail['html']);
+            $this->assertStringNotContainsString('<em>', $mail['html']);
+            $this->assertStringContainsString('Fue *empate* [ver](http://evil.example)', $mail['text']);
+            $this->assertStringNotContainsString('\\', $mail['text']);
         }
     }
 
@@ -187,7 +195,7 @@ final class MatchResultEmailsTest extends ModuleTestCase
     }
 
     /**
-     * @return list<array{to: string, text: string}>
+     * @return list<array{to: string, text: string, html: string}>
      */
     private function mails(): array
     {
@@ -195,7 +203,7 @@ final class MatchResultEmailsTest extends ModuleTestCase
             $email = $message->getOriginalMessage();
             $this->assertInstanceOf(Email::class, $email);
 
-            return ['to' => $email->getTo()[0]->getAddress(), 'text' => (string) $email->getTextBody()];
+            return ['to' => $email->getTo()[0]->getAddress(), 'text' => (string) $email->getTextBody(), 'html' => (string) $email->getHtmlBody()];
         }, $this->transport()->messages()->all()));
     }
 

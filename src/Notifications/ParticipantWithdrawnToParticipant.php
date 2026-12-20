@@ -8,6 +8,8 @@ use App\Application\Mail\Contracts\HasMailCategory;
 use App\Application\Mail\Contracts\HasMailSubject;
 use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
+use App\Notifications\Support\EscapesMarkdown;
+use Closure;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -49,12 +51,12 @@ final class ParticipantWithdrawnToParticipant extends Notification implements Ha
                 'tournament' => $this->tournamentName,
             ]))
             ->greeting(__('tournaments::messages.emails.withdrawal_confirmed.greeting', [
-                'name' => $this->participantName,
+                'name' => EscapesMarkdown::escape($this->participantName),
             ]))
             ->line(__('tournaments::messages.emails.withdrawal_confirmed.intro'))
             ->line(__('tournaments::messages.emails.withdrawal_confirmed.details'));
 
-        $message->line('**'.__('tournaments::messages.emails.withdrawal_confirmed.tournament_name').':** '.$this->tournamentName);
+        $message->line(LiteralLine::of(fn (Closure $value): string => '**'.__('tournaments::messages.emails.withdrawal_confirmed.tournament_name').':** '.$value($this->tournamentName)));
 
         if ($this->eventDate !== null) {
             $message->line('**'.__('tournaments::messages.emails.withdrawal_confirmed.event_date').':** '.$this->eventDate);

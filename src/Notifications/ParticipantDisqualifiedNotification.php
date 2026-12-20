@@ -8,6 +8,8 @@ use App\Application\Mail\Contracts\HasMailCategory;
 use App\Application\Mail\Contracts\HasMailSubject;
 use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
+use App\Notifications\Support\EscapesMarkdown;
+use Closure;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -48,14 +50,15 @@ final class ParticipantDisqualifiedNotification extends Notification implements 
                 'tournament' => $this->tournamentName,
             ]))
             ->greeting(__('tournaments::messages.emails.participant_disqualified.greeting', [
-                'name' => $this->participantName,
+                'name' => EscapesMarkdown::escape($this->participantName),
             ]))
-            ->line(__('tournaments::messages.emails.participant_disqualified.intro', [
-                'tournament' => $this->tournamentName,
-            ]));
+            ->line(LiteralLine::of(fn (Closure $value): string => __('tournaments::messages.emails.participant_disqualified.intro', [
+                'tournament' => $value($this->tournamentName),
+            ])));
 
-        if ($this->reason !== null && $this->reason !== '') {
-            $message->line('**'.__('tournaments::messages.emails.participant_disqualified.reason').':** '.$this->reason);
+        $reason = $this->reason;
+        if ($reason !== null && $reason !== '') {
+            $message->line(LiteralLine::of(static fn (Closure $value): string => '**'.__('tournaments::messages.emails.participant_disqualified.reason').':** '.$value($reason)));
         }
 
         return $message->line(__('tournaments::messages.emails.participant_disqualified.outro'));

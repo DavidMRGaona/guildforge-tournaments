@@ -10,6 +10,8 @@ use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
 use App\Domain\Mail\Content\MailContentDocument;
 use App\Notifications\Support\EditableMailMessage;
+use App\Notifications\Support\EscapesMarkdown;
+use Closure;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -64,11 +66,11 @@ final class TournamentReminderNotification extends Notification implements HasMa
             'tournament' => $this->tournamentName,
             'date' => $this->eventDate,
         ]))
-            ->greeting(__('tournaments::messages.emails.tournament_reminder.greeting', ['name' => $this->participantName]))
-            ->line(__('tournaments::messages.emails.tournament_reminder.intro', [
-                'tournament' => $this->tournamentName,
+            ->greeting(__('tournaments::messages.emails.tournament_reminder.greeting', ['name' => EscapesMarkdown::escape($this->participantName)]))
+            ->line(LiteralLine::of(fn (Closure $value): string => __('tournaments::messages.emails.tournament_reminder.intro', [
+                'tournament' => $value($this->tournamentName),
                 'date' => $this->eventDate,
-            ]));
+            ])));
 
         if ($this->requiresCheckIn) {
             // ?? like isset(): a notification queued before the property existed comes back without it

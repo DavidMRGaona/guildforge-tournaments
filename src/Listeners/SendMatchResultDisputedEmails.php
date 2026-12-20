@@ -75,6 +75,8 @@ final readonly class SendMatchResultDisputedEmails
             // The bell is not Markdown: plain names there
             plainDisputerName: $this->plainNameOf($disputer),
             plainResult: $summary($this->plainNameOf($one), $this->plainNameOf($two)),
+            // The plain text part is not Markdown either: the reason as written
+            plainReason: (string) $report->disputeReason(),
         );
 
         if ($tournament->notificationEmail() !== '') {

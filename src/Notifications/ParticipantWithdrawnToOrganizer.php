@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tournaments\Notifications;
 
+use Closure;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -35,13 +36,13 @@ final class ParticipantWithdrawnToOrganizer extends Notification implements Shou
                 'tournament' => $this->tournamentName,
             ]))
             ->greeting(__('tournaments::messages.emails.withdrawal.greeting'))
-            ->line(__('tournaments::messages.emails.withdrawal.body', [
-                'name' => $this->participantName,
-                'tournament' => $this->tournamentName,
-            ]))
-            ->line(__('tournaments::messages.emails.withdrawal.participant_info', [
-                'email' => $this->participantEmail,
-            ]))
+            ->line(LiteralLine::of(fn (Closure $value): string => __('tournaments::messages.emails.withdrawal.body', [
+                'name' => $value($this->participantName),
+                'tournament' => $value($this->tournamentName),
+            ])))
+            ->line(LiteralLine::of(fn (Closure $value): string => __('tournaments::messages.emails.withdrawal.participant_info', [
+                'email' => $value($this->participantEmail),
+            ])))
             ->line(__('tournaments::messages.emails.withdrawal.remaining', [
                 'count' => $this->remainingParticipants,
             ]));

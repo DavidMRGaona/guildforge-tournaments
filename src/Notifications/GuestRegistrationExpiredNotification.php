@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tournaments\Notifications;
 
+use App\Notifications\Support\EscapesMarkdown;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -46,7 +47,7 @@ final class GuestRegistrationExpiredNotification extends Notification implements
                 'tournament' => $this->tournamentName,
             ]))
             ->greeting(__('tournaments::messages.emails.guest_registration_expired.greeting', [
-                'name' => $this->guestName,
+                'name' => EscapesMarkdown::escape($this->guestName),
             ]))
             ->line(__('tournaments::messages.emails.guest_registration_expired.body'))
             ->line(__('tournaments::messages.emails.guest_registration_expired.rejoin'))

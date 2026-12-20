@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Tournaments\Notifications;
 
 use App\Application\Services\TimezoneServiceInterface;
+use App\Notifications\Support\EscapesMarkdown;
+use Closure;
 use DateTimeImmutable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -41,11 +43,11 @@ final class GuestConfirmationRequestNotification extends Notification implements
                 'tournament' => $this->tournamentName,
             ]))
             ->greeting(__('tournaments::messages.emails.guest_confirmation.greeting', [
-                'name' => $this->guestName,
+                'name' => EscapesMarkdown::escape($this->guestName),
             ]))
-            ->line(__('tournaments::messages.emails.guest_confirmation.body', [
-                'tournament' => $this->tournamentName,
-            ]));
+            ->line(LiteralLine::of(fn (Closure $value): string => __('tournaments::messages.emails.guest_confirmation.body', [
+                'tournament' => $value($this->tournamentName),
+            ])));
 
         if ($this->seatHeld && $this->expiresAt instanceof DateTimeImmutable) {
             $message->line(__('tournaments::messages.emails.guest_confirmation.hold_deadline', [
