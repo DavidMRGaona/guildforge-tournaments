@@ -5,14 +5,14 @@ summary: Consulta la ronda en curso, los emparejamientos, la clasificación y lo
 category: tournaments
 audience: site
 order: 60
-keywords: [mis torneos, mis inscripciones, clasificación, ranking, tabla, posición, puntos, rondas, ronda actual, emparejamientos, contra quién juego, mi rival, mesa, próxima partida, historial, resultados, desempates, buchholz, omw, perfil, ajustes de la cuenta, pestaña torneos, clasificacion]
+keywords: [información para los inscritos, qué traer, mis torneos, mis inscripciones, clasificación, ranking, tabla, posición, puntos, rondas, ronda actual, emparejamientos, contra quién juego, mi rival, mesa, próxima partida, historial, resultados, desempates, buchholz, omw, perfil, ajustes de la cuenta, pestaña torneos, clasificacion]
 related: [tournaments.overview, tournaments.report-result, tournaments.check-in]
 ---
 Todo lo que pasa en un torneo está en su página: quién se ha inscrito, la ronda que se está jugando y la clasificación. Tus propios torneos están reunidos en **Mis torneos**.
 
 ## La página del torneo
 
-Arriba ves el estado del torneo, los **Participantes** inscritos (y el máximo, si lo hay) y las **Plazas disponibles**. Después:
+Arriba ves el estado del torneo, los **Participantes** inscritos (y el máximo, si lo hay) y las **Plazas disponibles**. Si estás inscrito o lo organizas, debajo sale **Información para los inscritos**, cuando la organización ha escrito algo: qué traer, a qué hora llegar, el formato de la lista. Nadie más la ve, y te llega también en los correos de inscripción, aprobación y recordatorio. Después:
 
 - **Durante la inscripción**: si el torneo lo muestra, la lista de **Participantes inscritos**.
 - **Cuando empieza**: la **Ronda actual**, un recuadro «Ronda … en curso» con las partidas que ya tienen resultado y, si juegas, **Tu partida**.

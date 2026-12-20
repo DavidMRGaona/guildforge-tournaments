@@ -8,16 +8,23 @@ use App\Application\Mail\Contracts\HasMailCategory;
 use App\Application\Mail\Contracts\HasMailSubject;
 use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
+use App\Domain\Mail\Content\MailContentDocument;
+use App\Notifications\Support\EditableMailMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Tournaments\Application\DTOs\Response\TournamentResponseDTO;
+use Modules\Tournaments\Application\Services\TournamentQueryServiceInterface;
+use Modules\Tournaments\Notifications\Concerns\BuildsEditableTournamentMail;
 use Modules\Tournaments\Notifications\Concerns\NoticesTournamentOnTheSite;
+use Modules\Tournaments\Notifications\EditableMails\TournamentCancelledEditableMail;
+use Modules\Tournaments\Notifications\EditableMails\TournamentMailSample;
 use Modules\Tournaments\TournamentsServiceProvider;
 
 final class TournamentCancelledNotification extends Notification implements HasMailCategory, HasMailSubject, HasSiteNotification, ShouldQueue
 {
+    use BuildsEditableTournamentMail;
     use NoticesTournamentOnTheSite;
     use Queueable;
 
@@ -43,10 +50,12 @@ final class TournamentCancelledNotification extends Notification implements HasM
 
     public function toMail(object $notifiable): MailMessage
     {
-        $message = (new MailMessage)
-            ->subject(__('tournaments::messages.emails.tournament_cancelled.subject', [
-                'tournament' => $this->tournamentName,
-            ]))
+        // The tournament's link is offered with the others, although this mail has no buttons
+        $content = $this->editableContent(TournamentCancelledEditableMail::KEY, $this->tournamentValues($this->eventDate, $this->tournamentSlug()));
+
+        $message = EditableMailMessage::subject(new MailMessage, $content, __('tournaments::messages.emails.tournament_cancelled.subject', [
+            'tournament' => $this->tournamentName,
+        ]))
             ->greeting(__('tournaments::messages.emails.tournament_cancelled.greeting', [
                 'name' => $this->participantName,
             ]))
@@ -58,7 +67,37 @@ final class TournamentCancelledNotification extends Notification implements HasM
             $message->line('**'.__('tournaments::messages.emails.tournament_cancelled.event_date').':** '.$this->eventDate);
         }
 
-        return $message->line(__('tournaments::messages.emails.tournament_cancelled.outro'));
+        // Only text: the association's text in place of the closing line it replaces, and a sign-off
+        EditableMailMessage::body($message, $content, static fn (MailMessage $mail): MailMessage => $mail
+            ->line(__('tournaments::messages.emails.tournament_cancelled.outro')));
+
+        return EditableMailMessage::signOff($message, $content, static fn (MailMessage $mail): MailMessage => $mail);
+    }
+
+    /**
+     * The mail as the panel's preview shows it: a sample tournament and this unsaved content.
+     */
+    public static function preview(?MailContentDocument $document): self
+    {
+        $sample = TournamentMailSample::make();
+
+        return (new self($sample->name, $sample->tournament, $sample->date))->previewing($document);
+    }
+
+    /**
+     * The tournament's address for its placeholder, read now: a cancelled tournament keeps its page.
+     * Null (the list of tournaments) for a notification queued before it knew the tournament.
+     */
+    private function tournamentSlug(): ?string
+    {
+        if ($this->previewing) {
+            return TournamentMailSample::SLUG;
+        }
+
+        // ?? like isset(): a notification queued before this property existed comes back without it
+        $tournamentId = $this->tournamentId ?? null;
+
+        return $tournamentId === null ? null : app(TournamentQueryServiceInterface::class)->find($tournamentId)?->slug;
     }
 
     public function toSiteNotification(object $notifiable): ?SiteNotificationDTO

@@ -14,11 +14,30 @@ use Throwable;
 
 /**
  * A tournament deleted before it ended will never end: a surveys module, if any, drops the
- * surveys prepared for its end (core event).
+ * surveys prepared for its end (core event). A change to its «Información para los inscritos» is
+ * logged once committed (tournaments#212).
  */
 final readonly class TournamentObserver implements ShouldHandleEventsAfterCommit
 {
     private const string SUBJECT_TYPE = 'tournaments.tournament';
+
+    /**
+     * Who wrote the information for participants and when (the log's time), never the text: it may
+     * carry contact or access details.
+     */
+    public function created(TournamentModel $tournament): void
+    {
+        if ($tournament->participant_information !== null) {
+            $this->logParticipantInformationChange($tournament);
+        }
+    }
+
+    public function updated(TournamentModel $tournament): void
+    {
+        if ($tournament->wasChanged('participant_information')) {
+            $this->logParticipantInformationChange($tournament);
+        }
+    }
 
     public function deleted(TournamentModel $tournament): void
     {
@@ -29,6 +48,14 @@ final readonly class TournamentObserver implements ShouldHandleEventsAfterCommit
         }
 
         event(new SurveySubjectCancelled(TournamentSurveySubjectSource::TYPE, (string) $tournament->getKey(), now()->toDateTimeImmutable()));
+    }
+
+    private function logParticipantInformationChange(TournamentModel $tournament): void
+    {
+        Log::info('Tournament participant information changed.', [
+            'tournament_id' => (string) $tournament->getKey(),
+            'actor_id' => auth()->id(),
+        ]);
     }
 
     /**

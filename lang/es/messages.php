@@ -367,6 +367,8 @@ return [
     'config' => [
         'organizers' => 'Organización',
         'organizers_help' => 'Quien organiza el torneo. Gestiona sus encuestas desde la web, igual que quien puede editar torneos en el panel.',
+        'participant_information' => 'Información para los inscritos',
+        'participant_information_help' => 'Lo propio de este torneo: formato de la lista, qué traer, a qué hora llegar. Sale en los correos de inscripción, aprobación y recordatorio (también a invitados) y en la página del torneo, solo para quien está inscrito y quien lo organiza. Texto con enlaces, hasta 1.000 caracteres. Se puede cambiar en cualquier momento, también con el torneo publicado.',
         'title' => 'Configuración del torneo',
         'general' => 'General',
         'tournament_enabled' => 'Habilitar torneo',
@@ -884,6 +886,43 @@ return [
             'body' => 'No confirmaste tu inscripción a tiempo y la plaza se ha liberado.',
             'rejoin' => 'Si quedan plazas, puedes volver a apuntarte.',
             'action' => 'Ver el torneo',
+        ],
+        'editable' => [
+            'registration_received' => [
+                'label' => 'Inscripción recibida',
+                'description' => 'A quien se inscribe, cuando su inscripción queda pendiente de que la organización la apruebe.',
+            ],
+            'registration_confirmed' => [
+                'label' => 'Inscripción confirmada',
+                'description' => 'A quien se inscribe, cuando su inscripción queda hecha sin esperar a la organización.',
+            ],
+            'registration_approved' => [
+                'label' => 'Inscripción aprobada',
+                'description' => 'A quien se inscribió, cuando la organización aprueba su inscripción.',
+            ],
+            'reminder' => [
+                'label' => 'Recordatorio del torneo',
+                'description' => 'A cada participante, unas horas antes de que empiece el torneo.',
+            ],
+            'tournament_cancelled' => [
+                'label' => 'Torneo cancelado',
+                'description' => 'A cada participante, cuando la organización cancela el torneo.',
+            ],
+            'placeholders' => [
+                'name' => 'Nombre de quien participa',
+                'tournament' => 'Nombre del torneo',
+                'date' => 'Fecha y hora del evento',
+                'tournament_url' => 'Enlace a la página del torneo',
+            ],
+            'variants' => [
+                'account' => 'Con cuenta',
+                'guest' => 'Invitado',
+            ],
+            'sample' => [
+                'name' => 'Ana',
+                'tournament' => 'Torneo de primavera',
+                'participant_information' => 'Trae tu lista de ejército impresa. Las mesas abren a las 9:30.',
+            ],
         ],
         'withdrawal' => [
             'subject' => 'Cancelación: :tournament',

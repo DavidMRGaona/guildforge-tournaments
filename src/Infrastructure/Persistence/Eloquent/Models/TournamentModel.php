@@ -55,6 +55,7 @@ use Modules\Tournaments\Domain\ValueObjects\TiebreakerDefinition;
  * @property string $notification_email
  * @property bool $self_check_in_allowed
  * @property string|null $random_seed
+ * @property string|null $participant_information
  * @property Carbon|null $registration_opens_at
  * @property Carbon|null $registration_closes_at
  * @property Carbon|null $started_at
@@ -111,6 +112,7 @@ final class TournamentModel extends Model
         'notification_email',
         'self_check_in_allowed',
         'random_seed',
+        'participant_information',
         'registration_opens_at',
         'registration_closes_at',
         'started_at',

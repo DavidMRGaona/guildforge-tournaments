@@ -1,4 +1,5 @@
 import type { StatusColor } from '../utils/statusColors';
+import type { LinkedTextLines } from '@/types/linkedText';
 
 export type TournamentStatus =
     | 'draft'
@@ -299,6 +300,8 @@ export interface TournamentShowProps {
     surveyLinks?: TournamentSurveyLinks | null;
     /** The player's match of the current round, for them only */
     myMatch?: PlayerMatch | null;
+    /** «Información para los inscritos»: its lines for participants and organizers, empty for anybody else */
+    participantInformation: LinkedTextLines;
 }
 
 /** A survey of the tournament one person can reach, through the core's survey links contract */

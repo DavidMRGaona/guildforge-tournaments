@@ -8,16 +8,22 @@ use App\Application\Mail\Contracts\HasMailCategory;
 use App\Application\Mail\Contracts\HasMailSubject;
 use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
+use App\Domain\Mail\Content\MailContentDocument;
+use App\Notifications\Support\EditableMailMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Tournaments\Application\DTOs\Response\TournamentResponseDTO;
+use Modules\Tournaments\Notifications\Concerns\BuildsEditableTournamentMail;
 use Modules\Tournaments\Notifications\Concerns\NoticesTournamentOnTheSite;
+use Modules\Tournaments\Notifications\EditableMails\RegistrationApprovedEditableMail;
+use Modules\Tournaments\Notifications\EditableMails\TournamentMailSample;
 use Modules\Tournaments\TournamentsServiceProvider;
 
 final class ParticipantConfirmedNotification extends Notification implements HasMailCategory, HasMailSubject, HasSiteNotification, ShouldQueue
 {
+    use BuildsEditableTournamentMail;
     use NoticesTournamentOnTheSite;
     use Queueable;
 
@@ -48,10 +54,14 @@ final class ParticipantConfirmedNotification extends Notification implements Has
 
     public function toMail(object $notifiable): MailMessage
     {
-        $message = (new MailMessage)
-            ->subject(__('tournaments::messages.emails.participant_confirmed.subject', [
-                'tournament' => $this->tournamentName,
-            ]))
+        $content = $this->editableContent(
+            RegistrationApprovedEditableMail::KEY,
+            $this->tournamentValues($this->eventDate, $this->tournamentSlug),
+        );
+
+        $message = EditableMailMessage::subject(new MailMessage, $content, __('tournaments::messages.emails.participant_confirmed.subject', [
+            'tournament' => $this->tournamentName,
+        ]))
             ->greeting(__('tournaments::messages.emails.participant_confirmed.greeting', [
                 'name' => $this->participantName,
             ]))
@@ -74,9 +84,33 @@ final class ParticipantConfirmedNotification extends Notification implements Has
             $message->line(CheckInReminderLine::for($this->checkInStartsBefore, $this->selfCheckInAllowed ?? null, $this->tournamentSlug));
         }
 
-        return $message
-            ->action(__('tournaments::messages.emails.view_tournament'), route('tournaments.show', $this->tournamentSlug))
-            ->line(__('tournaments::messages.emails.registration_confirmed.closing'));
+        $this->addParticipantInformation($message);
+
+        // No general line of its own: the association's text only adds, before the button
+        EditableMailMessage::body($message, $content, static fn (MailMessage $mail): MailMessage => $mail);
+        $message->action(__('tournaments::messages.emails.view_tournament'), route('tournaments.show', $this->tournamentSlug));
+        EditableMailMessage::extraButtons($message, $content);
+
+        return EditableMailMessage::signOff($message, $content, static fn (MailMessage $mail): MailMessage => $mail
+            ->line(__('tournaments::messages.emails.registration_confirmed.closing')));
+    }
+
+    /**
+     * The mail as the panel's preview shows it: a sample tournament and this unsaved content.
+     */
+    public static function preview(?MailContentDocument $document): self
+    {
+        $sample = TournamentMailSample::make();
+
+        return (new self(
+            participantName: $sample->name,
+            tournamentName: $sample->tournament,
+            eventDate: $sample->date,
+            requiresCheckIn: true,
+            checkInStartsBefore: TournamentMailSample::CHECK_IN_MINUTES,
+            tournamentSlug: TournamentMailSample::SLUG,
+            selfCheckInAllowed: true,
+        ))->previewing($document);
     }
 
     public function toSiteNotification(object $notifiable): ?SiteNotificationDTO

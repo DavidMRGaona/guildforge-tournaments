@@ -10,6 +10,7 @@ use App\Filament\Forms\Components\EndSurveyField;
 use App\Filament\Forms\Components\MediaLibraryPicker;
 use App\Filament\Resources\BaseResource;
 use App\Filament\Support\PanelNavigationGroup;
+use App\Http\Rules\ParticipantInformationLength;
 use App\Infrastructure\Persistence\Eloquent\Models\EventModel;
 use Closure;
 use Filament\Actions\ActionGroup;
@@ -20,6 +21,7 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Flex;
@@ -149,6 +151,15 @@ final class TournamentResource extends BaseResource
                                 TextInput::make('description')
                                     ->label(__('tournaments::messages.config.description'))
                                     ->maxLength(1000),
+
+                                // Editable at any time, published or under way, without review (tournaments#212);
+                                // the core's rule counts a line break once, Filament's maxLength() would count two
+                                Textarea::make('participant_information')
+                                    ->label(__('tournaments::messages.config.participant_information'))
+                                    ->helperText(__('tournaments::messages.config.participant_information_help'))
+                                    ->rows(5)
+                                    ->rule(new ParticipantInformationLength)
+                                    ->columnSpanFull(),
 
                                 MediaLibraryPicker::attachTo(
                                     FileUpload::make('image_public_id')

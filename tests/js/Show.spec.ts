@@ -21,6 +21,7 @@ function mountPage(
             canCheckIn: false,
             checkInWindow: { status: 'not_available', opens_at: null, closes_at: null },
             guestConfirmation: null,
+            participantInformation: [],
             ...props,
         },
     });
@@ -112,6 +113,29 @@ describe('Show', () => {
                 .findAll('h2')
                 .map((h) => h.text())
         ).not.toContain('Encuestas');
+    });
+
+    it('shows the information for participants the server sends', () => {
+        const wrapper = mountPage(
+            {},
+            {
+                participantInformation: [
+                    [{ text: 'Trae tu lista impresa. ', href: null }],
+                    [{ text: 'https://example.com/bases', href: 'https://example.com/bases' }],
+                ],
+            }
+        );
+
+        const block = wrapper.get('section[aria-labelledby]');
+        expect(block.get('h2').text()).toBe('Información para los inscritos');
+        expect(block.text()).toContain('Trae tu lista impresa.');
+        expect(block.get('a').attributes('href')).toBe('https://example.com/bases');
+    });
+
+    it('shows no information block when the server sends no lines', () => {
+        const wrapper = mountPage();
+
+        expect(wrapper.text()).not.toContain('Información para los inscritos');
     });
 
     it('goes back to the tournament listing', () => {
@@ -251,6 +275,7 @@ describe('Show', () => {
                 canCheckIn: false,
                 checkInWindow: { status: 'not_available', opens_at: null, closes_at: null },
                 guestConfirmation: null,
+                participantInformation: [],
             },
             attachTo: document.body,
         });

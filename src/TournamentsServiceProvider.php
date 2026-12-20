@@ -10,6 +10,7 @@ use App\Application\Calendar\Contracts\CalendarAttendanceSourceInterface;
 use App\Application\Cookies\DTOs\DeclaredCookieDTO;
 use App\Application\Cookies\Services\CookieDeclarationRegistryInterface;
 use App\Application\Linking\Contracts\LinkableRecordSourceInterface;
+use App\Application\Mail\Content\Contracts\EditableMailInterface;
 use App\Application\Mail\DTOs\MailCategoryDTO;
 use App\Application\Media\Contracts\MediaUsageSourceInterface;
 use App\Application\Modules\DTOs\ModuleRouteDTO;
@@ -53,6 +54,7 @@ use Modules\Tournaments\Application\Services\ScoringRuleEvaluatorInterface;
 use Modules\Tournaments\Application\Services\StandingsServiceInterface;
 use Modules\Tournaments\Application\Services\TournamentLifecycleServiceInterface;
 use Modules\Tournaments\Application\Services\TournamentOrganizersInterface;
+use Modules\Tournaments\Application\Services\TournamentParticipantInformationInterface;
 use Modules\Tournaments\Application\Services\TournamentQueryServiceInterface;
 use Modules\Tournaments\Application\Services\UserDataProviderInterface;
 use Modules\Tournaments\Console\Commands\ExpireGuestRegistrationsCommand;
@@ -128,6 +130,7 @@ use Modules\Tournaments\Infrastructure\Services\SystemClock;
 use Modules\Tournaments\Infrastructure\Services\TiebreakerCalculator;
 use Modules\Tournaments\Infrastructure\Services\TournamentLifecycleService;
 use Modules\Tournaments\Infrastructure\Services\TournamentOrganizers;
+use Modules\Tournaments\Infrastructure\Services\TournamentParticipantInformation;
 use Modules\Tournaments\Infrastructure\Services\TournamentQueryService;
 use Modules\Tournaments\Infrastructure\Services\UserDataProvider;
 use Modules\Tournaments\Infrastructure\Surveys\TournamentSurveySubjectSource;
@@ -139,6 +142,11 @@ use Modules\Tournaments\Listeners\SendParticipantDisqualifiedEmail;
 use Modules\Tournaments\Listeners\SendParticipantRegisteredEmails;
 use Modules\Tournaments\Listeners\SendParticipantWithdrawnEmail;
 use Modules\Tournaments\Listeners\SendTournamentCancelledEmails;
+use Modules\Tournaments\Notifications\EditableMails\RegistrationApprovedEditableMail;
+use Modules\Tournaments\Notifications\EditableMails\RegistrationConfirmedEditableMail;
+use Modules\Tournaments\Notifications\EditableMails\RegistrationReceivedEditableMail;
+use Modules\Tournaments\Notifications\EditableMails\TournamentCancelledEditableMail;
+use Modules\Tournaments\Notifications\EditableMails\TournamentReminderEditableMail;
 use Modules\Tournaments\Notifications\TournamentManagementNotification;
 use Modules\Tournaments\Policies\GameProfilePolicy;
 use Modules\Tournaments\Policies\TournamentPolicy;
@@ -504,6 +512,11 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
         );
 
         $this->app->bind(
+            TournamentParticipantInformationInterface::class,
+            TournamentParticipantInformation::class
+        );
+
+        $this->app->bind(
             TournamentLifecycleServiceInterface::class,
             TournamentLifecycleService::class
         );
@@ -815,6 +828,24 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
                 site: true,
                 mail: false,
             ),
+        ];
+    }
+
+    /**
+     * The mails a participant receives, which the association may adapt from the panel
+     * (tournaments#212). The mails to the organization, the results and disqualification ones and
+     * a guest's confirmation request (a signed link) stay as they are.
+     *
+     * @return list<class-string<EditableMailInterface>>
+     */
+    public function registerEditableMails(): array
+    {
+        return [
+            RegistrationReceivedEditableMail::class,
+            RegistrationConfirmedEditableMail::class,
+            RegistrationApprovedEditableMail::class,
+            TournamentReminderEditableMail::class,
+            TournamentCancelledEditableMail::class,
         ];
     }
 
