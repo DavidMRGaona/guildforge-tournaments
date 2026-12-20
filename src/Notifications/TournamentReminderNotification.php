@@ -10,7 +10,7 @@ use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
 use App\Domain\Mail\Content\MailContentDocument;
 use App\Notifications\Support\EditableMailMessage;
-use App\Notifications\Support\EscapesMarkdown;
+use App\Notifications\Support\LiteralMailLine;
 use Closure;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -65,10 +65,11 @@ final class TournamentReminderNotification extends Notification implements HasMa
         $message = EditableMailMessage::subject(new MailMessage, $content, __('tournaments::messages.emails.tournament_reminder.subject', [
             'tournament' => $this->tournamentName,
             'date' => $this->eventDate,
-        ]))
-            ->greeting(__('tournaments::messages.emails.tournament_reminder.greeting', ['name' => EscapesMarkdown::escape($this->participantName)]))
-            ->line(LiteralLine::of(fn (Closure $value): string => __('tournaments::messages.emails.tournament_reminder.intro', [
-                'tournament' => $value($this->tournamentName),
+        ]));
+
+        LiteralMailLine::greeting($message, 'tournaments::messages.emails.tournament_reminder.greeting', ['name' => $this->participantName])
+            ->line(LiteralMailLine::of(fn (Closure $literal): string => __('tournaments::messages.emails.tournament_reminder.intro', [
+                'tournament' => $literal($this->tournamentName),
                 'date' => $this->eventDate,
             ])));
 

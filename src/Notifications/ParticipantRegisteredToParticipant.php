@@ -10,8 +10,7 @@ use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
 use App\Domain\Mail\Content\MailContentDocument;
 use App\Notifications\Support\EditableMailMessage;
-use App\Notifications\Support\EscapesMarkdown;
-use Closure;
+use App\Notifications\Support\LiteralMailLine;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -74,16 +73,15 @@ final class ParticipantRegisteredToParticipant extends Notification implements H
 
         $message = EditableMailMessage::subject(new MailMessage, $content, __("tournaments::messages.emails.{$texts}.subject", [
             'tournament' => $this->tournamentName,
-        ]))
-            ->greeting(__('tournaments::messages.emails.registration_confirmed.greeting', [
-                'name' => EscapesMarkdown::escape($this->participantName),
-            ]))
-            ->line(LiteralLine::of(fn (Closure $value): string => __("tournaments::messages.emails.{$texts}.body", [
-                'tournament' => $value($this->tournamentName),
-            ])));
+        ]));
+
+        LiteralMailLine::greeting($message, 'tournaments::messages.emails.registration_confirmed.greeting', ['name' => $this->participantName])
+            ->line(LiteralMailLine::translated("tournaments::messages.emails.{$texts}.body", [
+                'tournament' => $this->tournamentName,
+            ]));
 
         if ($notes !== null && $notes !== '') {
-            $message->line(LiteralLine::of(static fn (Closure $value): string => '**'.__('tournaments::messages.emails.organisation_notes').':** '.$value($notes)));
+            $message->line(LiteralMailLine::labelled(__('tournaments::messages.emails.organisation_notes'), $notes));
         }
 
         if ($this->eventDate !== null) {

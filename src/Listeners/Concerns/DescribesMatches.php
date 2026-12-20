@@ -4,25 +4,16 @@ declare(strict_types=1);
 
 namespace Modules\Tournaments\Listeners\Concerns;
 
-use App\Notifications\Support\EscapesMarkdown;
 use Modules\Tournaments\Domain\Entities\Participant;
 use Modules\Tournaments\Domain\Enums\MatchResult;
 
 /**
- * Names and results for the match mails, escaped for Markdown where a person chose them.
- * Needs a UserDataProviderInterface in $this->users.
+ * Names and results for the match mails and notices, as people wrote them: the mails keep them text
+ * (LiteralMailLine). Needs a UserDataProviderInterface in $this->users.
  */
 trait DescribesMatches
 {
     private function nameOf(?Participant $participant): string
-    {
-        return EscapesMarkdown::escape($this->plainNameOf($participant));
-    }
-
-    /**
-     * The name as the person wrote it, for the bell, which is not Markdown.
-     */
-    private function plainNameOf(?Participant $participant): string
     {
         $name = $participant?->userId() !== null
             ? $this->users->getUserInfo($participant->userId())['name'] ?? null
@@ -32,8 +23,7 @@ trait DescribesMatches
     }
 
     /**
-     * "Gana Ana (20-15)" or "Empate (15-15)", with the names it is given: escaped for the mail,
-     * plain for the bell.
+     * "Gana Ana (20-15)" or "Empate (15-15)", with the names it is given.
      */
     private function resultSummary(MatchResult $result, ?int $player1Score, ?int $player2Score, string $player1Name, string $player2Name): string
     {

@@ -23,6 +23,7 @@ use Modules\Tournaments\Notifications\ParticipantWithdrawnToParticipant;
 use Modules\Tournaments\Notifications\TournamentCancelledNotification;
 use Modules\Tournaments\Notifications\TournamentReminderNotification;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionClass;
 use Tests\Support\Modules\ModuleTestCase;
 
 /**
@@ -59,8 +60,13 @@ final class MarkdownInMailsTest extends ModuleTestCase
     {
         return [
             'a link' => ['[x](https://example.com)'],
+            'an image' => ['![i](https://example.com/i.png)'],
             'asterisks' => ['*uno*'],
             'underscores' => ['_dos_'],
+            'a tag' => ['<script>alert(1)</script>'],
+            'an autolink' => ['<https://example.com>'],
+            'backticks' => ['`código`'],
+            'backslashes' => ['C:\\juegos\\*'],
         ];
     }
 
@@ -108,17 +114,7 @@ final class MarkdownInMailsTest extends ModuleTestCase
     #[DataProvider('lineValues')]
     public function test_a_value_a_person_wrote_stays_text_in_both_parts(string $mail, string $value): void
     {
-        $message = $this->mail($mail, $value);
-        $html = (string) $message->render();
-        $text = $this->text($message);
-
-        $this->assertStringContainsString($value, $html);
-        $this->assertStringNotContainsString('href="https://example.com"', $html);
-        $this->assertStringNotContainsString('<em>', $html);
-        $this->assertStringNotContainsString('<strong>uno</strong>', $html);
-
-        $this->assertStringContainsString($value, $text);
-        $this->assertStringNotContainsString('\\', $text);
+        $this->assertLiteral($this->mail($mail, $value), $value);
     }
 
     /**
@@ -138,21 +134,10 @@ final class MarkdownInMailsTest extends ModuleTestCase
         return $cases;
     }
 
-    /**
-     * A greeting is a heading Laravel takes only as text, so the plain text part keeps the
-     * backslashes there; the HTML part reads the name as written.
-     */
     #[DataProvider('greetingValues')]
-    public function test_the_name_of_the_greeting_stays_text(string $mail, string $value): void
+    public function test_the_name_of_the_greeting_stays_text_in_both_parts(string $mail, string $value): void
     {
-        $message = $this->greeted($mail, $value);
-        $html = (string) $message->render();
-
-        $this->assertStringContainsString($value, $html);
-        $this->assertStringNotContainsString('href="https://example.com"', $html);
-        $this->assertStringNotContainsString('<em>', $html);
-        $this->assertStringNotContainsString('<strong>uno</strong>', $html);
-        $this->assertStringContainsString(EscapesMarkdown::escape($value), $this->text($message));
+        $this->assertLiteral($this->greeted($mail, $value), $value);
     }
 
     public function test_values_without_markdown_leave_the_lines_as_they_were(): void
@@ -191,6 +176,21 @@ final class MarkdownInMailsTest extends ModuleTestCase
         $this->assertSame($this->text($before), $this->text($mail));
     }
 
+    public function test_a_greeting_with_punctuation_without_formatting_comes_out_as_before(): void
+    {
+        $mail = (new GuestRegistrationExpiredNotification('Copa 40K - Edición 2027.', self::SLUG, 'Ana-María (invitada)'))->toMail($this->recipient());
+
+        $before = (new MailMessage)
+            ->subject(__('tournaments::messages.emails.guest_registration_expired.subject', ['tournament' => 'Copa 40K - Edición 2027.']))
+            ->greeting(__('tournaments::messages.emails.guest_registration_expired.greeting', ['name' => 'Ana-María (invitada)']))
+            ->line(__('tournaments::messages.emails.guest_registration_expired.body'))
+            ->line(__('tournaments::messages.emails.guest_registration_expired.rejoin'))
+            ->action(__('tournaments::messages.emails.guest_registration_expired.action'), route('tournaments.show', self::SLUG));
+
+        $this->assertSame((string) $before->render(), (string) $mail->render());
+        $this->assertSame($this->text($before), $this->text($mail));
+    }
+
     public function test_notes_on_several_lines_stay_on_one_line_as_before(): void
     {
         $message = (new ParticipantConfirmedNotification(self::NAME, self::TOURNAMENT, null, false, null, self::SLUG, notes: "Traed\n*vuestro* mazo"))
@@ -202,22 +202,128 @@ final class MarkdownInMailsTest extends ModuleTestCase
 
     public function test_the_names_in_a_result_read_as_written_in_the_plain_text(): void
     {
-        $message = (new MatchResultReportedNotification(
-            recipientName: EscapesMarkdown::escape(self::NAME),
-            reporterName: EscapesMarkdown::escape('_Ana_'),
-            tournamentName: self::TOURNAMENT,
-            tournamentSlug: self::SLUG,
-            result: 'Gana '.EscapesMarkdown::escape('_Ana_').' (2-1)',
-            mode: MatchResultReportedNotification::TRUSTED,
-            plainReporterName: '_Ana_',
-            plainResult: 'Gana _Ana_ (2-1)',
-        ))->toMail($this->recipient());
+        $message = (new MatchResultReportedNotification('Luis_B', '_Ana_', self::TOURNAMENT, self::SLUG, 'Gana _Ana_ (2-1)', MatchResultReportedNotification::TRUSTED))
+            ->toMail($this->recipient());
 
+        $this->assertResultMail($message, 'Luis_B', '_Ana_ ha informado', 'Gana _Ana_ (2-1)');
+    }
+
+    /**
+     * Mails queued before tournaments#214 carry names, result and reason escaped by the listener,
+     * with plain copies of some: once sent they must not be escaped twice.
+     */
+    public function test_a_result_mail_queued_with_escaped_values_reads_them_as_written(): void
+    {
+        $reported = $this->queuedBefore214(MatchResultReportedNotification::class, new MatchResultReportedNotification('x', 'x', self::TOURNAMENT, self::SLUG, 'x', MatchResultReportedNotification::TRUSTED), [
+            'recipientName' => EscapesMarkdown::escape('Luis_B'),
+            'reporterName' => EscapesMarkdown::escape('_Ana_'),
+            'result' => 'Gana '.EscapesMarkdown::escape('_Ana_').' (2-1)',
+            'plainReporterName' => '_Ana_',
+            'plainResult' => 'Gana _Ana_ (2-1)',
+        ]);
+
+        $this->assertResultMail($reported->toMail($this->recipient()), 'Luis_B', '_Ana_ ha informado', 'Gana _Ana_ (2-1)');
+
+        $disputed = $this->queuedBefore214(MatchResultDisputedNotification::class, new MatchResultDisputedNotification('x', 'x', self::TOURNAMENT, self::SLUG, 'x', 'x', false), [
+            'recipientName' => EscapesMarkdown::escape('Luis_B'),
+            'disputerName' => EscapesMarkdown::escape('_Ana_'),
+            'result' => 'Gana '.EscapesMarkdown::escape('Luis_B').' (2-1)',
+            'reason' => EscapesMarkdown::escape('Fue *empate* C:\\x'),
+            'plainDisputerName' => '_Ana_',
+            'plainResult' => 'Gana Luis_B (2-1)',
+        ]);
+
+        $message = $disputed->toMail($this->recipient());
+        $this->assertResultMail($message, 'Luis_B', '_Ana_ no está de acuerdo', 'Gana Luis_B (2-1)');
+        $this->assertStringContainsString('Fue *empate* C:\\x', (string) $message->render());
+        $this->assertStringContainsString('Fue *empate* C:\\x', $this->text($message));
+    }
+
+    /**
+     * Queued before even the plain copies existed: every value is the escaped one, undone.
+     */
+    public function test_a_result_mail_queued_without_plain_copies_reads_the_values_as_written(): void
+    {
+        $reported = $this->queuedBefore214(MatchResultReportedNotification::class, new MatchResultReportedNotification('x', 'x', self::TOURNAMENT, self::SLUG, 'x', MatchResultReportedNotification::TRUSTED), [
+            'recipientName' => EscapesMarkdown::escape('Luis_B'),
+            'reporterName' => EscapesMarkdown::escape('_Ana_'),
+            'result' => 'Gana '.EscapesMarkdown::escape('_Ana_').' (2-1)',
+        ]);
+
+        $this->assertResultMail($reported->toMail($this->recipient()), 'Luis_B', '_Ana_ ha informado', 'Gana _Ana_ (2-1)');
+    }
+
+    private function assertResultMail(MailMessage $message, string $greeted, string $intro, string $result): void
+    {
+        $html = (string) $message->render();
         $text = $this->text($message);
 
-        $this->assertStringContainsString('_Ana_ ha informado', $text);
-        $this->assertStringContainsString('Gana _Ana_ (2-1)', $text);
-        $this->assertStringNotContainsString('<em>', (string) $message->render());
+        foreach ([$greeted, $intro, $result] as $value) {
+            $this->assertStringContainsString($value, $html);
+            $this->assertStringContainsString($value, $text);
+        }
+
+        // Never escaped twice in the HTML part, never escaped at all in the plain text
+        $this->assertStringNotContainsString('<em>', $html);
+        $this->assertStringNotContainsString('\\_', $html);
+        $this->assertStringNotContainsString('\\_', $text);
+        $this->assertStringNotContainsString('\\(', $text);
+    }
+
+    /**
+     * The notification as a worker reads it back when it was queued before tournaments#214: the
+     * values escaped and without the mark the constructor now sets.
+     *
+     * @template T of object
+     *
+     * @param  class-string<T>  $class
+     * @param  T  $current
+     * @param  array<string, string>  $values
+     * @return T
+     */
+    private function queuedBefore214(string $class, object $current, array $values): object
+    {
+        $this->assertTrue(method_exists($current, '__serialize'));
+        $data = $current->__serialize();
+        $prefix = "\0{$class}\0";
+        $this->assertArrayHasKey($prefix.'valuesAsWritten', $data);
+        unset($data[$prefix.'valuesAsWritten']);
+
+        foreach ($values as $name => $value) {
+            $data[$prefix.$name] = $value;
+        }
+
+        $old = (new ReflectionClass($class))->newInstanceWithoutConstructor();
+        $this->assertTrue(method_exists($old, '__unserialize'));
+        $old->__unserialize($data);
+
+        $restored = unserialize(serialize($old));
+        $this->assertInstanceOf($class, $restored);
+
+        return $restored;
+    }
+
+    /**
+     * The value is text in both parts: no link, image, emphasis, code or tag in the HTML, never
+     * escaped twice, and as written, without backslashes added, in the plain text.
+     */
+    private function assertLiteral(MailMessage $message, string $value): void
+    {
+        $html = (string) $message->render();
+        $text = $this->text($message);
+
+        $this->assertStringContainsString(e($value), $html);
+        foreach (['href="https://example.com', 'src="https://example.com', '<em>', '<strong>uno', '<code>', '<script>', '&amp;lt;', '&amp;gt;'] as $formatted) {
+            $this->assertStringNotContainsString($formatted, $html);
+        }
+
+        $this->assertStringContainsString($value, $text);
+
+        $escaped = EscapesMarkdown::escape($value);
+        if ($escaped !== $value) {
+            $this->assertStringNotContainsString(e($escaped), $html);
+            $this->assertStringNotContainsString($escaped, $text);
+        }
     }
 
     private function mail(string $mail, string $value): MailMessage
@@ -248,10 +354,8 @@ final class MarkdownInMailsTest extends ModuleTestCase
                 tournamentName: $tournament,
                 tournamentSlug: self::SLUG,
                 result: 'Gana Ana',
-                // Escaped by the listener, as the mail reads it; plain for the text part
-                reason: EscapesMarkdown::escape($reason),
+                reason: $reason,
                 toOrganization: false,
-                plainReason: $reason,
             ),
             default => throw new InvalidArgumentException("Unknown mail: {$mail}"),
         };

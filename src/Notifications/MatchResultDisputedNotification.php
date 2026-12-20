@@ -9,23 +9,25 @@ use App\Application\Mail\Contracts\HasMailSubject;
 use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
 use App\Application\SiteNotifications\DTOs\SiteNotificationGroupDTO;
-use Closure;
+use App\Notifications\Support\LiteralMailLine;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Tournaments\Application\DTOs\Response\TournamentResponseDTO;
 use Modules\Tournaments\Notifications\Concerns\NoticesTournamentOnTheSite;
+use Modules\Tournaments\Notifications\Concerns\ReadsValuesQueuedEscaped;
 use Modules\Tournaments\TournamentsServiceProvider;
 
 /**
- * Tells the organization and the reporter that the opponent disputed a reported result. Names and
- * reason arrive escaped for Markdown, for the mail; the bell gets the names as people wrote them.
+ * Tells the organization and the reporter that the opponent disputed a reported result. Names,
+ * result and reason arrive as people wrote them: the mail keeps them text (LiteralMailLine).
  */
 final class MatchResultDisputedNotification extends Notification implements HasMailCategory, HasMailSubject, HasSiteNotification, ShouldQueue
 {
     use NoticesTournamentOnTheSite;
     use Queueable;
+    use ReadsValuesQueuedEscaped;
 
     public function __construct(
         private readonly ?string $recipientName,
@@ -37,10 +39,9 @@ final class MatchResultDisputedNotification extends Notification implements HasM
         private readonly bool $toOrganization,
         private readonly ?string $tournamentId = null,
         private readonly ?string $disputerId = null,
-        private readonly ?string $plainDisputerName = null,
-        private readonly ?string $plainResult = null,
-        private readonly ?string $plainReason = null,
-    ) {}
+    ) {
+        $this->valuesAsWritten = true;
+    }
 
     public function mailCategory(): string
     {
@@ -63,19 +64,18 @@ final class MatchResultDisputedNotification extends Notification implements HasM
             ]));
 
         if ($this->recipientName !== null) {
-            $message->greeting(__('tournaments::messages.emails.match_result_disputed.greeting', [
-                'name' => $this->recipientName,
-            ]));
+            LiteralMailLine::greeting($message, 'tournaments::messages.emails.match_result_disputed.greeting', [
+                'name' => $this->asWritten($this->recipientName),
+            ]);
         }
 
         $message
-            // Names, result and reason come escaped from the listener; their plain copies for the text part
-            ->line(LiteralLine::of(fn (Closure $value): string => __('tournaments::messages.emails.match_result_disputed.intro', [
-                'disputer' => $value($this->plainDisputerName ?? $this->disputerName, $this->disputerName),
-                'tournament' => $value($this->tournamentName),
-                'result' => $value($this->plainResult ?? $this->result, $this->result),
-            ])))
-            ->line(LiteralLine::of(fn (Closure $value): string => '**'.__('tournaments::messages.emails.match_result_disputed.reason').':** '.$value($this->plainReason ?? $this->reason, $this->reason)));
+            ->line(LiteralMailLine::translated('tournaments::messages.emails.match_result_disputed.intro', [
+                'disputer' => $this->asWritten($this->disputerName),
+                'tournament' => $this->tournamentName,
+                'result' => $this->asWritten($this->result),
+            ]))
+            ->line(LiteralMailLine::labelled(__('tournaments::messages.emails.match_result_disputed.reason'), $this->asWritten($this->reason)));
 
         if ($this->toOrganization) {
             return $message->line(__('tournaments::messages.emails.match_result_disputed.organization'));
@@ -99,14 +99,14 @@ final class MatchResultDisputedNotification extends Notification implements HasM
             return null;
         }
 
-        // The bell is not Markdown. A notice queued before the plain names existed keeps the escaped ones
+        // The bell is not Markdown: the names as written
         return new SiteNotificationDTO(
             title: __('tournaments::messages.site.result_disputed', [
-                'disputer' => $this->plainDisputerName ?? $this->disputerName,
+                'disputer' => $this->asWritten($this->disputerName),
                 'tournament' => $this->tournamentName,
             ]),
             url: $this->tournamentPath($tournament),
-            body: $this->plainResult ?? $this->result,
+            body: $this->asWritten($this->result),
             icon: 'swords',
             groupKey: self::SUBJECT_TYPE.':'.$tournament->id,
             actorId: $this->disputerId ?? null,

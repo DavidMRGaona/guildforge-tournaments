@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tournaments\Notifications;
 
+use App\Notifications\Support\LiteralMailLine;
 use Closure;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -51,12 +52,12 @@ final class ParticipantRegisteredToOrganizer extends Notification implements Sho
                 'tournament' => $this->tournamentName,
             ]))
             ->greeting(__('tournaments::messages.emails.new_registration.greeting'))
-            ->line(LiteralLine::of(fn (Closure $value): string => __('tournaments::messages.emails.new_registration.body', [
-                'tournament' => $value($this->tournamentName),
-            ])))
-            ->line(LiteralLine::of(fn (Closure $value): string => __('tournaments::messages.emails.new_registration.participant_info', [
-                'name' => $value($this->participantName),
-                'email' => $value($this->participantEmail),
+            ->line(LiteralMailLine::translated('tournaments::messages.emails.new_registration.body', [
+                'tournament' => $this->tournamentName,
+            ]))
+            ->line(LiteralMailLine::of(fn (Closure $literal): string => __('tournaments::messages.emails.new_registration.participant_info', [
+                'name' => $literal($this->participantName),
+                'email' => $literal($this->participantEmail),
                 'type' => $participantType,
             ])))
             ->line($capacityInfo);
