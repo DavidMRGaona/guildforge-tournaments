@@ -166,9 +166,13 @@ final class TournamentEditableMailsTest extends ModuleTestCase
             __('tournaments::messages.emails.registration_confirmed.body', ['tournament' => self::TOURNAMENT]),
             '**'.__('tournaments::messages.emails.organisation_notes').':** Mesa 4',
             __('tournaments::messages.emails.registration_confirmed.event_date', ['date' => self::DATE]),
-        ], $mail->introLines);
+        ], array_slice($mail->introLines, 0, 3));
+        // Then the association's text, before the button
+        $this->assertCount(4, $mail->introLines);
         $this->assertStringContainsString('antes del 02/11/2026 20:00.', $html);
-        $this->assertStringNotContainsString(__('tournaments::messages.emails.registration_confirmed.gdpr_notice'), $html);
+        // The privacy notice is a legal line, never a slot: it stays after the button
+        $this->assertContains(__('tournaments::messages.emails.registration_confirmed.gdpr_notice'), $mail->outroLines);
+        $this->assertLessThan(strpos($html, 'href="'.route('tournaments.show', self::SLUG).'"'), strpos($html, 'antes del 02/11/2026 20:00.'));
         $this->assertStringNotContainsString(__('tournaments::messages.emails.registration_confirmed.closing'), $html);
         $this->assertSame(route('tournaments.show', self::SLUG), $mail->actionUrl);
         $this->assertStringContainsString('href="https://example.test/bases"', $html);
@@ -192,6 +196,7 @@ final class TournamentEditableMailsTest extends ModuleTestCase
 
         $this->assertSame(route('tournaments.cancel-confirmation', self::TOKEN), $mail->actionUrl);
         $this->assertStringContainsString('Texto de la asociación.', (string) $mail->render());
+        $this->assertContains(__('tournaments::messages.emails.registration_confirmed.gdpr_notice'), $mail->outroLines);
     }
 
     public function test_a_registration_awaiting_approval_uses_its_own_content(): void
@@ -362,12 +367,12 @@ final class TournamentEditableMailsTest extends ModuleTestCase
         [$subject, $body, $signOff] = match ($key) {
             'tournaments.registration_received' => [
                 __("{$emails}.registration_pending.subject", ['tournament' => '{{tournament}}']),
-                '<p>'.e(__("{$emails}.registration_confirmed.gdpr_notice")).'</p>',
+                '',
                 '',
             ],
             'tournaments.registration_confirmed' => [
                 __("{$emails}.registration_confirmed.subject", ['tournament' => '{{tournament}}']),
-                '<p>'.e(__("{$emails}.registration_confirmed.gdpr_notice")).'</p>',
+                '',
                 __("{$emails}.registration_confirmed.closing"),
             ],
             'tournaments.registration_approved' => [

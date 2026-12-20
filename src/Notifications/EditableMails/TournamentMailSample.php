@@ -12,7 +12,8 @@ use App\Application\Services\TimezoneServiceInterface;
  */
 final readonly class TournamentMailSample
 {
-    public const string SLUG = 'torneo-de-ejemplo';
+    /** A double hyphen: generated slugs never have one, so the preview never links a real tournament */
+    public const string SLUG = 'vista-previa--ejemplo';
 
     public const string CANCELLATION_TOKEN = 'ejemplo';
 

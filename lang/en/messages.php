@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Only what tournaments#212 added: everything else falls back to Spanish
+// Only what tournaments#212 added: any other key falls back to the site's fallback locale (APP_FALLBACK_LOCALE)
 return [
     'config' => [
         'participant_information' => 'Information for participants',

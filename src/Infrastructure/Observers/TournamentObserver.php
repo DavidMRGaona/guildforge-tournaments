@@ -6,6 +6,7 @@ namespace Modules\Tournaments\Infrastructure\Observers;
 
 use App\Application\Mail\Services\MailSubjectMuteServiceInterface;
 use App\Domain\Surveys\Events\SurveySubjectCancelled;
+use App\Domain\Text\ParticipantInformation;
 use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 use Illuminate\Support\Facades\Log;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
@@ -27,7 +28,7 @@ final readonly class TournamentObserver implements ShouldHandleEventsAfterCommit
      */
     public function created(TournamentModel $tournament): void
     {
-        if ($tournament->participant_information !== null) {
+        if (! ParticipantInformation::isEmpty($tournament->participant_information)) {
             $this->logParticipantInformationChange($tournament);
         }
     }

@@ -15,7 +15,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Tournaments\Application\DTOs\Response\TournamentResponseDTO;
-use Modules\Tournaments\Application\Services\TournamentQueryServiceInterface;
+use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
 use Modules\Tournaments\Notifications\Concerns\BuildsEditableTournamentMail;
 use Modules\Tournaments\Notifications\Concerns\NoticesTournamentOnTheSite;
 use Modules\Tournaments\Notifications\EditableMails\TournamentCancelledEditableMail;
@@ -97,7 +97,9 @@ final class TournamentCancelledNotification extends Notification implements HasM
         // ?? like isset(): a notification queued before this property existed comes back without it
         $tournamentId = $this->tournamentId ?? null;
 
-        return $tournamentId === null ? null : app(TournamentQueryServiceInterface::class)->find($tournamentId)?->slug;
+        $slug = $tournamentId === null ? null : TournamentModel::query()->whereKey($tournamentId)->value('slug');
+
+        return is_string($slug) ? $slug : null;
     }
 
     public function toSiteNotification(object $notifiable): ?SiteNotificationDTO

@@ -97,6 +97,9 @@ final class ParticipantRegisteredToParticipant extends Notification implements H
 
         $this->addParticipantInformation($message);
 
+        // No general line of its own: the association's text only adds, before the button
+        EditableMailMessage::body($message, $content, static fn (MailMessage $mail): MailMessage => $mail);
+
         $tournamentUrl = $tournamentSlug !== null ? route('tournaments.show', $tournamentSlug) : null;
 
         // Guests get the cancellation button; accounts manage it from the tournament page
@@ -114,10 +117,10 @@ final class ParticipantRegisteredToParticipant extends Notification implements H
             $message->action(__('tournaments::messages.emails.view_tournament'), $tournamentUrl);
         }
 
-        // The association's text, in place of the GDPR notice it replaces, then its buttons
-        EditableMailMessage::body($message, $content, static fn (MailMessage $mail): MailMessage => $mail
-            ->line(__('tournaments::messages.emails.registration_confirmed.gdpr_notice')));
         EditableMailMessage::extraButtons($message, $content);
+
+        // A legal notice, never a slot: the association's text cannot take it away
+        $message->line(__('tournaments::messages.emails.registration_confirmed.gdpr_notice'));
 
         return EditableMailMessage::signOff($message, $content, static fn (MailMessage $mail): MailMessage => $awaitingApproval
             ? $mail

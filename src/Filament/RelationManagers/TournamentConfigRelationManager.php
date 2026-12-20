@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tournaments\Filament\RelationManagers;
 
 use App\Filament\Forms\Components\EndSurveyField;
+use App\Http\Rules\ParticipantInformationLength;
 use App\Infrastructure\Persistence\Eloquent\Models\EventModel;
 use Closure;
 use Filament\Actions\Action;
@@ -12,6 +13,7 @@ use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -107,6 +109,7 @@ final class TournamentConfigRelationManager extends RelationManager
                 'tournament_enabled' => true,
                 'name' => $tournament->name,
                 'description' => $tournament->description,
+                'participant_information' => $tournament->participant_information,
                 'max_rounds' => $tournament->max_rounds,
                 'max_participants' => $tournament->max_participants,
                 'min_participants' => $tournament->min_participants,
@@ -168,6 +171,14 @@ final class TournamentConfigRelationManager extends RelationManager
                         ->label(__('tournaments::messages.config.description'))
                         ->maxLength(1000)
                         ->visible(fn (Get $get): bool => (bool) $get('tournament_enabled')),
+                    // As in the tournament form (tournaments#212): editable at any time, without review
+                    Textarea::make('participant_information')
+                        ->label(__('tournaments::messages.config.participant_information'))
+                        ->helperText(__('tournaments::messages.config.participant_information_help'))
+                        ->rows(5)
+                        ->rule(new ParticipantInformationLength)
+                        ->visible(fn (Get $get): bool => (bool) $get('tournament_enabled'))
+                        ->columnSpanFull(),
                 ]),
 
             Fieldset::make(__('tournaments::messages.config.capacity'))
@@ -327,6 +338,7 @@ final class TournamentConfigRelationManager extends RelationManager
             'event_id' => $eventId,
             'name' => $formData['name'],
             'description' => $formData['description'] ?? null,
+            'participant_information' => $formData['participant_information'] ?? null,
             'max_rounds' => $formData['max_rounds'] ?? null,
             'max_participants' => $formData['max_participants'] ?? null,
             'min_participants' => $formData['min_participants'] ?? 2,

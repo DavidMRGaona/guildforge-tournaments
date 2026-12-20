@@ -11,6 +11,8 @@ use Modules\Tournaments\Notifications\ParticipantRegisteredToParticipant;
 
 /**
  * The registration mail when it needs no approval: «Inscripción confirmada».
+ * It has no general line of its own: the association's text only adds, before the button, and
+ * the privacy notice after it is a legal line that always stays.
  */
 final readonly class RegistrationConfirmedEditableMail extends TournamentEditableMail
 {
@@ -28,7 +30,7 @@ final readonly class RegistrationConfirmedEditableMail extends TournamentEditabl
 
     public function defaultBody(): string
     {
-        return $this->paragraph('registration_confirmed.gdpr_notice');
+        return '';
     }
 
     public function defaultSignOff(): string
