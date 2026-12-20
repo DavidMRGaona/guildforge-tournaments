@@ -8,17 +8,23 @@ use App\Application\Mail\Contracts\HasMailCategory;
 use App\Application\Mail\Contracts\HasMailSubject;
 use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
+use App\Domain\Mail\Content\MailContentDocument;
+use App\Notifications\Support\EditableMailMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Tournaments\Application\DTOs\Response\TournamentResponseDTO;
 use Modules\Tournaments\Http\CheckInWindow;
+use Modules\Tournaments\Notifications\Concerns\BuildsEditableTournamentMail;
 use Modules\Tournaments\Notifications\Concerns\NoticesTournamentOnTheSite;
+use Modules\Tournaments\Notifications\EditableMails\TournamentMailSample;
+use Modules\Tournaments\Notifications\EditableMails\TournamentReminderEditableMail;
 use Modules\Tournaments\TournamentsServiceProvider;
 
 final class TournamentReminderNotification extends Notification implements HasMailCategory, HasMailSubject, HasSiteNotification, ShouldQueue
 {
+    use BuildsEditableTournamentMail;
     use NoticesTournamentOnTheSite;
     use Queueable;
 
@@ -49,11 +55,15 @@ final class TournamentReminderNotification extends Notification implements HasMa
 
     public function toMail(object $notifiable): MailMessage
     {
-        $message = (new MailMessage)
-            ->subject(__('tournaments::messages.emails.tournament_reminder.subject', [
-                'tournament' => $this->tournamentName,
-                'date' => $this->eventDate,
-            ]))
+        $content = $this->editableContent(
+            TournamentReminderEditableMail::KEY,
+            $this->tournamentValues($this->eventDate, $this->tournamentSlug),
+        );
+
+        $message = EditableMailMessage::subject(new MailMessage, $content, __('tournaments::messages.emails.tournament_reminder.subject', [
+            'tournament' => $this->tournamentName,
+            'date' => $this->eventDate,
+        ]))
             ->greeting(__('tournaments::messages.emails.tournament_reminder.greeting', ['name' => $this->participantName]))
             ->line(__('tournaments::messages.emails.tournament_reminder.intro', [
                 'tournament' => $this->tournamentName,
@@ -65,10 +75,15 @@ final class TournamentReminderNotification extends Notification implements HasMa
             $message->line(CheckInReminderLine::for($this->checkInStartsBefore, $this->selfCheckInAllowed ?? null, $this->tournamentSlug));
         }
 
+        $this->addParticipantInformation($message);
+
+        // No general line of its own: the association's text only adds, before the button
+        EditableMailMessage::body($message, $content, static fn (MailMessage $mail): MailMessage => $mail);
         $message->action(
             __('tournaments::messages.emails.view_tournament'),
             route('tournaments.show', $this->tournamentSlug),
         );
+        EditableMailMessage::extraButtons($message, $content);
 
         if ($this->cancellationToken !== null) {
             $message->line(__('tournaments::messages.emails.tournament_reminder.cancel', [
@@ -76,7 +91,27 @@ final class TournamentReminderNotification extends Notification implements HasMa
             ]));
         }
 
-        return $message->line(__('tournaments::messages.emails.tournament_reminder.closing'));
+        return EditableMailMessage::signOff($message, $content, static fn (MailMessage $mail): MailMessage => $mail
+            ->line(__('tournaments::messages.emails.tournament_reminder.closing')));
+    }
+
+    /**
+     * The mail as the panel's preview shows it: a sample tournament and this unsaved content.
+     */
+    public static function preview(?MailContentDocument $document, bool $guest): self
+    {
+        $sample = TournamentMailSample::make();
+
+        return (new self(
+            participantName: $sample->name,
+            tournamentName: $sample->tournament,
+            tournamentSlug: TournamentMailSample::SLUG,
+            eventDate: $sample->date,
+            requiresCheckIn: true,
+            checkInStartsBefore: TournamentMailSample::CHECK_IN_MINUTES,
+            cancellationToken: $guest ? TournamentMailSample::CANCELLATION_TOKEN : null,
+            selfCheckInAllowed: true,
+        ))->previewing($document);
     }
 
     public function toSiteNotification(object $notifiable): ?SiteNotificationDTO

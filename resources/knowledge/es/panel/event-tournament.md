@@ -5,7 +5,7 @@ summary: Crea, cambia o quita el torneo de un evento desde su pestaña Configura
 category: activities
 audience: panel
 order: 220
-keywords: [evento, eventos, torneo del evento, habilitar torneo, activar torneo, configuración del torneo, jornada, quedada, convención, pesos de puntuación, puntos por victoria, desempates, invitados, check-in, quitar torneo, deshabilitar torneo]
+keywords: [información para los inscritos, evento, eventos, torneo del evento, habilitar torneo, activar torneo, configuración del torneo, jornada, quedada, convención, pesos de puntuación, puntos por victoria, desempates, invitados, check-in, quitar torneo, deshabilitar torneo]
 related: [core.panel.manage-events, tournaments.panel.create-tournament, tournaments.panel.scoring, tournaments.panel.tournament-lifecycle]
 conditions:
   permissions:
@@ -31,7 +31,7 @@ Activa **Habilitar torneo**. Al hacerlo aparecen los demás campos, con el nombr
 
 ## Los campos
 
-- **General**: **Nombre del torneo** y **Descripción**.
+- **General**: **Nombre del torneo**, **Descripción** e **Información para los inscritos** (lo explica la guía «Crear un torneo»; se puede cambiar en cualquier momento, también con el torneo publicado).
 - **Capacidad**: **Máximo de participantes** (vacío, sin límite), **Mínimo de participantes** (para poder iniciarlo) y **Número de rondas** (vacío, sin tope).
 - **Fechas**: **Apertura de inscripción** y **Cierre de inscripción**. El cierre no puede pasar del inicio del evento.
 - **Puntuación**: en **Pesos de puntuación**, los puntos de cada resultado (**Victoria**, **Empate**, **Derrota** y **Bye**). En **Criterios de desempate**, los desempates, que se aplican en el orden en que los eliges.

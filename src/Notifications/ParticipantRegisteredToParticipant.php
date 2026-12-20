@@ -8,16 +8,23 @@ use App\Application\Mail\Contracts\HasMailCategory;
 use App\Application\Mail\Contracts\HasMailSubject;
 use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
+use App\Domain\Mail\Content\MailContentDocument;
+use App\Notifications\Support\EditableMailMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Tournaments\Application\DTOs\Response\TournamentResponseDTO;
+use Modules\Tournaments\Notifications\Concerns\BuildsEditableTournamentMail;
 use Modules\Tournaments\Notifications\Concerns\NoticesTournamentOnTheSite;
+use Modules\Tournaments\Notifications\EditableMails\RegistrationConfirmedEditableMail;
+use Modules\Tournaments\Notifications\EditableMails\RegistrationReceivedEditableMail;
+use Modules\Tournaments\Notifications\EditableMails\TournamentMailSample;
 use Modules\Tournaments\TournamentsServiceProvider;
 
 final class ParticipantRegisteredToParticipant extends Notification implements HasMailCategory, HasMailSubject, HasSiteNotification, ShouldQueue
 {
+    use BuildsEditableTournamentMail;
     use NoticesTournamentOnTheSite;
     use Queueable;
 
@@ -54,14 +61,18 @@ final class ParticipantRegisteredToParticipant extends Notification implements H
         // without them, and reading an uninitialized property directly throws
         $notes = $this->notes ?? null;
         $awaitingApproval = $this->awaitingApproval ?? false;
+        $tournamentSlug = $this->tournamentSlug ?? null;
 
-        // Until the organisation approves it, the registration is only received
+        // Until the organisation approves it, the registration is only received: a mail of its own in the panel
         $texts = $awaitingApproval ? 'registration_pending' : 'registration_confirmed';
+        $content = $this->editableContent(
+            $awaitingApproval ? RegistrationReceivedEditableMail::KEY : RegistrationConfirmedEditableMail::KEY,
+            $this->tournamentValues($this->eventDate, $tournamentSlug),
+        );
 
-        $message = (new MailMessage)
-            ->subject(__("tournaments::messages.emails.{$texts}.subject", [
-                'tournament' => $this->tournamentName,
-            ]))
+        $message = EditableMailMessage::subject(new MailMessage, $content, __("tournaments::messages.emails.{$texts}.subject", [
+            'tournament' => $this->tournamentName,
+        ]))
             ->greeting(__('tournaments::messages.emails.registration_confirmed.greeting', [
                 'name' => $this->participantName,
             ]))
@@ -79,14 +90,15 @@ final class ParticipantRegisteredToParticipant extends Notification implements H
             ]));
         }
 
-        // ?? like isset(): a notification queued before these properties existed comes back without
-        // them, and reading an uninitialized property directly throws
-        $tournamentSlug = $this->tournamentSlug ?? null;
-
         // The approval email reminds them of the check-in
         if ($this->requiresCheckIn && ! $awaitingApproval) {
             $message->line(CheckInReminderLine::for($this->checkInStartsBefore, $this->selfCheckInAllowed ?? null, $tournamentSlug));
         }
+
+        $this->addParticipantInformation($message);
+
+        // No general line of its own: the association's text only adds, before the button
+        EditableMailMessage::body($message, $content, static fn (MailMessage $mail): MailMessage => $mail);
 
         $tournamentUrl = $tournamentSlug !== null ? route('tournaments.show', $tournamentSlug) : null;
 
@@ -105,12 +117,34 @@ final class ParticipantRegisteredToParticipant extends Notification implements H
             $message->action(__('tournaments::messages.emails.view_tournament'), $tournamentUrl);
         }
 
-        // Add GDPR notice
+        EditableMailMessage::extraButtons($message, $content);
+
+        // A legal notice, never a slot: the association's text cannot take it away
         $message->line(__('tournaments::messages.emails.registration_confirmed.gdpr_notice'));
 
-        return $awaitingApproval
-            ? $message
-            : $message->line(__('tournaments::messages.emails.registration_confirmed.closing'));
+        return EditableMailMessage::signOff($message, $content, static fn (MailMessage $mail): MailMessage => $awaitingApproval
+            ? $mail
+            : $mail->line(__('tournaments::messages.emails.registration_confirmed.closing')));
+    }
+
+    /**
+     * The mail as the panel's preview shows it: a sample tournament and this unsaved content.
+     */
+    public static function preview(?MailContentDocument $document, bool $guest, bool $awaitingApproval): self
+    {
+        $sample = TournamentMailSample::make();
+
+        return (new self(
+            tournamentName: $sample->tournament,
+            participantName: $sample->name,
+            eventDate: $sample->date,
+            requiresCheckIn: true,
+            checkInStartsBefore: TournamentMailSample::CHECK_IN_MINUTES,
+            cancellationToken: $guest ? TournamentMailSample::CANCELLATION_TOKEN : null,
+            tournamentSlug: TournamentMailSample::SLUG,
+            awaitingApproval: $awaitingApproval,
+            selfCheckInAllowed: true,
+        ))->previewing($document);
     }
 
     public function toSiteNotification(object $notifiable): ?SiteNotificationDTO

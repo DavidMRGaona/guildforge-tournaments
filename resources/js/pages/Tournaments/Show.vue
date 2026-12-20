@@ -11,6 +11,7 @@ import type {
     RegistrationJsonResponse,
 } from '../../types/tournaments';
 import HelpLink from '@/components/knowledge/HelpLink.vue';
+import ParticipantInformation from '@/components/records/ParticipantInformation.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import CheckboxField from '../../components/form/CheckboxField.vue';
 import MyMatchCard from '../../components/MyMatchCard.vue';
@@ -481,6 +482,13 @@ const handleWithdrawKeydown = (event: KeyboardEvent): void => {
                         </div>
                     </div>
                 </div>
+
+                <!-- «Información para los inscritos»: the server sends the lines only to participants and organizers -->
+                <ParticipantInformation
+                    :lines="participantInformation"
+                    :heading-level="2"
+                    class="mb-6"
+                />
 
                 <!-- Registration not open yet: say when it opens -->
                 <div

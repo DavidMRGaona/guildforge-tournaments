@@ -22,6 +22,7 @@ use Modules\Tournaments\Application\Services\GuestConfirmationQueryInterface;
 use Modules\Tournaments\Application\Services\MatchQueryServiceInterface;
 use Modules\Tournaments\Application\Services\ParticipantManagementServiceInterface;
 use Modules\Tournaments\Application\Services\RoundQueryServiceInterface;
+use Modules\Tournaments\Application\Services\TournamentParticipantInformationInterface;
 use Modules\Tournaments\Application\Services\TournamentQueryServiceInterface;
 use Modules\Tournaments\Application\Services\UserDataProviderInterface;
 use Modules\Tournaments\Http\CheckInWindow;
@@ -40,6 +41,7 @@ final class TournamentController extends Controller
         private readonly GuestConfirmationQueryInterface $guestConfirmation,
         private readonly CheckInWindow $checkInWindow,
         private readonly SurveySubjectLinksInterface $surveyLinks,
+        private readonly TournamentParticipantInformationInterface $participantInformation,
     ) {}
 
     public function show(string $identifier): Response|RedirectResponse
@@ -119,6 +121,8 @@ final class TournamentController extends Controller
             'guestConfirmation' => $this->guestConfirmation->forTournament($tournament->id),
             // Its surveys, through the core: a surveys module answers, and without one nothing shows
             'surveyLinks' => $user !== null ? $this->surveyLinksFor($tournament->id, (string) $user->id) : null,
+            // «Información para los inscritos»: the lines only for its participants and organizers, never the text to anybody else
+            'participantInformation' => $this->participantInformation->linesFor($tournament->id, $user !== null ? (string) $user->id : null),
             'seo' => $this->showSeo($tournament),
         ]);
     }
