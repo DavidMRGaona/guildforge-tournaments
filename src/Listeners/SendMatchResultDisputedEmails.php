@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Tournaments\Listeners;
 
 use App\Infrastructure\Authorization\Services\PermissionHolderFinder;
-use App\Notifications\Support\EscapesMarkdown;
 use Modules\Tournaments\Application\Services\UserDataProviderInterface;
 use Modules\Tournaments\Domain\Entities\MatchReport;
 use Modules\Tournaments\Domain\Entities\Participant;
@@ -68,27 +67,23 @@ final readonly class SendMatchResultDisputedEmails
             tournamentName: $tournament->name(),
             tournamentSlug: $tournament->slug(),
             result: $summary($this->nameOf($one), $this->nameOf($two)),
-            reason: EscapesMarkdown::escape((string) $report->disputeReason()),
+            reason: (string) $report->disputeReason(),
             toOrganization: $toOrganization,
             tournamentId: $event->tournamentId,
             disputerId: $event->disputedByUserId,
-            // The bell is not Markdown: plain names there
-            plainDisputerName: $this->plainNameOf($disputer),
-            plainResult: $summary($this->plainNameOf($one), $this->plainNameOf($two)),
         );
 
         if ($tournament->notificationEmail() !== '') {
             (new AnonymousNotifiable($tournament->notificationEmail()))->notify($notification(null, true));
         }
 
-        // The bell is not Markdown: plain names there
         $this->noticeManagers(new TournamentManagementNotification(
             kind: TournamentManagementNotification::DISPUTED,
             tournamentId: $event->tournamentId,
             tournamentName: $tournament->name(),
-            actorName: $this->plainNameOf($disputer),
+            actorName: $this->nameOf($disputer),
             actorId: $event->disputedByUserId,
-            body: $summary($this->plainNameOf($one), $this->plainNameOf($two)),
+            body: $summary($this->nameOf($one), $this->nameOf($two)),
         ));
 
         $recipient = $reporter instanceof Participant ? $this->recipient($reporter) : null;

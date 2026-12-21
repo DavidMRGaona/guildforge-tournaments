@@ -8,6 +8,7 @@ use App\Application\Mail\Contracts\HasMailCategory;
 use App\Application\Mail\Contracts\HasMailSubject;
 use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
+use App\Notifications\Support\LiteralMailLine;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -46,16 +47,15 @@ final class ParticipantDisqualifiedNotification extends Notification implements 
         $message = (new MailMessage)
             ->subject(__('tournaments::messages.emails.participant_disqualified.subject', [
                 'tournament' => $this->tournamentName,
-            ]))
-            ->greeting(__('tournaments::messages.emails.participant_disqualified.greeting', [
-                'name' => $this->participantName,
-            ]))
-            ->line(__('tournaments::messages.emails.participant_disqualified.intro', [
+            ]));
+
+        LiteralMailLine::greeting($message, 'tournaments::messages.emails.participant_disqualified.greeting', ['name' => $this->participantName])
+            ->line(LiteralMailLine::translated('tournaments::messages.emails.participant_disqualified.intro', [
                 'tournament' => $this->tournamentName,
             ]));
 
         if ($this->reason !== null && $this->reason !== '') {
-            $message->line('**'.__('tournaments::messages.emails.participant_disqualified.reason').':** '.$this->reason);
+            $message->line(LiteralMailLine::labelled(__('tournaments::messages.emails.participant_disqualified.reason'), $this->reason));
         }
 
         return $message->line(__('tournaments::messages.emails.participant_disqualified.outro'));

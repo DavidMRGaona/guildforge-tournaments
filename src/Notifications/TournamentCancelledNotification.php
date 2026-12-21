@@ -10,6 +10,7 @@ use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
 use App\Domain\Mail\Content\MailContentDocument;
 use App\Notifications\Support\EditableMailMessage;
+use App\Notifications\Support\LiteralMailLine;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -55,11 +56,10 @@ final class TournamentCancelledNotification extends Notification implements HasM
 
         $message = EditableMailMessage::subject(new MailMessage, $content, __('tournaments::messages.emails.tournament_cancelled.subject', [
             'tournament' => $this->tournamentName,
-        ]))
-            ->greeting(__('tournaments::messages.emails.tournament_cancelled.greeting', [
-                'name' => $this->participantName,
-            ]))
-            ->line(__('tournaments::messages.emails.tournament_cancelled.intro', [
+        ]));
+
+        LiteralMailLine::greeting($message, 'tournaments::messages.emails.tournament_cancelled.greeting', ['name' => $this->participantName])
+            ->line(LiteralMailLine::translated('tournaments::messages.emails.tournament_cancelled.intro', [
                 'tournament' => $this->tournamentName,
             ]));
 

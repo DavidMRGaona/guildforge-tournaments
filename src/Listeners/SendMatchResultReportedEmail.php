@@ -83,9 +83,6 @@ final readonly class SendMatchResultReportedEmail
             },
             tournamentId: $event->tournamentId,
             reporterId: $event->reportedByUserId,
-            // The bell is not Markdown: plain names there
-            plainReporterName: $this->plainNameOf($reporter),
-            plainResult: $summary($this->plainNameOf($one), $this->plainNameOf($two)),
         ));
     }
 }
