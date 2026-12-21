@@ -163,6 +163,27 @@ final class Participant
     }
 
     /**
+     * A guest who can be reached by email: no account, and an email they confirmed that is a
+     * valid address (an invalid one would make a whole list of recipients fail).
+     */
+    public function isReachableGuest(): bool
+    {
+        return $this->isGuest()
+            && $this->emailConfirmedAt instanceof DateTimeImmutable
+            && filter_var((string) $this->guestEmail, FILTER_VALIDATE_EMAIL) !== false;
+    }
+
+    /**
+     * How to name a guest to others: the name they gave, else their email.
+     */
+    public function guestNameOrEmail(): string
+    {
+        $name = trim((string) $this->guestName);
+
+        return $name !== '' ? $name : (string) $this->guestEmail;
+    }
+
+    /**
      * A guest whose registration is active but whose email is not confirmed yet.
      */
     public function isAwaitingEmailConfirmation(): bool

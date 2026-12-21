@@ -9,6 +9,7 @@ use App\Application\Authorization\Services\AuthorizationServiceInterface;
 use App\Application\Calendar\Contracts\CalendarAttendanceSourceInterface;
 use App\Application\Cookies\DTOs\DeclaredCookieDTO;
 use App\Application\Cookies\Services\CookieDeclarationRegistryInterface;
+use App\Application\EventParticipants\Contracts\EventParticipantSourceInterface;
 use App\Application\Linking\Contracts\LinkableRecordSourceInterface;
 use App\Application\Mail\Content\Contracts\EditableMailInterface;
 use App\Application\Mail\DTOs\MailCategoryDTO;
@@ -93,6 +94,7 @@ use Modules\Tournaments\Filament\Resources\TournamentResource\RelationManagers\R
 use Modules\Tournaments\Infrastructure\Activity\AnnouncesActivityChanges;
 use Modules\Tournaments\Infrastructure\Activity\TournamentActivitySource;
 use Modules\Tournaments\Infrastructure\Calendar\TournamentAttendanceSource;
+use Modules\Tournaments\Infrastructure\EventParticipants\TournamentEventParticipantSource;
 use Modules\Tournaments\Infrastructure\Linking\TournamentLinkableRecordSource;
 use Modules\Tournaments\Infrastructure\Media\TournamentMediaSource;
 use Modules\Tournaments\Infrastructure\Observers\TournamentObserver;
@@ -872,6 +874,19 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
     {
         return [
             TournamentSurveySubjectSource::class,
+        ];
+    }
+
+    /**
+     * Who takes part in an event through its tournament (core contract, core#1004): the event's
+     * surveys and its change notices reach the players, never the organizers for organizing.
+     *
+     * @return array<class-string<EventParticipantSourceInterface>>
+     */
+    public function registerEventParticipantSources(): array
+    {
+        return [
+            TournamentEventParticipantSource::class,
         ];
     }
 

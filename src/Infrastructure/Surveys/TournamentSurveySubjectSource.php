@@ -123,10 +123,10 @@ final readonly class TournamentSurveySubjectSource implements SurveySubjectAttri
             guests: array_values(array_map(
                 static fn (Participant $guest): SurveyGuestDTO => new SurveyGuestDTO(
                     reference: $guest->id()->value,
-                    displayName: self::guestName($guest),
+                    displayName: $guest->guestNameOrEmail(),
                     email: (string) $guest->guestEmail(),
                 ),
-                array_filter($players, $this->isReachableGuest(...)),
+                array_filter($players, static fn (Participant $player): bool => $player->isReachableGuest()),
             )),
         );
     }
@@ -169,23 +169,5 @@ final readonly class TournamentSurveySubjectSource implements SurveySubjectAttri
     private function tournament(string $subjectId): ?Tournament
     {
         return Str::isUuid($subjectId) ? $this->tournaments->find(new TournamentId($subjectId)) : null;
-    }
-
-    /**
-     * A guest the survey can reach: no account, and an email they confirmed that is a valid
-     * address (an invalid one would make the whole audience fail).
-     */
-    private function isReachableGuest(Participant $player): bool
-    {
-        return $player->isGuest()
-            && $player->emailConfirmedAt() instanceof DateTimeImmutable
-            && filter_var((string) $player->guestEmail(), FILTER_VALIDATE_EMAIL) !== false;
-    }
-
-    private static function guestName(Participant $guest): string
-    {
-        $name = trim((string) $guest->guestName());
-
-        return $name !== '' ? $name : (string) $guest->guestEmail();
     }
 }

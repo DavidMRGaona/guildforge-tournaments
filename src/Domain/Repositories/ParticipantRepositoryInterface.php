@@ -77,6 +77,14 @@ interface ParticipantRepositoryInterface
     public function findPlayableByTournament(string $tournamentId): array;
 
     /**
+     * Participants who can play (confirmed or checked in) in the event's tournament, unless it is
+     * a draft or cancelled, in the order they registered.
+     *
+     * @return list<Participant>
+     */
+    public function findPlayableByEvent(string $eventId): array;
+
+    /**
      * Participants who played at least one round of the tournament (paired in a match or given
      * a bye), whatever their status now: someone who withdrew or was disqualified halfway counts.
      *

@@ -354,6 +354,14 @@ Los torneos son sujetos encuestables a través del contrato del core (`SurveySub
 - **Ficha**: la organización ve **Encuestas del torneo** en cualquier estado del torneo (desde ahí prepara la encuesta antes de que termine); cada participante ve **Responder** mientras puede responder y **Resultados** cuando la encuesta los comparte con quien responde.
 - **Encuesta al terminar**: el formulario del torneo (pestaña **Opciones**) y la pestaña **Torneo** del evento llevan el campo «Encuesta al terminar» del core, para elegir la plantilla del tipo (por defecto), otra plantilla (por ejemplo, la de su juego), una encuesta propia o ninguna. Sin el módulo de encuestas no aparece.
 
+## Participantes del evento
+
+El torneo dice al core quién participa en su evento a través del contrato `EventParticipantSourceInterface` (core#1004), para que las encuestas del evento y el aviso de cambio de fecha, hora o lugar lleguen también a quien juega el torneo:
+
+- **Cuentan** las inscripciones confirmadas o con check-in, con cuenta o como invitado que confirmó su email (la misma regla que la encuesta del torneo).
+- **No cuentan** las inscripciones pendientes, retiradas, descalificadas o caducadas, ni las de un torneo en borrador o cancelado.
+- **La organización** solo cuenta si también juega.
+
 ## Web pública
 
 ### Rutas
