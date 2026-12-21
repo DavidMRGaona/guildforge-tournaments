@@ -206,6 +206,20 @@ final readonly class EloquentParticipantRepository implements ParticipantReposit
         return $models->map(fn (ParticipantModel $model): Participant => $this->toEntity($model))->all();
     }
 
+    public function findPlayableByEvent(string $eventId): array
+    {
+        $models = ParticipantModel::query()
+            ->whereIn('status', [ParticipantStatus::Confirmed->value, ParticipantStatus::CheckedIn->value])
+            ->whereHas('tournament', static fn (Builder $tournament): Builder => $tournament
+                ->where('event_id', $eventId)
+                ->publiclyListed())
+            ->orderBy('registered_at')
+            ->orderBy('id')
+            ->get();
+
+        return array_values($models->map(fn (ParticipantModel $model): Participant => $this->toEntity($model))->all());
+    }
+
     public function findWhoPlayed(string $tournamentId): array
     {
         $matches = MatchModel::query()
