@@ -318,39 +318,11 @@ final readonly class ParticipantManagementService implements ParticipantManageme
 
     public function withdraw(string $participantId): ParticipantResponseDTO
     {
-        $participant = $this->participantRepository->find(ParticipantId::fromString($participantId));
-
-        if (! $participant instanceof Participant) {
-            throw ParticipantNotFoundException::withId($participantId);
-        }
-
-        $this->ensureCanWithdraw($participant);
-
-        $tournament = $this->tournamentRepository->find(TournamentId::fromString($participant->tournamentId()));
-
-        if (! $tournament instanceof Tournament) {
-            throw TournamentNotFoundException::withId($participant->tournamentId());
-        }
-
-        $this->ensureTournamentAllowsWithdrawal($tournament, $participantId);
-
-        // Get participant info before withdrawal for notification
-        $participantName = $this->getParticipantName($participant);
-        $participantEmail = $this->getParticipantEmail($participant);
-
-        $participant->withdraw();
-        $this->participantRepository->save($participant);
-
-        // Dispatch withdrawal event for notifications
-        event(ParticipantWithdrawn::create(
-            participantId: $participant->id()->value,
-            tournamentId: $participant->tournamentId(),
-            userId: $participant->userId(),
-            participantEmail: $participantEmail,
-            participantName: $participantName,
-        ));
-
-        return $this->createResponseDTO($participant);
+        return $this->withdrawUnderLock(
+            $participantId,
+            fn (): Participant => $this->participantRepository->find(ParticipantId::fromString($participantId))
+                ?? throw ParticipantNotFoundException::withId($participantId),
+        );
     }
 
     public function findByToken(string $token): ?ParticipantResponseDTO
@@ -366,37 +338,52 @@ final readonly class ParticipantManagementService implements ParticipantManageme
 
     public function withdrawByToken(string $token): ParticipantResponseDTO
     {
-        $participant = $this->participantRepository->findByCancellationToken($token);
+        $find = fn (): Participant => $this->participantRepository->findByCancellationToken($token)
+            ?? throw ParticipantNotFoundException::byToken();
 
-        if (! $participant instanceof Participant) {
-            throw ParticipantNotFoundException::byToken();
-        }
+        return $this->withdrawUnderLock($find()->id()->value, $find);
+    }
 
-        $this->ensureCanWithdraw($participant);
+    /**
+     * Saving writes the whole row: read under the tournament's lock, so it never puts back what
+     * was erased from it meanwhile (ParticipantEraser takes the same lock).
+     *
+     * @param  Closure(): Participant  $find
+     */
+    private function withdrawUnderLock(string $participantId, Closure $find): ParticipantResponseDTO
+    {
+        /** @var array{Participant, ParticipantWithdrawn} $outcome */
+        $outcome = $this->lock->forParticipant($participantId, function () use ($find): array {
+            $participant = $find();
+            $this->ensureCanWithdraw($participant);
 
-        $tournament = $this->tournamentRepository->find(TournamentId::fromString($participant->tournamentId()));
+            $tournament = $this->tournamentRepository->find(TournamentId::fromString($participant->tournamentId()));
 
-        if (! $tournament instanceof Tournament) {
-            throw TournamentNotFoundException::withId($participant->tournamentId());
-        }
+            if (! $tournament instanceof Tournament) {
+                throw TournamentNotFoundException::withId($participant->tournamentId());
+            }
 
-        $this->ensureTournamentAllowsWithdrawal($tournament, $participant->id()->value);
+            $this->ensureTournamentAllowsWithdrawal($tournament, $participant->id()->value);
 
-        // Get participant info before withdrawal for notification
-        $participantName = $this->getParticipantName($participant);
-        $participantEmail = $this->getParticipantEmail($participant);
+            // The participant as it was before the withdrawal, for the notification
+            $withdrawn = ParticipantWithdrawn::create(
+                participantId: $participant->id()->value,
+                tournamentId: $participant->tournamentId(),
+                userId: $participant->userId(),
+                participantEmail: $this->getParticipantEmail($participant),
+                participantName: $this->getParticipantName($participant),
+            );
 
-        $participant->withdraw();
-        $this->participantRepository->save($participant);
+            $participant->withdraw();
+            $this->participantRepository->save($participant);
 
-        // Dispatch withdrawal event for notifications
-        event(ParticipantWithdrawn::create(
-            participantId: $participant->id()->value,
-            tournamentId: $participant->tournamentId(),
-            userId: $participant->userId(),
-            participantEmail: $participantEmail,
-            participantName: $participantName,
-        ));
+            return [$participant, $withdrawn];
+        });
+
+        [$participant, $withdrawn] = $outcome;
+
+        // Mailed once the withdrawal is committed
+        event($withdrawn);
 
         return $this->createResponseDTO($participant);
     }

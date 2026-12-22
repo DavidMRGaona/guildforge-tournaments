@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Modules\Tournaments\Application\Services\ParticipantManagementServiceInterface;
+use Modules\Tournaments\Application\Services\RegistrationLockInterface;
 use Modules\Tournaments\Application\Services\TournamentQueryServiceInterface;
 use Modules\Tournaments\Domain\Enums\GuestConfirmationMode;
 use Modules\Tournaments\Domain\Enums\ParticipantStatus;
@@ -113,6 +114,28 @@ final class ParticipantsPersonalDataSourceTest extends PersonalDataSourceTestCas
             array_column($standings, 'rank', 'participant_id'),
             StandingModel::query()->orderBy('rank')->pluck('rank', 'participant_id')->all(),
         );
+    }
+
+    public function test_a_withdrawal_that_read_the_guest_before_the_erasure_never_puts_the_name_back(): void
+    {
+        $guest = $this->guest($this->tournament(TournamentStatus::RegistrationOpen));
+        $real = $this->app->make(RegistrationLockInterface::class);
+        $lock = $this->createStub(RegistrationLockInterface::class);
+        // The erasure commits while the withdrawal waits for the lock
+        $lock->method('forParticipant')->willReturnCallback(function (string $id, \Closure $callback) use ($real): mixed {
+            $this->erase(PersonalDataSubject::forEmail('ana@example.com'));
+
+            /** @var \Closure(): mixed $callback */
+            return $real->forParticipant($id, $callback);
+        });
+        $this->app->instance(RegistrationLockInterface::class, $lock);
+
+        $this->app->make(ParticipantManagementServiceInterface::class)->withdraw($guest->id);
+
+        $guest->refresh();
+        $this->assertSame(ParticipantStatus::Withdrawn, $guest->status);
+        $this->assertSame('Invitado/a', $guest->guest_name);
+        $this->assertNull($guest->guest_email);
     }
 
     public function test_guests_erased_from_one_tournament_do_not_clash(): void
