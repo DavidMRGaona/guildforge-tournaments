@@ -18,9 +18,9 @@ Puedes cancelar hasta que empieza el evento, mientras el torneo no esté en curs
 
 1. Abre la página del torneo, o la ficha de su evento.
 2. Pulsa **Cancelar inscripción**.
-3. En la ventana «¿Estás seguro de que quieres cancelar tu inscripción?», pulsa **Cancelar inscripción**.
+3. En la ventana "¿Estás seguro de que quieres cancelar tu inscripción?", pulsa **Cancelar inscripción**.
 
-Verás «Retirada realizada correctamente» y te llega el correo «Inscripción cancelada». La organización también recibe un aviso.
+Verás "Retirada realizada correctamente" y te llega el correo "Inscripción cancelada". La organización también recibe un aviso.
 
 Si cambias de idea y la inscripción sigue abierta, puedes volver a inscribirte mientras queden plazas.
 
@@ -30,14 +30,14 @@ Si cambias de idea y la inscripción sigue abierta, puedes volver a inscribirte 
 2. Revisa los datos: **Participante**, **Torneo** y **Fecha**.
 3. Pulsa **Sí, cancelar inscripción**.
 
-Verás «Tu inscripción ha sido cancelada correctamente».
+Verás "Tu inscripción ha sido cancelada correctamente".
 
 ## Si algo no sale bien
 
-- **El botón está desactivado y te pide verificar tu email**: «Para retirarte, verifica tu email.». Pulsa **Ver cómo** y sigue la guía de verificación.
+- **El botón está desactivado y te pide verificar tu email**: "Para retirarte, verifica tu email.". Pulsa **Ver cómo** y sigue la guía de verificación.
 - **No ves el botón Cancelar inscripción**: el evento ya ha empezado o el torneo está en curso.
-- **«El torneo ya ha comenzado: ya no puedes retirarte»** o **«El torneo ya ha comenzado: ya no puedes cancelar tu inscripción»**: ya no se puede cancelar desde la web.
-- **«Tu inscripción ya ha sido cancelada»**: ya estaba cancelada.
-- **«El enlace de cancelación no es válido o ha expirado»**: el enlace no corresponde a ninguna inscripción. Usa el del último correo que recibiste.
+- **"El torneo ya ha comenzado: ya no puedes retirarte"** o **"El torneo ya ha comenzado: ya no puedes cancelar tu inscripción"**: ya no se puede cancelar desde la web.
+- **"Tu inscripción ya ha sido cancelada"**: ya estaba cancelada.
+- **"El enlace de cancelación no es válido o ha expirado"**: el enlace no corresponde a ninguna inscripción. Usa el del último correo que recibiste.
 
 [[action:tournaments.my-tournaments|Ir a mis torneos]]

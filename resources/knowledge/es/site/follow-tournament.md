@@ -15,7 +15,7 @@ Todo lo que pasa en un torneo está en su página: quién se ha inscrito, la ron
 Arriba ves el estado del torneo, los **Participantes** inscritos (y el máximo, si lo hay) y las **Plazas disponibles**. Si estás inscrito o lo organizas, debajo sale **Información para los inscritos**, cuando la organización ha escrito algo: qué traer, a qué hora llegar, el formato de la lista. Nadie más la ve, y te llega también en los correos de inscripción, aprobación y recordatorio. Después:
 
 - **Durante la inscripción**: si el torneo lo muestra, la lista de **Participantes inscritos**.
-- **Cuando empieza**: la **Ronda actual**, un recuadro «Ronda … en curso» con las partidas que ya tienen resultado y, si juegas, **Tu partida**.
+- **Cuando empieza**: la **Ronda actual**, un recuadro "Ronda … en curso" con las partidas que ya tienen resultado y, si juegas, **Tu partida**.
 - **Clasificación**: los diez primeros, con sus puntos y su récord (victorias, empates y derrotas). **Ver clasificación completa** abre la tabla entera.
 - Los botones **Clasificación** y **Rondas** llevan a sus páginas.
 
@@ -33,7 +33,7 @@ La clasificación se recalcula con cada resultado. Al finalizar el torneo queda 
 
 **Mis torneos** reúne los torneos en los que estás inscrito con tu cuenta, en tres bloques:
 
-- **En curso**: tu posición («3º de 16»), tus puntos y tu **Próxima partida**, con la ronda, tu rival y la mesa, o **Descanso** si te toca el bye.
+- **En curso**: tu posición ("3º de 16"), tus puntos y tu **Próxima partida**, con la ronda, tu rival y la mesa, o **Descanso** si te toca el bye.
 - **Próximos**: los que aún no han empezado. Si el check-in está abierto, verás **Hacer check-in** y hasta qué hora puedes hacerlo.
 - **Historial**: los que ya han terminado, con tu posición final.
 

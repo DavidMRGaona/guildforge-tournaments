@@ -49,7 +49,7 @@ El módulo de torneos organiza competiciones por rondas dentro de los eventos de
 
 | Estado | Qué significa |
 |---|---|
-| **Inscrito** | Se ha inscrito y le falta algo para jugar: que apruebes la inscripción, si el torneo pide confirmación manual; hacer el check-in, si lo pide; o, sin cuenta, confirmar su email. |
+| **Inscrito** | Se ha inscrito y le falta algo para jugar: que apruebes la inscripción, si el torneo pide confirmación manual, hacer el check-in, si lo pide, o, sin cuenta, confirmar su email. |
 | **Confirmado** | Juega: has aprobado su inscripción o el torneo no pide confirmación manual ni check-in. |
 | **Registrado** | Ha hecho el check-in: está en el local. |
 | **Retirado** | Se ha dado de baja, o lo has retirado tú. |

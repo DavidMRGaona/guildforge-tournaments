@@ -18,7 +18,7 @@ Las rondas de un torneo están en la pestaña **Rondas** de su ficha. Cada ronda
 1. Abre **Actividades** → **Torneos** y pulsa el torneo en la lista (o **Editar** en su menú **⋯**).
 2. Baja hasta la pestaña **Rondas**.
 
-Cada fila muestra el **Número de ronda**, el **Estado**, cuántas **Partidas** tiene, cuántas están **Completadas** («5/8») y las fechas **Iniciada** y **Completada**. En una pantalla estrecha ves solo el **Número de ronda** y el **Estado**; el resto aparece según el ancho. Las acciones de la ronda (**Gestionar partidas**, **Iniciar ronda**, **Confirmar informes pendientes** y **Completar ronda**) están en el menú **⋯** de cada fila.
+Cada fila muestra el **Número de ronda**, el **Estado**, cuántas **Partidas** tiene, cuántas están **Completadas** ("5/8") y las fechas **Iniciada** y **Completada**. En una pantalla estrecha ves solo el **Número de ronda** y el **Estado**. El resto aparece según el ancho. Las acciones de la ronda (**Gestionar partidas**, **Iniciar ronda**, **Confirmar informes pendientes** y **Completar ronda**) están en el menú **⋯** de cada fila.
 
 ## Generar una ronda
 
@@ -26,7 +26,7 @@ Con el torneo **En curso**:
 
 1. Pulsa **Generar ronda** y confirma.
 
-Sale «Ronda … generada». La ronda queda **Pendiente**, con todos los emparejamientos hechos y el número de **Mesa** de cada partida. Los jugadores la ven en la página del torneo.
+Sale "Ronda … generada". La ronda queda **Pendiente**, con todos los emparejamientos hechos y el número de **Mesa** de cada partida. Los jugadores la ven en la página del torneo.
 
 - Solo entran los participantes **Confirmado** o **Registrado**.
 - Los emparejamientos siguen la **Configuración de emparejamientos** del torneo: normalmente el sistema suizo, que enfrenta a jugadores con puntos parecidos y evita repetir rivales.
@@ -42,7 +42,7 @@ Abre el menú **⋯** de la fila, pulsa **Iniciar ronda** y confirma. La ronda p
 
 Cuando todas las partidas tienen resultado, abre el menú **⋯** de la fila, pulsa **Completar ronda** y confirma. La ronda pasa a **Finalizada** y ya puedes generar la siguiente.
 
-Si quedan partidas sin resultado, sale «No se han completado todas las partidas» con cuántas faltan y cuántas tienen un resultado de los jugadores pendiente de confirmar o discutido. Regístralas antes: lo explica la guía «Registrar resultados y revisar los informes de los jugadores».
+Si quedan partidas sin resultado, sale "No se han completado todas las partidas" con cuántas faltan y cuántas tienen un resultado de los jugadores pendiente de confirmar o discutido. Regístralas antes: lo explica la guía "Registrar resultados y revisar los informes de los jugadores".
 
 ## Cuántas rondas
 
@@ -50,10 +50,10 @@ Si el torneo tiene **Número de rondas**, no se puede generar más allá. Si no 
 
 ## Si algo no sale bien
 
-- **«La ronda anterior debe tener todos los resultados y estar completada»**: completa la ronda anterior.
-- **«Hacen falta al menos 2 participantes confirmados o presentados para generar una ronda»**: aprueba inscripciones o haz el check-in en **Participantes**.
-- **«No se pueden generar los emparejamientos: el torneo debe estar en curso y sin superar el máximo de rondas»**: inicia el torneo, o ya has llegado al **Número de rondas**.
-- **«La ronda acaba de generarse desde otra sesión: recarga la lista de rondas»**: otra persona la ha generado a la vez. Recarga.
-- **«Transición de estado no permitida»**: la ronda ha cambiado mientras tanto. Recarga la lista.
+- **"La ronda anterior debe tener todos los resultados y estar completada"**: completa la ronda anterior.
+- **"Hacen falta al menos 2 participantes confirmados o presentados para generar una ronda"**: aprueba inscripciones o haz el check-in en **Participantes**.
+- **"No se pueden generar los emparejamientos: el torneo debe estar en curso y sin superar el máximo de rondas"**: inicia el torneo, o ya has llegado al **Número de rondas**.
+- **"La ronda acaba de generarse desde otra sesión: recarga la lista de rondas"**: otra persona la ha generado a la vez. Recarga.
+- **"Transición de estado no permitida"**: la ronda ha cambiado mientras tanto. Recarga la lista.
 
 [[action:filament.admin.resources.tournaments.index|Ver los torneos]]

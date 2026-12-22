@@ -16,7 +16,7 @@ Te inscribes desde la página del torneo o desde la ficha de su evento, en el re
 2. En **Inscripción abierta**, mira cuántas plazas quedan.
 3. Pulsa **Inscribirse**.
 
-Verás «Inscripción realizada correctamente» y, en lugar del botón, **Ya estás inscrito** con el estado de tu inscripción. También te llega un correo.
+Verás "Inscripción realizada correctamente" y, en lugar del botón, **Ya estás inscrito** con el estado de tu inscripción. También te llega un correo.
 
 ### El estado de tu inscripción
 
@@ -47,36 +47,36 @@ Solo en los torneos que admiten invitados:
 2. Escribe tu **Nombre** y tu **Correo electrónico**.
 3. Marca que aceptas el tratamiento de tus datos según la **política de privacidad**.
 4. Pulsa **Inscribirse**.
-5. Abre el correo «Confirma tu inscripción en…» y pulsa **Confirmar inscripción**.
+5. Abre el correo "Confirma tu inscripción en…" y pulsa **Confirmar inscripción**.
 6. En la página que se abre, vuelve a pulsar **Confirmar inscripción**.
 
-Al confirmar verás «Inscripción confirmada. Te hemos enviado un email con los detalles.». Ese correo trae el enlace **Cancelar inscripción**, por si luego no puedes ir: guárdalo, porque sin cuenta es la única forma de cancelar desde la web.
+Al confirmar verás "Inscripción confirmada. Te hemos enviado un email con los detalles.". Ese correo trae el enlace **Cancelar inscripción**, por si luego no puedes ir: guárdalo, porque sin cuenta es la única forma de cancelar desde la web.
 
 Antes de enviar, el formulario te dice cómo funciona la confirmación en ese torneo:
 
-- «Si no la confirmas antes del …, la plaza se liberará»: tu plaza queda reservada hasta esa hora. Si no confirmas a tiempo, la inscripción caduca y te llega el correo «Tu inscripción en … ha caducado».
-- «Tu plaza no está garantizada hasta que la confirmes»: no ocupas plaza hasta que confirmas, y para entonces puede haberse llenado.
+- "Si no la confirmas antes del …, la plaza se liberará": tu plaza queda reservada hasta esa hora. Si no confirmas a tiempo, la inscripción caduca y te llega el correo "Tu inscripción en … ha caducado".
+- "Tu plaza no está garantizada hasta que la confirmes": no ocupas plaza hasta que confirmas, y para entonces puede haberse llenado.
 
 > [!TIP]
-> Si después creas una cuenta con el mismo correo y lo verificas, al inscribirte desde ella tu inscripción de invitado pasa a tu cuenta: «Ya tenías una inscripción como invitado; ahora está en tu cuenta.».
+> Si después creas una cuenta con el mismo correo y lo verificas, al inscribirte desde ella tu inscripción de invitado pasa a tu cuenta: "Ya tenías una inscripción como invitado y ahora está en tu cuenta.".
 
 ## Si algo no sale bien
 
-- **El botón está desactivado y te pide verificar tu email**: «Para inscribirte, verifica tu email.». Pulsa **Ver cómo** y sigue la guía de verificación.
-- **Ves «La inscripción se abre el …»**: aún no ha abierto. Vuelve ese día.
-- **Ves «No puedes inscribirte»**: no quedan plazas, ya tienes una inscripción o el torneo no admite invitados y tienes que iniciar sesión.
-- **«El torneo está completo»**: se han ocupado todas las plazas.
-- **«El torneo ya ha comenzado: la inscripción está cerrada»**: el evento ya ha empezado.
-- **«El torneo no está abierto para inscripción»**: la organización aún no la ha abierto o ya la ha cerrado.
-- **«Ya estás inscrito en este torneo»**: tu inscripción ya existe. Mírala en **Mis torneos**.
-- **«Este torneo no permite invitados»**: inicia sesión con tu cuenta.
-- **«Este email pertenece a una cuenta. Inicia sesión para inscribirte.»**: ese correo tiene cuenta. Pulsa **Inicia sesión** en el formulario.
-- **«Ya hay una inscripción con este email.»**: ese correo ya está inscrito en el torneo.
-- **«Ya hay una inscripción con tu email.»**: hay una inscripción de invitado con el correo de tu cuenta. Verifica tu email y vuelve a intentarlo, y pasará a tu cuenta.
-- **«Ya tienes una inscripción pendiente: revisa tu correo.»**: ya te habíamos enviado el correo de confirmación.
-- **«Ya hay una inscripción desde este navegador para este torneo.»**: es solo un aviso, por si ya te habías apuntado.
-- **«Has hecho demasiados intentos. Espera un momento y vuelve a probar.»**: espera y repite.
-- **Al confirmar como invitado**: «Este enlace ya no es válido. Si las inscripciones siguen abiertas, puedes volver a apuntarte.», «Las inscripciones ya se han cerrado.» o «Se ha llenado mientras confirmabas.».
+- **El botón está desactivado y te pide verificar tu email**: "Para inscribirte, verifica tu email.". Pulsa **Ver cómo** y sigue la guía de verificación.
+- **Ves "La inscripción se abre el …"**: aún no ha abierto. Vuelve ese día.
+- **Ves "No puedes inscribirte"**: no quedan plazas, ya tienes una inscripción o el torneo no admite invitados y tienes que iniciar sesión.
+- **"El torneo está completo"**: se han ocupado todas las plazas.
+- **"El torneo ya ha comenzado: la inscripción está cerrada"**: el evento ya ha empezado.
+- **"El torneo no está abierto para inscripción"**: la organización aún no la ha abierto o ya la ha cerrado.
+- **"Ya estás inscrito en este torneo"**: tu inscripción ya existe. Mírala en **Mis torneos**.
+- **"Este torneo no permite invitados"**: inicia sesión con tu cuenta.
+- **"Este email pertenece a una cuenta. Inicia sesión para inscribirte."**: ese correo tiene cuenta. Pulsa **Inicia sesión** en el formulario.
+- **"Ya hay una inscripción con este email."**: ese correo ya está inscrito en el torneo.
+- **"Ya hay una inscripción con tu email."**: hay una inscripción de invitado con el correo de tu cuenta. Verifica tu email y vuelve a intentarlo, y pasará a tu cuenta.
+- **"Ya tienes una inscripción pendiente: revisa tu correo."**: ya te habíamos enviado el correo de confirmación.
+- **"Ya hay una inscripción desde este navegador para este torneo."**: es solo un aviso, por si ya te habías apuntado.
+- **"Has hecho demasiados intentos. Espera un momento y vuelve a probar."**: espera y repite.
+- **Al confirmar como invitado**: "Este enlace ya no es válido. Si las inscripciones siguen abiertas, puedes volver a apuntarte.", "Las inscripciones ya se han cerrado." o "Se ha llenado mientras confirmabas.".
 - **No te llega el correo**: mira en la carpeta de correo no deseado.
 
 [[action:tournaments.index|Ver los torneos]]

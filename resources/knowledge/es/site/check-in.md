@@ -15,7 +15,7 @@ Algunos torneos piden hacer el check-in antes de empezar: confirmar que estás e
 Cada torneo decide quién hace el check-in:
 
 - **Tú, desde la web**, si el torneo lo permite.
-- **La organización, en el local.** En ese caso la página de check-in dice «El check-in solo está disponible desde administración»: díselo a la organización al llegar.
+- **La organización, en el local.** En ese caso la página de check-in dice "El check-in solo está disponible desde administración": díselo a la organización al llegar.
 
 ## Cuándo puedes hacerlo
 
@@ -25,11 +25,11 @@ Si el torneo necesita que la organización apruebe las inscripciones, solo puede
 
 ## Con tu cuenta
 
-1. Abre la página del torneo. Mientras el check-in está abierto, verás el botón **Hacer check-in** bajo **Ya estás inscrito**; antes, la página dice cuándo abre. También lo tienes en **Mis torneos**, con la hora a la que cierra.
+1. Abre la página del torneo. Mientras el check-in está abierto, verás el botón **Hacer check-in** bajo **Ya estás inscrito**. Antes, la página dice cuándo abre. También lo tienes en **Mis torneos**, con la hora a la que cierra.
 2. Pulsa **Hacer check-in**.
 3. En la página **Check-in**, pulsa **Hacer check-in**.
 
-Verás «¡Check-in realizado!» con la hora, y tu inscripción pasa a **Registrado**.
+Verás "¡Check-in realizado!" con la hora, y tu inscripción pasa a **Registrado**.
 
 ## Si te inscribiste como invitado
 
@@ -42,14 +42,14 @@ Antes tienes que haber confirmado tu inscripción con el enlace del correo.
 
 ## Si algo no sale bien
 
-- **«El check-in abre el … a las …»**: aún es pronto. Vuelve a esa hora.
-- **«El check-in ha cerrado»**: el evento ya ha empezado o el torneo está en curso. Habla con la organización.
-- **«No estás inscrito en este torneo»**: tu cuenta no tiene inscripción. Pulsa **Inscribirse** si aún se puede.
-- **«No encontramos inscripción con ese email»**: escribe el correo exacto con el que te inscribiste.
-- **«Confirma tu inscripción desde el enlace del email antes de hacer el check-in.»**: abre el correo «Confirma tu inscripción en…» y confírmala.
-- **«La organización aún no ha confirmado tu inscripción: no puedes hacer el check-in todavía.»**: espera a que la aprueben, o díselo a la organización.
-- **«Ya has hecho check-in»**: no tienes que repetirlo.
-- **«Para hacer el check-in, verifica tu email.»**: pulsa **Ver cómo** y sigue la guía de verificación.
-- **«Has hecho demasiados intentos de check-in. Espera un momento y vuelve a probar.»**: espera y repite.
+- **"El check-in abre el … a las …"**: aún es pronto. Vuelve a esa hora.
+- **"El check-in ha cerrado"**: el evento ya ha empezado o el torneo está en curso. Habla con la organización.
+- **"No estás inscrito en este torneo"**: tu cuenta no tiene inscripción. Pulsa **Inscribirse** si aún se puede.
+- **"No encontramos inscripción con ese email"**: escribe el correo exacto con el que te inscribiste.
+- **"Confirma tu inscripción desde el enlace del email antes de hacer el check-in."**: abre el correo "Confirma tu inscripción en…" y confírmala.
+- **"La organización aún no ha confirmado tu inscripción: no puedes hacer el check-in todavía."**: espera a que la aprueben, o díselo a la organización.
+- **"Ya has hecho check-in"**: no tienes que repetirlo.
+- **"Para hacer el check-in, verifica tu email."**: pulsa **Ver cómo** y sigue la guía de verificación.
+- **"Has hecho demasiados intentos de check-in. Espera un momento y vuelve a probar."**: espera y repite.
 
 [[action:tournaments.my-tournaments|Ir a mis torneos]]
