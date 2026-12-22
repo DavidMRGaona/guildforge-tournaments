@@ -6,7 +6,7 @@ declare(strict_types=1);
 return [
     'config' => [
         'participant_information' => 'Information for participants',
-        'participant_information_help' => 'What belongs to this tournament: list format, what to bring, when to arrive. It goes with the registration, approval and reminder mails (guests included) and shows on the tournament page, only to whoever is registered and its organizers. Text with links, up to 1,000 characters. It can be changed at any time, also once the tournament is published.',
+        'participant_information_help' => 'What belongs to this tournament: list format, what to bring, when to arrive. It goes with the registration, approval and reminder mails (guests included) and shows on the tournament page, only to whoever is registered and its organizers. Text with links, up to 1,000 characters. It can be changed at any time, also once the tournament is published. This text is not deleted when somebody\'s personal data is: if you write down a person\'s contact details, remove them yourself.',
     ],
 
     'emails' => [
