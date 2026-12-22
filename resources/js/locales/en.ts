@@ -7,8 +7,8 @@ export default {
         surveys: {
             heading: 'Surveys',
             manage: 'Tournament surveys',
-            respond: 'Answer «{title}»',
-            results: 'Results of «{title}»',
+            respond: 'Answer "{title}"',
+            results: 'Results of "{title}"',
         },
 
         // The player's own match of the current round (tournament page)
@@ -39,7 +39,7 @@ export default {
             left_from_confirmation:
                 'You sent it when {name} still had to confirm it: {result}. Correct it or send it again so it counts.',
             disputed_by:
-                '{name} disputes it: {reason}. You may correct it; otherwise the organizers decide.',
+                '{name} disputes it: {reason}. You may correct it. Otherwise the organizers decide.',
             you_disputed: 'You disputed the result: the organizers will review it.',
             official: 'Result: {result}',
             admin_only: 'The organizers will record the result of this match.',

@@ -21,7 +21,7 @@ En el menú lateral, abre **Catálogos** (si está plegado, ábrelo) y elige **P
 
 El módulo trae cuatro: **Warhammer 40.000**, **Magic: The Gathering**, **Warhammer Age of Sigmar** y **Genérico**. En el formulario de un torneo llevan una estrella.
 
-- Sus reglas las mantiene el módulo y se actualizan con él. Solo puedes cambiar su **Descripción**: el formulario lo avisa con «Este es un perfil del sistema. Solo se puede modificar la descripción.».
+- Sus reglas las mantiene el módulo y se actualizan con él. Solo puedes cambiar su **Descripción**: el formulario lo avisa con "Este es un perfil del sistema. Solo se puede modificar la descripción.".
 - No se pueden borrar.
 - Para usar unas reglas parecidas con cambios, duplícalo.
 
@@ -29,7 +29,7 @@ El módulo trae cuatro: **Warhammer 40.000**, **Magic: The Gathering**, **Warham
 
 1. Pulsa **Crear perfil de torneo**.
 2. En **General**, escribe el **Nombre** y, si quieres, una **Descripción**.
-3. Rellena **Estadísticas**, **Reglas de puntuación**, **Configuración de desempates** y **Configuración de emparejamientos**. La guía «Puntuación, desempates y emparejamientos» explica cada campo.
+3. Rellena **Estadísticas**, **Reglas de puntuación**, **Configuración de desempates** y **Configuración de emparejamientos**. La guía "Puntuación, desempates y emparejamientos" explica cada campo.
 4. Pulsa **Crear**.
 
 ## Duplicar un perfil
@@ -38,7 +38,7 @@ El módulo trae cuatro: **Warhammer 40.000**, **Magic: The Gathering**, **Warham
 2. Escribe el **Nombre** del nuevo.
 3. Confirma.
 
-Sale «Perfil duplicado correctamente». La copia es un perfil tuyo: puedes cambiar todas sus reglas.
+Sale "Perfil duplicado correctamente". La copia es un perfil tuyo: puedes cambiar todas sus reglas.
 
 ## Cambiar o borrar un perfil
 

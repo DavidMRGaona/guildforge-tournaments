@@ -192,7 +192,7 @@ final class GuestRegistrationEndpointTest extends ModuleTestCase
             ->withHeader('User-Agent', self::USER_AGENT)
             ->json('POST', $this->url($tournament), [])
             ->assertCreated()
-            ->assertJsonPath('message', 'Ya tenías una inscripción como invitado; ahora está en tu cuenta.')
+            ->assertJsonPath('message', 'Ya tenías una inscripción como invitado y ahora está en tu cuenta.')
             ->assertJsonPath('data.claimed_guest_registration', true);
 
         $row = $guestRow->fresh();

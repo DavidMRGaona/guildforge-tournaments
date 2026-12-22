@@ -18,11 +18,11 @@ Los participantes de un torneo están en la pestaña **Participantes** de su fic
 1. Abre **Actividades** → **Torneos** y pulsa el torneo en la lista (o **Editar** en su menú **⋯**).
 2. Baja hasta la pestaña **Participantes**.
 
-Arriba de la lista ves un resumen, por ejemplo «12 total · 8 confirmados · 4 con check-in». Cada fila muestra el **Nombre**, el **Email**, si es **Invitado** (sin cuenta), el **Estado**, el **Bye recibido**, la **Semilla**, la **Hora de check-in** y la **Fecha de inscripción**. En una pantalla estrecha solo ves el **Nombre** y el **Estado**: el resto de columnas aparecen según el ancho de la pantalla (**Bye recibido**, **Semilla** y **Hora de check-in**, solo en pantallas muy anchas). Puedes filtrar por **Estado** y por **Email confirmado**.
+Arriba de la lista ves un resumen, por ejemplo "12 total · 8 confirmados · 4 con check-in". Cada fila muestra el **Nombre**, el **Email**, si es **Invitado** (sin cuenta), el **Estado**, el **Bye recibido**, la **Semilla**, la **Hora de check-in** y la **Fecha de inscripción**. En una pantalla estrecha solo ves el **Nombre** y el **Estado**: el resto de columnas aparecen según el ancho de la pantalla (**Bye recibido**, **Semilla** y **Hora de check-in**, solo en pantallas muy anchas). Puedes filtrar por **Estado** y por **Email confirmado**.
 
 Dos marcas te ayudan con las personas sin cuenta:
 
-- Bajo el estado, **Email sin confirmar**: aún no ha pulsado el enlace del correo. Dice hasta cuándo tiene plaza («caduca el …») o que no ocupa plaza hasta confirmar.
+- Bajo el estado, **Email sin confirmar**: aún no ha pulsado el enlace del correo. Dice hasta cuándo tiene plaza ("caduca el …") o que no ocupa plaza hasta confirmar.
 - **Posible duplicado**: otra inscripción del torneo se hizo desde la misma conexión y navegador hace poco. Revísala antes de aprobarla.
 
 ## Quién juega las rondas
@@ -31,7 +31,7 @@ Las rondas solo emparejan a los participantes **Confirmado** o **Registrado**:
 
 - Si el torneo tiene **Requiere confirmación manual**, aprueba cada inscripción con **Confirmar**.
 - Si tiene **Requiere check-in**, las inscripciones se quedan en **Inscrito** hasta que hacen el check-in. **Check-in seleccionados** lo hace de una vez.
-- Si no pide ninguna de las dos, la inscripción pasa sola a **Confirmado**: con cuenta, al inscribirse; sin cuenta, al confirmar su email. No reciben el correo «Inscripción aprobada».
+- Si no pide ninguna de las dos, la inscripción pasa sola a **Confirmado**: con cuenta, al inscribirse y, sin cuenta, al confirmar su email. No reciben el correo "Inscripción aprobada".
 
 Si quitas la confirmación manual o el check-in de un torneo que aún no ha empezado, y ya no pide ninguna de las dos, las inscripciones en **Inscrito** que no esperan la confirmación del email pasan a **Confirmado** al guardar.
 
@@ -47,18 +47,18 @@ Desde el panel no cuentan las fechas de inscripción: puedes añadir a alguien c
 
 ## Las acciones de cada fila
 
-Están en el menú **⋯** de cada fila; solo salen las que valen para esa inscripción.
+Están en el menú **⋯** de cada fila. Solo salen las que valen para esa inscripción.
 
 | Acción | Cuándo sale | Qué hace | Correo |
 |---|---|---|---|
-| **Confirmar** | Inscripción **Inscrito** en un torneo con confirmación manual | La aprueba. Puedes escribir **Notas para el participante**. | «Inscripción aprobada», con las notas |
+| **Confirmar** | Inscripción **Inscrito** en un torneo con confirmación manual | La aprueba. Puedes escribir **Notas para el participante**. | "Inscripción aprobada", con las notas |
 | **Marcar email como confirmado** | Persona sin cuenta con el email sin confirmar | Hace como si hubiera pulsado el enlace del correo y ocupa su plaza. | Su correo de inscripción |
 | **Check-in** | Inscripción que puede hacer el check-in (en un torneo con confirmación manual, solo **Confirmado**) | La pasa a **Registrado**. | Ninguno |
 | **Retirar** | Inscripción activa | La pasa a **Retirado** y libera su plaza. | Ninguno |
-| **Descalificar** | Inscripción activa | La pasa a **Descalificado**. Puedes escribir un **Motivo**. No se puede deshacer, y esa persona no puede volver a inscribirse. | «Descalificación», con el motivo |
+| **Descalificar** | Inscripción activa | La pasa a **Descalificado**. Puedes escribir un **Motivo**. No se puede deshacer, y esa persona no puede volver a inscribirse. | "Descalificación", con el motivo |
 | **Borrar** | Siempre | La quita de la lista. | Ninguno |
 
-Seleccionando varias filas tienes **Confirmar seleccionados**, **Check-in seleccionados**, **Descalificar seleccionados** y borrar. Cada una se aplica a quien la admite; si alguien no la admite, sale «Participantes sin cambios: …» con el motivo.
+Seleccionando varias filas tienes **Confirmar seleccionados**, **Check-in seleccionados**, **Descalificar seleccionados** y borrar. Cada una se aplica a quien la admite. Si alguien no la admite, sale "Participantes sin cambios: …" con el motivo.
 
 Desde el panel puedes retirar a alguien en cualquier momento, también con el torneo en curso. Los jugadores solo pueden cancelar su inscripción desde la web hasta que empieza el evento.
 
@@ -68,9 +68,9 @@ En un torneo con **Permitir invitados**, quien no tiene cuenta se inscribe con s
 
 ## Si algo no sale bien
 
-- **«El torneo está completo»**: no queda plaza. Retira a alguien o sube el **Máximo de participantes**.
-- **«Este usuario ya tiene una inscripción en este torneo.»**: búscalo en la lista.
-- **«Ya hay una inscripción con este email.»**: ya hay una persona sin cuenta inscrita con ese correo.
-- **«Esta inscripción no admite esa acción en su estado actual.»**: el estado ha cambiado o la acción no vale para él. Recarga la lista.
+- **"El torneo está completo"**: no queda plaza. Retira a alguien o sube el **Máximo de participantes**.
+- **"Este usuario ya tiene una inscripción en este torneo."**: búscalo en la lista.
+- **"Ya hay una inscripción con este email."**: ya hay una persona sin cuenta inscrita con ese correo.
+- **"Esta inscripción no admite esa acción en su estado actual."**: el estado ha cambiado o la acción no vale para él. Recarga la lista.
 
 [[action:filament.admin.resources.tournaments.index|Ver los torneos]]

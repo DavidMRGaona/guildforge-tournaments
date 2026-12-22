@@ -145,7 +145,7 @@ final class GuestRegistrationClaimTest extends ModuleTestCase
         $this->assertSame((string) $user->id, $result->userId);
         $this->assertSame(ParticipantStatus::Confirmed, $result->status);
         // What the user is told
-        $this->assertSame('Ya tenías una inscripción como invitado; ahora está en tu cuenta.', __('tournaments::messages.messages.guest_registration_claimed'));
+        $this->assertSame('Ya tenías una inscripción como invitado y ahora está en tu cuenta.', __('tournaments::messages.messages.guest_registration_claimed'));
 
         $row = ParticipantModel::query()->findOrFail($guest->id);
         $this->assertSame((string) $user->id, (string) $row->user_id);

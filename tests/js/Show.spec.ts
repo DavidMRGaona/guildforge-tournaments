@@ -77,10 +77,10 @@ describe('Show', () => {
         expect(linkWithText(wrapper, 'Encuestas del torneo')?.attributes('href')).toBe(
             '/encuestas/torneo/ejemplo'
         );
-        expect(linkWithText(wrapper, 'Responder «Valoración»')?.attributes('href')).toBe(
+        expect(linkWithText(wrapper, 'Responder "Valoración"')?.attributes('href')).toBe(
             '/encuestas/1'
         );
-        expect(linkWithText(wrapper, 'Resultados de «Ronda final»')?.attributes('href')).toBe(
+        expect(linkWithText(wrapper, 'Resultados de "Ronda final"')?.attributes('href')).toBe(
             '/encuestas/2'
         );
         expect(wrapper.get('section [data-testid="help-link"]').attributes('data-guide')).toBe(
@@ -101,7 +101,7 @@ describe('Show', () => {
         );
 
         expect(linkWithText(wrapper, 'Encuestas del torneo')).toBeUndefined();
-        expect(linkWithText(wrapper, 'Responder «Valoración»')?.attributes('href')).toBe(
+        expect(linkWithText(wrapper, 'Responder "Valoración"')?.attributes('href')).toBe(
             '/encuestas/1'
         );
     });

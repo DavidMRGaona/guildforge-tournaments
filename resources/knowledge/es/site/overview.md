@@ -54,11 +54,11 @@ La clasificación ordena a los jugadores por puntos. Si dos tienen los mismos, d
 - **Con tu cuenta**: cualquier persona con cuenta, mientras la inscripción esté abierta y queden plazas.
 - **Sin cuenta, como invitado**: solo en los torneos que lo permiten. Escribes tu nombre y tu correo, y confirmas la inscripción con el enlace que te llega.
 
-En algunos torneos la organización tiene que aprobar cada inscripción antes de que puedas jugar. La guía «Inscribirte en un torneo» lo explica paso a paso.
+En algunos torneos la organización tiene que aprobar cada inscripción antes de que puedas jugar. La guía "Inscribirte en un torneo" lo explica paso a paso.
 
 ## El check-in
 
-Algunos torneos piden hacer el check-in antes de empezar: confirmar que has llegado y vas a jugar. Según el torneo, lo haces tú desde la web en los minutos antes del inicio o lo hace la organización en el local. La guía «Hacer el check-in de un torneo» lo explica.
+Algunos torneos piden hacer el check-in antes de empezar: confirmar que has llegado y vas a jugar. Según el torneo, lo haces tú desde la web en los minutos antes del inicio o lo hace la organización en el local. La guía "Hacer el check-in de un torneo" lo explica.
 
 ## Quién registra los resultados
 
@@ -70,7 +70,7 @@ Cada torneo elige uno de estos modos:
 | **Jugadores con confirmación** | Uno de los dos jugadores informa del resultado desde la web y el otro lo confirma o lo discute. |
 | **Jugadores sin confirmación** | El resultado cuenta en cuanto uno de los dos lo envía. |
 
-La organización siempre puede registrar o corregir un resultado. La guía «Informar del resultado de tu partida» explica la parte de los jugadores.
+La organización siempre puede registrar o corregir un resultado. La guía "Informar del resultado de tu partida" explica la parte de los jugadores.
 
 Si tu web tiene encuestas, al terminar un torneo en el que has jugado puede llegarte una para valorarlo, y su página mostrará el bloque **Encuestas**.
 
@@ -92,7 +92,7 @@ Si tienes cuenta, en la pestaña **Avisos** de **Ajustes de la cuenta** eliges q
 | **Resultados de mis partidas** | Resultado comunicado por tu rival o discutido | No: te piden que confirmes o corrijas |
 | **Recordatorios antes del torneo** | El aviso antes de que empiece, si la organización lo tiene activado | Sí, desde el pie del propio correo o desde Ajustes de la cuenta |
 
-Cada aviso de la campana te lleva a la página del torneo; el del recordatorio, al check-in mientras está abierto. Los avisos de resultados de un mismo torneo se juntan en uno solo. Las dos primeras categorías se ven siempre en la campana, con el candado de Ajustes de la cuenta. Si borran el torneo, desaparecen sus avisos.
+Cada aviso de la campana te lleva a la página del torneo, y el del recordatorio, al check-in mientras está abierto. Los avisos de resultados de un mismo torneo se juntan en uno solo. Las dos primeras categorías se ven siempre en la campana, con el candado de Ajustes de la cuenta. Si borran el torneo, desaparecen sus avisos.
 
 Quien se inscribe como invitado recibe los correos de su inscripción siempre, porque no tiene cuenta donde elegir ni campana donde verlos.
 

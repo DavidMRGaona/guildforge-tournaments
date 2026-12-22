@@ -7,8 +7,8 @@ export default {
         surveys: {
             heading: 'Encuestas',
             manage: 'Encuestas del torneo',
-            respond: 'Responder «{title}»',
-            results: 'Resultados de «{title}»',
+            respond: 'Responder "{title}"',
+            results: 'Resultados de "{title}"',
         },
 
         // The player's own match of the current round (tournament page)
@@ -39,7 +39,7 @@ export default {
             left_from_confirmation:
                 'Lo enviaste cuando hacía falta que {name} lo confirmara: {result}. Corrígelo o envíalo de nuevo para que cuente.',
             disputed_by:
-                '{name} lo discute: {reason}. Puedes corregirlo; si no, decidirá la organización.',
+                '{name} lo discute: {reason}. Puedes corregirlo. Si no, decidirá la organización.',
             you_disputed: 'Has discutido el resultado: lo revisará la organización.',
             official: 'Resultado: {result}',
             admin_only: 'La organización registrará el resultado de esta partida.',
