@@ -65,6 +65,7 @@ final readonly class EloquentTournamentRepository implements TournamentRepositor
                 'registration_closes_at' => $tournament->registrationClosesAt(),
                 'started_at' => $tournament->startedAt(),
                 'completed_at' => $tournament->completedAt(),
+                'cancelled_at' => $tournament->cancelledAt(),
             ]
         );
     }
@@ -229,6 +230,7 @@ final readonly class EloquentTournamentRepository implements TournamentRepositor
             selfCheckInAllowed: $model->self_check_in_allowed ?? false,
             // A missing event row leaves the tournament without a known start
             eventStartsAt: $model->event?->start_date->toDateTimeImmutable(),
+            cancelledAt: $model->cancelled_at?->toDateTimeImmutable(),
         );
     }
 }

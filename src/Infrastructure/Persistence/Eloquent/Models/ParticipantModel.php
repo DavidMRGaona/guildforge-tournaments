@@ -35,6 +35,7 @@ use Modules\Tournaments\Domain\Enums\ParticipantStatus;
  * @property GuestConfirmationMode|null $confirmation_mode
  * @property string|null $fingerprint
  * @property Carbon|null $reminder_sent_at
+ * @property Carbon|null $anonymized_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read TournamentModel $tournament
@@ -74,6 +75,7 @@ final class ParticipantModel extends Model
         'confirmation_mode',
         'fingerprint',
         'reminder_sent_at',
+        'anonymized_at',
     ];
 
     /**
@@ -92,6 +94,7 @@ final class ParticipantModel extends Model
             'confirmation_sent_at' => 'datetime',
             'confirmation_mode' => GuestConfirmationMode::class,
             'reminder_sent_at' => 'datetime',
+            'anonymized_at' => 'datetime',
         ];
     }
 

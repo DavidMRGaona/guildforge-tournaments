@@ -60,6 +60,7 @@ use Modules\Tournaments\Domain\ValueObjects\TiebreakerDefinition;
  * @property Carbon|null $registration_closes_at
  * @property Carbon|null $started_at
  * @property Carbon|null $completed_at
+ * @property Carbon|null $cancelled_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read EventModel|null $event
@@ -117,6 +118,7 @@ final class TournamentModel extends Model
         'registration_closes_at',
         'started_at',
         'completed_at',
+        'cancelled_at',
     ];
 
     /**
@@ -140,6 +142,7 @@ final class TournamentModel extends Model
             'registration_closes_at' => 'datetime',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
+            'cancelled_at' => 'datetime',
             'stat_definitions' => 'array',
             'scoring_rules' => 'array',
             'tiebreaker_config' => 'array',

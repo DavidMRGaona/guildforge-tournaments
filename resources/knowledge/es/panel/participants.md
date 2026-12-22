@@ -5,7 +5,7 @@ summary: Añade participantes, aprueba inscripciones, haz el check-in, retira o 
 category: activities
 audience: panel
 order: 240
-keywords: [participantes, inscritos, inscripciones, jugadores, añadir participante, apuntar a alguien, aprobar inscripción, confirmar participante, confirmación manual, check-in, presentado, retirar, dar de baja, descalificar, expulsar, invitado, sin cuenta, email sin confirmar, posible duplicado, caducada, semilla, bye recibido]
+keywords: [participantes, inscritos, inscripciones, jugadores, añadir participante, apuntar a alguien, aprobar inscripción, confirmar participante, confirmación manual, check-in, presentado, retirar, dar de baja, descalificar, expulsar, invitado, invitado/a, anonimizado, borrar datos, protección de datos, sin cuenta, email sin confirmar, posible duplicado, caducada, semilla, bye recibido]
 related: [tournaments.panel.tournament-lifecycle, tournaments.panel.rounds, tournaments.panel.settings, tournaments.panel.overview]
 conditions:
   permissions:
@@ -65,6 +65,14 @@ Desde el panel puedes retirar a alguien en cualquier momento, también con el to
 ## Personas sin cuenta
 
 En un torneo con **Permitir invitados**, quien no tiene cuenta se inscribe con su nombre y su correo, y recibe un enlace para confirmarlo. Si no lo confirma a tiempo, su inscripción pasa a **Caducada**, recibe un correo y su plaza queda libre. La guía de ajustes explica el plazo y si guarda plaza mientras tanto.
+
+### Cuándo se borran sus datos
+
+Pasado un tiempo desde el final del torneo, o desde su cancelación, la web borra el nombre y el email de quien se inscribió sin cuenta, y sus enlaces dejan de funcionar. Su fila se queda como **Invitado/a**, con su estado, y las rondas y la clasificación no cambian. También se borran los motivos escritos en los enfrentamientos que jugó, porque pueden nombrarle.
+
+- El plazo lo elige la administración en **Sistema** → **Configuración** → **Privacidad**. Allí también se puede desactivar.
+- Finaliza o cancela cada torneo cuando acabe: el plazo cuenta desde ese momento. Si nadie lo cierra, cuenta desde el final del evento o, si se siguió jugando después, desde la última ronda o el último resultado.
+- Si alguien pide que se borren sus datos antes de que empiece el torneo, su plaza sigue ocupada por **Invitado/a**. Pulsa **Retirar** en su fila para liberarla.
 
 ## Si algo no sale bien
 

@@ -350,6 +350,7 @@ return [
 
     // Console commands
     'console' => [
+        'anonymize_guests' => 'Personas invitadas anonimizadas: :anonymized.',
         'expire_guest_registrations' => 'Inscripciones caducadas: :expired. Huellas borradas: :cleared.',
     ],
 
