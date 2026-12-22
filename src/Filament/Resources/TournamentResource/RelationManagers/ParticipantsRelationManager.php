@@ -447,7 +447,7 @@ final class ParticipantsRelationManager extends RelationManager
                         ->label(__('tournaments::messages.participants.confirm_email'))
                         ->icon('heroicon-o-envelope-open')
                         ->color('info')
-                        ->visible(fn (ParticipantModel $record): bool => $this->isAwaitingEmailConfirmation($record))
+                        ->visible(fn (ParticipantModel $record): bool => $record->guest_email !== null && $this->isAwaitingEmailConfirmation($record))
                         ->requiresConfirmation()
                         ->modalDescription(__('tournaments::messages.modal.confirm_email_description'))
                         ->action(fn (ParticipantModel $record) => $this->runOnParticipant(

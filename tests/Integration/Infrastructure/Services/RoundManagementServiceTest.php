@@ -6,10 +6,13 @@ namespace Modules\Tournaments\Tests\Integration\Infrastructure\Services;
 
 use App\Infrastructure\Persistence\Eloquent\Models\EventModel;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
+use Closure;
 use DateTimeImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Modules\Tournaments\Application\DTOs\RecordMatchResultDTO;
 use Modules\Tournaments\Application\Services\MatchResultServiceInterface;
+use Modules\Tournaments\Application\Services\RegistrationLockInterface;
 use Modules\Tournaments\Application\Services\RoundManagementServiceInterface;
 use Modules\Tournaments\Application\Services\StandingsServiceInterface;
 use Modules\Tournaments\Domain\Entities\MatchReport;
@@ -34,6 +37,7 @@ use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\RoundModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\StandingModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Repositories\EloquentRoundRepository;
+use Modules\Tournaments\Infrastructure\PersonalData\ParticipantEraser;
 use Modules\Tournaments\Tests\Support\StaleRoundRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Modules\ModuleTestCase;
@@ -82,6 +86,69 @@ final class RoundManagementServiceTest extends ModuleTestCase
             $this->assertSame(1, RoundModel::query()->count());
             $this->assertSame(2, MatchModel::query()->count());
         }
+    }
+
+    public function test_a_round_generated_while_waiting_for_the_lock_is_told_as_already_generated(): void
+    {
+        $tournament = $this->tournament();
+        $this->participants($tournament, 4);
+        $this->beforeTheLock(function (RegistrationLockInterface $real) use ($tournament): void {
+            $this->app->instance(RegistrationLockInterface::class, $real);
+            $this->rounds()->generateNextRound($tournament->id);
+        });
+
+        $this->expectException(RoundAlreadyGeneratedException::class);
+
+        try {
+            $this->rounds()->generateNextRound($tournament->id);
+        } finally {
+            $this->assertSame(1, RoundModel::query()->count());
+        }
+    }
+
+    public function test_a_guest_erased_while_the_round_is_being_generated_keeps_nothing_of_theirs(): void
+    {
+        $tournament = $this->tournament();
+        $guests = [];
+        foreach (['Ana', 'Luis', 'Eva'] as $name) {
+            $guests[] = ParticipantModel::create([
+                'tournament_id' => $tournament->id,
+                'guest_name' => $name,
+                'guest_email' => $name.'@example.com',
+                'cancellation_token' => $name.'-enlace',
+                'status' => ParticipantStatus::Confirmed->value,
+                'registered_at' => now(),
+                'email_confirmed_at' => now(),
+            ])->id;
+        }
+        // Whoever rests this round is saved whole: the three of them, since any may be the one
+        $this->beforeTheLock(fn (): int => $this->app->make(ParticipantEraser::class)
+            ->guests(static fn (Builder $query): Builder => $query->whereKey($guests)));
+
+        $this->rounds()->generateNextRound($tournament->id);
+
+        $rested = ParticipantModel::query()->where('has_received_bye', true)->sole();
+        $this->assertSame('Invitado/a', $rested->guest_name);
+        $this->assertNull($rested->guest_email);
+        $this->assertNull($rested->cancellation_token);
+    }
+
+    /**
+     * Something another request commits while this one waits for the tournament's lock.
+     *
+     * @param  Closure(RegistrationLockInterface): mixed  $meanwhile
+     */
+    private function beforeTheLock(Closure $meanwhile): void
+    {
+        $real = $this->app->make(RegistrationLockInterface::class);
+        $lock = $this->createStub(RegistrationLockInterface::class);
+        $lock->method('forTournament')->willReturnCallback(static function (string $id, Closure $callback) use ($real, $meanwhile): mixed {
+            $meanwhile($real);
+
+            /** @var Closure(): mixed $callback */
+            return $real->forTournament($id, $callback);
+        });
+        $this->app->instance(RegistrationLockInterface::class, $lock);
     }
 
     public function test_an_odd_participant_gets_a_bye_that_scores_at_once(): void

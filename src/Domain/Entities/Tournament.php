@@ -68,6 +68,7 @@ final class Tournament
         private readonly bool $selfCheckInAllowed = false,
         // Start of the linked core event: read from the event, never persisted with the tournament
         private readonly ?DateTimeImmutable $eventStartsAt = null,
+        private ?DateTimeImmutable $cancelledAt = null,
     ) {}
 
     public function id(): TournamentId
@@ -222,6 +223,14 @@ final class Tournament
         return $this->completedAt;
     }
 
+    /**
+     * Unknown for a tournament cancelled before the date was kept.
+     */
+    public function cancelledAt(): ?DateTimeImmutable
+    {
+        return $this->cancelledAt;
+    }
+
     public function createdAt(): ?DateTimeImmutable
     {
         return $this->createdAt;
@@ -282,6 +291,7 @@ final class Tournament
     public function cancel(): void
     {
         $this->transitionTo(TournamentStatus::Cancelled);
+        $this->cancelledAt = new DateTimeImmutable;
     }
 
     /**

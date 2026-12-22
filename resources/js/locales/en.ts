@@ -38,6 +38,8 @@ export default {
             waiting_for: 'Waiting for {name} to confirm it: {result}',
             left_from_confirmation:
                 'You sent it when {name} still had to confirm it: {result}. Correct it or send it again so it counts.',
+            disputed_without_reason:
+                '{name} disputes it. You may correct it. Otherwise the organizers decide.',
             disputed_by:
                 '{name} disputes it: {reason}. You may correct it. Otherwise the organizers decide.',
             you_disputed: 'You disputed the result: the organizers will review it.',

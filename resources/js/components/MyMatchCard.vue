@@ -479,10 +479,14 @@ const inputClass =
                 <p class="text-sm text-base-primary">
                     <template v-if="report.status === 'disputed'">
                         {{
-                            t('tournaments.my_match.disputed_by', {
-                                name: opponent,
-                                reason: report.dispute_reason ?? '',
-                            })
+                            report.dispute_reason
+                                ? t('tournaments.my_match.disputed_by', {
+                                      name: opponent,
+                                      reason: report.dispute_reason,
+                                  })
+                                : t('tournaments.my_match.disputed_without_reason', {
+                                      name: opponent,
+                                  })
                         }}
                     </template>
                     <template v-else>

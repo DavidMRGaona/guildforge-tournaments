@@ -60,6 +60,7 @@ use Modules\Tournaments\Domain\ValueObjects\TiebreakerDefinition;
  * @property Carbon|null $registration_closes_at
  * @property Carbon|null $started_at
  * @property Carbon|null $completed_at
+ * @property Carbon|null $cancelled_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read EventModel|null $event
@@ -117,7 +118,21 @@ final class TournamentModel extends Model
         'registration_closes_at',
         'started_at',
         'completed_at',
+        'cancelled_at',
     ];
+
+    /**
+     * Only a cancelled tournament has a date of cancellation: brought back, it must not count its
+     * guests' retention period from the old one.
+     */
+    protected static function booted(): void
+    {
+        self::saving(static function (self $tournament): void {
+            if ($tournament->status !== TournamentStatus::Cancelled && $tournament->cancelled_at !== null) {
+                $tournament->cancelled_at = null;
+            }
+        });
+    }
 
     /**
      * @return array<string, string>
@@ -140,6 +155,7 @@ final class TournamentModel extends Model
             'registration_closes_at' => 'datetime',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
+            'cancelled_at' => 'datetime',
             'stat_definitions' => 'array',
             'scoring_rules' => 'array',
             'tiebreaker_config' => 'array',

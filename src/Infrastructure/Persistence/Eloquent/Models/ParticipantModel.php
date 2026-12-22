@@ -7,6 +7,7 @@ namespace Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models;
 use App\Infrastructure\Persistence\Eloquent\Concerns\StoresInstantsInStorageTimezone;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -35,6 +36,7 @@ use Modules\Tournaments\Domain\Enums\ParticipantStatus;
  * @property GuestConfirmationMode|null $confirmation_mode
  * @property string|null $fingerprint
  * @property Carbon|null $reminder_sent_at
+ * @property Carbon|null $anonymized_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read TournamentModel $tournament
@@ -74,6 +76,7 @@ final class ParticipantModel extends Model
         'confirmation_mode',
         'fingerprint',
         'reminder_sent_at',
+        'anonymized_at',
     ];
 
     /**
@@ -92,7 +95,36 @@ final class ParticipantModel extends Model
             'confirmation_sent_at' => 'datetime',
             'confirmation_mode' => GuestConfirmationMode::class,
             'reminder_sent_at' => 'datetime',
+            'anonymized_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Guests that still have something to erase: the ones never anonymized and, should anything have
+     * written a whole row back, the ones that hold an address, a link or a trace again.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeGuestsToErase(Builder $query): Builder
+    {
+        return $query->whereNull('user_id')->where(static fn (Builder $kept): Builder => $kept
+            ->whereNull('anonymized_at')
+            ->orWhereNotNull('guest_email')
+            ->orWhereNotNull('cancellation_token')
+            ->orWhereNotNull('confirmation_token')
+            ->orWhereNotNull('fingerprint'));
+    }
+
+    /**
+     * Guests who signed up with the address, however they wrote it.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeGuestsWithAddress(Builder $query, #[\SensitiveParameter] string $email): Builder
+    {
+        return $query->whereNull('user_id')->whereRaw('LOWER(TRIM(guest_email)) = ?', [$email]);
     }
 
     /**

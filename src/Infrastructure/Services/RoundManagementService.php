@@ -65,9 +65,17 @@ final readonly class RoundManagementService implements RoundManagementServiceInt
         }
     }
 
+    /**
+     * Under the tournament's lock, with the players read inside it: marking a bye saves the whole
+     * row, and would otherwise put back what was erased from a guest meanwhile.
+     */
     private function generateInTransaction(string $tournamentId): RoundResponseDTO
     {
-        return DB::transaction(function () use ($tournamentId): RoundResponseDTO {
+        // What this request saw before waiting for the lock: if there is one more round afterwards,
+        // another request has just generated it
+        $seen = $this->lastRound($this->rounds->findByTournament($tournamentId))?->roundNumber();
+
+        return $this->lock->forTournament($tournamentId, function () use ($tournamentId, $seen): RoundResponseDTO {
             $tournament = $this->tournaments->findOrFail(TournamentId::fromString($tournamentId));
 
             if ($tournament->status() !== TournamentStatus::InProgress) {
@@ -76,6 +84,10 @@ final readonly class RoundManagementService implements RoundManagementServiceInt
 
             $rounds = $this->rounds->findByTournament($tournamentId);
             $lastRound = $this->lastRound($rounds);
+
+            if ($lastRound?->roundNumber() !== $seen) {
+                throw RoundAlreadyGeneratedException::meanwhile($tournamentId);
+            }
 
             if ($lastRound instanceof Round
                 && (! $lastRound->isFinished() || $this->matches->countUnreportedByRound($lastRound->id()->value) > 0)) {

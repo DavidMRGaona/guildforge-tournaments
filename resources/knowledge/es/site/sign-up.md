@@ -60,6 +60,8 @@ Antes de enviar, el formulario te dice cómo funciona la confirmación en ese to
 > [!TIP]
 > Si después creas una cuenta con el mismo correo y lo verificas, al inscribirte desde ella tu inscripción de invitado pasa a tu cuenta: "Ya tenías una inscripción como invitado y ahora está en tu cuenta.".
 
+La **política de privacidad** dice cuánto tiempo se guardan tu nombre y tu correo después de que el torneo acabe o se cancele. Cuando se borran, en las rondas y la clasificación apareces como **Invitado/a**.
+
 ## Si algo no sale bien
 
 - **El botón está desactivado y te pide verificar tu email**: "Para inscribirte, verifica tu email.". Pulsa **Ver cómo** y sigue la guía de verificación.

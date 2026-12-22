@@ -7,6 +7,7 @@ namespace Modules\Tournaments\Tests\Feature\Filament;
 use App\Infrastructure\Persistence\Eloquent\Models\EventModel;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Livewire\Features\SupportTesting\Testable;
@@ -23,6 +24,7 @@ use Modules\Tournaments\Filament\Resources\TournamentResource\Pages\EditTourname
 use Modules\Tournaments\Filament\Resources\TournamentResource\RelationManagers\ParticipantsRelationManager;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\ParticipantModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
+use Modules\Tournaments\Infrastructure\PersonalData\ParticipantEraser;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Modules\InteractsWithModulePanel;
 use Tests\Support\Modules\ModuleTestCase;
@@ -425,5 +427,21 @@ final class ParticipantsPanelGuestTest extends ModuleTestCase
             ->assertHasNoTableActionErrors();
 
         $this->assertSame(ParticipantStatus::CheckedIn, ParticipantModel::query()->where('tournament_id', $tournament->id)->sole()->status);
+    }
+
+    public function test_a_guest_whose_data_was_erased_has_no_name_nor_address_to_vouch_for(): void
+    {
+        $tournament = $this->tournament();
+        $guest = $this->pendingGuest($tournament, 'ana@example.com');
+        app(ParticipantEraser::class)->guests(static fn (Builder $query): Builder => $query->whereKey($guest->id));
+        $guest->refresh();
+
+        $manager = $this->manager($tournament)
+            ->assertCanSeeTableRecords([$guest])
+            ->assertSee('Invitado/a')
+            ->assertDontSee('ana@example.com');
+
+        $this->assertTrue($manager->instance()->getTable()->getAction('confirm_email')?->record($guest)->isHidden());
+        $this->assertFalse($manager->instance()->getTable()->getAction('withdraw')?->record($guest)->isHidden());
     }
 }

@@ -19,6 +19,7 @@ use App\Application\Modules\DTOs\NavigationItemDTO;
 use App\Application\Modules\DTOs\PagePrefixDTO;
 use App\Application\Modules\DTOs\PermissionDTO;
 use App\Application\Modules\DTOs\SlotRegistrationDTO;
+use App\Application\PersonalData\Contracts\PersonalDataSourceInterface;
 use App\Application\Profiles\Contracts\ProfileSectionInterface;
 use App\Application\Profiles\Contracts\ProfileStatInterface;
 use App\Application\Proposals\Contracts\EventProposalRequestInterface;
@@ -58,6 +59,7 @@ use Modules\Tournaments\Application\Services\TournamentOrganizersInterface;
 use Modules\Tournaments\Application\Services\TournamentParticipantInformationInterface;
 use Modules\Tournaments\Application\Services\TournamentQueryServiceInterface;
 use Modules\Tournaments\Application\Services\UserDataProviderInterface;
+use Modules\Tournaments\Console\Commands\AnonymizeGuestsCommand;
 use Modules\Tournaments\Console\Commands\ExpireGuestRegistrationsCommand;
 use Modules\Tournaments\Console\Commands\SendTournamentRemindersCommand;
 use Modules\Tournaments\Domain\Events\GuestConfirmationRequested;
@@ -108,6 +110,9 @@ use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Repositories\Eloquen
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Repositories\EloquentRoundRepository;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Repositories\EloquentStandingRepository;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Repositories\EloquentTournamentRepository;
+use Modules\Tournaments\Infrastructure\PersonalData\OrganizersPersonalDataSource;
+use Modules\Tournaments\Infrastructure\PersonalData\ParticipantsPersonalDataSource;
+use Modules\Tournaments\Infrastructure\PersonalData\ResultsPersonalDataSource;
 use Modules\Tournaments\Infrastructure\Profiles\TournamentsPlayedProfileStat;
 use Modules\Tournaments\Infrastructure\Profiles\TournamentsProfileSection;
 use Modules\Tournaments\Infrastructure\Proposals\TournamentProposalRequest;
@@ -222,6 +227,7 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
     {
         if ($this->app->runningInConsole()) {
             $this->commands([
+                AnonymizeGuestsCommand::class,
                 ExpireGuestRegistrationsCommand::class,
                 SendTournamentRemindersCommand::class,
             ]);
@@ -229,7 +235,8 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
     }
 
     /**
-     * Unconfirmed guest registrations lapse with the clock.
+     * Unconfirmed guest registrations lapse with the clock, and guests lose their data once the
+     * site's retention period has passed.
      */
     private function registerSchedule(): void
     {
@@ -238,6 +245,10 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
                 ->everyFiveMinutes()
                 // A run takes seconds; a killed one must not block the expiry for a day
                 ->withoutOverlapping(10);
+
+            $schedule->command('tournaments:anonymize-guests')
+                ->dailyAt('04:20')
+                ->withoutOverlapping(60);
 
             // Does nothing until reminders are enabled in the module settings
             $schedule->command('tournaments:send-reminders')
@@ -848,6 +859,21 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
             RegistrationApprovedEditableMail::class,
             TournamentReminderEditableMail::class,
             TournamentCancelledEditableMail::class,
+        ];
+    }
+
+    /**
+     * What the module keeps of people (core#1055): their registrations, what they did with results
+     * and the tournaments they organize.
+     *
+     * @return list<class-string<PersonalDataSourceInterface>>
+     */
+    public function registerPersonalDataSources(): array
+    {
+        return [
+            ParticipantsPersonalDataSource::class,
+            ResultsPersonalDataSource::class,
+            OrganizersPersonalDataSource::class,
         ];
     }
 
