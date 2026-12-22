@@ -29,7 +29,8 @@ return [
         'round' => 'Round :number',
         'score' => 'Score: :score',
         'table' => 'Table :number',
-        'text_written' => 'A reason was written about this match (:date)',
+        'text_by_opponent' => 'Your opponent wrote a reason (:date)',
+        'text_by_organization' => 'The organizers wrote a reason (:date)',
         'fields' => [
             'event_date' => 'Event date',
             'status' => 'Status',

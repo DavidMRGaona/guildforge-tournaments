@@ -29,7 +29,8 @@ return [
         'round' => 'Ronda :number',
         'score' => 'Tanteo: :score',
         'table' => 'Mesa :number',
-        'text_written' => 'Hay un motivo escrito sobre este enfrentamiento (:date)',
+        'text_by_opponent' => 'Hay un motivo escrito por tu rival (:date)',
+        'text_by_organization' => 'Hay un motivo escrito por la organización (:date)',
         'fields' => [
             'event_date' => 'Fecha del evento',
             'status' => 'Estado',

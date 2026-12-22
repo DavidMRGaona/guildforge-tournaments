@@ -57,7 +57,8 @@ final readonly class ParticipantResponseDTO
 
     public function displayName(): string
     {
-        return $this->userName ?? $this->guestName ?? '';
+        // An account that was deleted has no name any more
+        return $this->userName ?? $this->guestName ?? __('tournaments::messages.participants.unknown');
     }
 
     public function isCheckedIn(): bool

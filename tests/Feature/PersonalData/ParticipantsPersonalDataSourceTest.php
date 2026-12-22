@@ -195,6 +195,7 @@ final class ParticipantsPersonalDataSourceTest extends PersonalDataSourceTestCas
         $match = MatchModel::query()->where('player_2_id', $guest->id)->firstOrFail();
         $match->update(['player_1_score' => 20, 'player_2_score' => 5, 'table_number' => 4]);
         $this->historyEntry($match, (string) $opponent->user_id, 'Rival Secreto llegó tarde');
+        $this->historyEntry($match, (string) UserModel::factory()->create()->id, 'Lo anula la organización por Rival Secreto');
         StandingModel::create(['tournament_id' => $tournament->id, 'participant_id' => $guest->id, 'rank' => 2, 'points' => 1.5]);
 
         $export = $this->export('Ana@Example.com ');
@@ -210,7 +211,14 @@ final class ParticipantsPersonalDataSourceTest extends PersonalDataSourceTestCas
         $this->assertSame(5, $registration['matches'][0]['own_score']);
         $this->assertSame(20, $registration['matches'][0]['opponent_score']);
 
+        $authors = array_column($registration['matches'][0]['texts_by_others'], 'by');
+        sort($authors);
+        $this->assertSame(['opponent', 'organization'], $authors);
+
         $record = $export->records[0];
+        $this->assertStringContainsString('Hay un motivo escrito por tu rival (', $record->fields['Ronda 1']);
+        $this->assertStringContainsString('Hay un motivo escrito por la organización (', $record->fields['Ronda 1']);
+        $this->assertStringNotContainsString('anula', json_encode($export->records, JSON_THROW_ON_ERROR));
         $this->assertSame('Inscripción en Copa de otoño', $record->title);
         $this->assertSame('Ana García', $record->fields['Nombre']);
         $this->assertStringStartsWith('Derrota. Tanteo: 5-20. Mesa 4.', $record->fields['Ronda 1']);

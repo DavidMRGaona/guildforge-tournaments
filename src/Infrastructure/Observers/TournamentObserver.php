@@ -9,6 +9,7 @@ use App\Domain\Surveys\Events\SurveySubjectCancelled;
 use App\Domain\Text\ParticipantInformation;
 use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 use Illuminate\Support\Facades\Log;
+use Modules\Tournaments\Domain\Enums\TournamentStatus;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
 use Modules\Tournaments\Infrastructure\Surveys\TournamentSurveySubjectSource;
 use Throwable;
@@ -26,6 +27,17 @@ final readonly class TournamentObserver implements ShouldHandleEventsAfterCommit
      * Who wrote the information for participants and when (the log's time), never the text: it may
      * carry contact or access details.
      */
+    /**
+     * Only a cancelled tournament has a date of cancellation: brought back, it must not count its
+     * guests' retention period from the old one.
+     */
+    public function saving(TournamentModel $tournament): void
+    {
+        if ($tournament->status !== TournamentStatus::Cancelled && $tournament->cancelled_at !== null) {
+            $tournament->cancelled_at = null;
+        }
+    }
+
     public function created(TournamentModel $tournament): void
     {
         if (! ParticipantInformation::isEmpty($tournament->participant_information)) {

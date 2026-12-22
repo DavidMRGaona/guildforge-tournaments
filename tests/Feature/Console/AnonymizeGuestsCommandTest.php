@@ -17,6 +17,7 @@ use Illuminate\Testing\PendingCommand;
 use Modules\Tournaments\Application\Services\RegistrationLockInterface;
 use Modules\Tournaments\Application\Services\TournamentLifecycleServiceInterface;
 use Modules\Tournaments\Console\Commands\AnonymizeGuestsCommand;
+use Modules\Tournaments\Domain\Enums\MatchResult;
 use Modules\Tournaments\Domain\Enums\ParticipantStatus;
 use Modules\Tournaments\Domain\Enums\RoundStatus;
 use Modules\Tournaments\Domain\Enums\TournamentStatus;
@@ -108,6 +109,35 @@ final class AnonymizeGuestsCommandTest extends ModuleTestCase
         $this->travel(2)->days();
         $this->runCommand();
         $this->assertAnonymous($guest);
+    }
+
+    public function test_a_tournament_no_longer_cancelled_forgets_when_it_was(): void
+    {
+        $tournament = $this->tournament(TournamentStatus::Cancelled, ['cancelled_at' => now()->subYear()]);
+
+        $tournament->update(['status' => TournamentStatus::RegistrationOpen]);
+
+        $this->assertNull($tournament->refresh()->cancelled_at);
+    }
+
+    public function test_the_texts_about_the_matches_of_an_anonymized_guest_go_too_and_a_later_result_is_still_recorded(): void
+    {
+        $tournament = $this->unclosed(now()->subDays(91));
+        $guest = $this->guest($tournament);
+        $this->playMatch($tournament, $guest, $this->guest($tournament, 'Luis Pérez', 'luis@example.com'));
+        $match = $this->matchOf($guest);
+        $organizer = (string) UserModel::factory()->create()->id;
+        $entry = $this->historyEntry($match, $organizer, 'Ana García llegó tarde');
+
+        $this->runCommand();
+        $this->assertAnonymous($guest);
+        $this->assertNull($entry->refresh()->reason);
+
+        $match->update(['result' => MatchResult::PlayerTwoWin->value, 'reported_at' => now()]);
+        $this->runCommand();
+
+        $this->assertAnonymous($guest);
+        $this->assertSame(MatchResult::PlayerTwoWin, $match->refresh()->result);
     }
 
     public function test_a_tournament_nobody_closed_counts_from_the_end_of_its_event(): void

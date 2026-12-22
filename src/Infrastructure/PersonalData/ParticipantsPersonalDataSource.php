@@ -125,7 +125,7 @@ final readonly class ParticipantsPersonalDataSource implements PersonalDataSourc
         $ids = $participants->modelKeys();
         $matches = MatchModel::query()
             ->where(static fn (Builder $query): Builder => $query->whereIn('player_1_id', $ids)->orWhereIn('player_2_id', $ids))
-            ->with(['round', 'report', 'history' => static fn ($history) => $history->whereNotNull('reason')->orderBy('changed_at')])
+            ->with(['round', 'report', 'player1', 'player2', 'history' => static fn ($history) => $history->whereNotNull('reason')->orderBy('changed_at')])
             ->get()
             ->sortBy(static fn (MatchModel $match): int => $match->round->round_number);
 
@@ -185,7 +185,10 @@ final readonly class ParticipantsPersonalDataSource implements PersonalDataSourc
                     'own_score' => $first ? $match->player_1_score : $match->player_2_score,
                     'opponent_score' => $first ? $match->player_2_score : $match->player_1_score,
                     'own_stats' => $first ? $match->player_1_stats : $match->player_2_stats,
-                    'texts_written' => array_map($this->text->iso(...), $this->textsAbout($match)),
+                    'texts_by_others' => array_map(
+                        fn (array $text): array => ['at' => $this->text->iso($text['at']), 'by' => $text['by']],
+                        $this->textsAbout($match, $participant),
+                    ),
                 ];
             }, $matches),
         ];
@@ -253,27 +256,35 @@ final readonly class ParticipantsPersonalDataSource implements PersonalDataSourc
             }
         }
 
-        foreach ($this->textsAbout($match) as $writtenAt) {
-            $parts[] = __('tournaments::personal_data.participants.text_written', ['date' => $this->text->when($writtenAt)]);
+        foreach ($this->textsAbout($match, $participant) as $text) {
+            $parts[] = __('tournaments::personal_data.participants.text_by_'.$text['by'], ['date' => $this->text->when($text['at'])]);
         }
 
         return implode('. ', $parts).'.';
     }
 
     /**
-     * When something was written about the match: why a result was cleared or not accepted. What
-     * the person wrote themselves is handed over whole by the results source.
+     * What somebody else wrote about the match: when, and whether the opponent or the organization
+     * did, never the text. What the person wrote is handed over whole by the results source.
      *
-     * @return list<CarbonInterface|null>
+     * @return list<array{at: CarbonInterface|null, by: 'opponent'|'organization'}>
      */
-    private function textsAbout(MatchModel $match): array
+    private function textsAbout(MatchModel $match, ParticipantModel $participant): array
     {
-        $dates = array_values($match->history->map(static fn (MatchHistoryModel $entry): CarbonInterface => $entry->changed_at)->all());
+        $opponent = $match->player_1_id === $participant->id ? $match->player2?->user_id : $match->player1->user_id;
+        $written = $match->history->map(static fn (MatchHistoryModel $entry): array => [$entry->changed_by_id, $entry->changed_at])->all();
 
         if ($match->report?->dispute_reason !== null) {
-            $dates[] = $match->report->disputed_at;
+            $written[] = [$match->report->disputed_by_id, $match->report->disputed_at];
         }
 
-        return $dates;
+        $texts = [];
+        foreach ($written as [$author, $at]) {
+            if ($author === null || $author !== $participant->user_id) {
+                $texts[] = ['at' => $at, 'by' => $author !== null && $author === $opponent ? 'opponent' : 'organization'];
+            }
+        }
+
+        return $texts;
     }
 }

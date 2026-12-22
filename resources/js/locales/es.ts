@@ -38,6 +38,8 @@ export default {
             waiting_for: 'Esperando a que {name} lo confirme: {result}',
             left_from_confirmation:
                 'Lo enviaste cuando hacía falta que {name} lo confirmara: {result}. Corrígelo o envíalo de nuevo para que cuente.',
+            disputed_without_reason:
+                '{name} lo discute. Puedes corregirlo. Si no, decidirá la organización.',
             disputed_by:
                 '{name} lo discute: {reason}. Puedes corregirlo. Si no, decidirá la organización.',
             you_disputed: 'Has discutido el resultado: lo revisará la organización.',

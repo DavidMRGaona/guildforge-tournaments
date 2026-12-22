@@ -99,7 +99,8 @@ final readonly class GuestAnonymizer
             completedAt: $tournament->completed_at?->toDateTimeImmutable(),
             cancelledAt: $tournament->cancelled_at?->toDateTimeImmutable(),
             updatedAt: $tournament->updated_at?->toDateTimeImmutable(),
-            eventEndsAt: $tournament->event?->end_date->toDateTimeImmutable(),
+            // An event with no end counts from its start
+            eventEndsAt: ($tournament->event?->getAttribute('end_date') ?? $tournament->event?->start_date)?->toDateTimeImmutable(),
             lastPlayedAt: $this->lastPlayedAt($tournament->id),
         );
     }
