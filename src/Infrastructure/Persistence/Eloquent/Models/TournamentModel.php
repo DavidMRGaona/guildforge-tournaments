@@ -122,6 +122,19 @@ final class TournamentModel extends Model
     ];
 
     /**
+     * Only a cancelled tournament has a date of cancellation: brought back, it must not count its
+     * guests' retention period from the old one. Not in the observer, which waits for the commit.
+     */
+    protected static function booted(): void
+    {
+        self::saving(static function (self $tournament): void {
+            if ($tournament->status !== TournamentStatus::Cancelled && $tournament->cancelled_at !== null) {
+                $tournament->cancelled_at = null;
+            }
+        });
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

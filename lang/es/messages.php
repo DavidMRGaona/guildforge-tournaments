@@ -369,7 +369,7 @@ return [
         'organizers' => 'Organización',
         'organizers_help' => 'Quien organiza el torneo. Gestiona sus encuestas desde la web, igual que quien puede editar torneos en el panel.',
         'participant_information' => 'Información para los inscritos',
-        'participant_information_help' => 'Lo propio de este torneo: formato de la lista, qué traer, a qué hora llegar. Sale en los correos de inscripción, aprobación y recordatorio (también a invitados) y en la página del torneo, solo para quien está inscrito y quien lo organiza. Texto con enlaces, hasta 1.000 caracteres. Se puede cambiar en cualquier momento, también con el torneo publicado.',
+        'participant_information_help' => 'Lo propio de este torneo: formato de la lista, qué traer, a qué hora llegar. Sale en los correos de inscripción, aprobación y recordatorio (también a invitados) y en la página del torneo, solo para quien está inscrito y quien lo organiza. Texto con enlaces, hasta 1.000 caracteres. Se puede cambiar en cualquier momento, también con el torneo publicado. Este texto no se borra cuando se borran los datos de una persona: si pones el contacto de alguien, quítalo tú.',
         'title' => 'Configuración del torneo',
         'general' => 'General',
         'tournament_enabled' => 'Habilitar torneo',

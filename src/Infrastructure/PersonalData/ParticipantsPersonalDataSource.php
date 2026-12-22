@@ -31,6 +31,7 @@ final readonly class ParticipantsPersonalDataSource implements PersonalDataSourc
     public function __construct(
         private ParticipantEraser $eraser,
         private PersonalDataText $text,
+        private PersonTournamentLocks $locks,
     ) {}
 
     public function key(): string
@@ -62,11 +63,19 @@ final readonly class ParticipantsPersonalDataSource implements PersonalDataSourc
     public function exportFor(PersonalDataSubject $subject): PersonalDataExportDTO
     {
         $userId = $subject->userId();
+        $email = $subject->email();
 
         $participants = ParticipantModel::query()
-            ->where(fn (Builder $query): Builder => $query
-                ->where(fn (Builder $guest): Builder => $guest->whereNull('user_id')->where($this->withAddressOf($subject)))
-                ->when($userId !== null, static fn (Builder $either): Builder => $either->orWhere('user_id', $userId)))
+            // A subject has an account, an address or both, never neither
+            ->where(static function (Builder $query) use ($userId, $email): void {
+                if ($userId !== null) {
+                    $query->orWhere('user_id', $userId);
+                }
+
+                if ($email !== null) {
+                    $query->orWhere(static fn (Builder $guest): Builder => $guest->guestsWithAddress($email));
+                }
+            })
             ->with(['tournament.event', 'standing'])
             ->orderBy('registered_at')
             ->orderBy('id')
@@ -92,28 +101,18 @@ final readonly class ParticipantsPersonalDataSource implements PersonalDataSourc
     public function eraseFor(PersonalDataSubject $subject): PersonalDataErasureDTO
     {
         $userId = $subject->userId();
+        $email = $subject->email();
+        $this->locks->hold($subject);
 
         if ($userId !== null) {
             $this->eraser->account($userId);
         }
 
-        if ($subject->email() !== null) {
-            $this->eraser->guests($this->withAddressOf($subject));
+        if ($email !== null) {
+            $this->eraser->guests(static fn (Builder $guests): Builder => $guests->guestsWithAddress($email));
         }
 
         return PersonalDataErasureDTO::anonymized();
-    }
-
-    /**
-     * @return \Closure(Builder<ParticipantModel>): Builder<ParticipantModel>
-     */
-    private function withAddressOf(PersonalDataSubject $subject): \Closure
-    {
-        $email = $subject->email();
-
-        return static fn (Builder $query): Builder => $email === null
-            ? $query->whereRaw('1 = 0')
-            : $query->whereRaw('LOWER(TRIM(guest_email)) = ?', [$email]);
     }
 
     /**
@@ -249,12 +248,7 @@ final readonly class ParticipantsPersonalDataSource implements PersonalDataSourc
             $parts[] = __('tournaments::personal_data.participants.table', ['number' => $match->table_number]);
         }
 
-        $names = array_column($tournament->getAttribute('stat_definitions') ?? [], 'name', 'key');
-        foreach (($seat === 1 ? $match->player_1_stats : $match->player_2_stats) ?? [] as $key => $value) {
-            if (isset($names[$key]) && is_scalar($value)) {
-                $parts[] = $names[$key].': '.(is_bool($value) ? __('tournaments::personal_data.values.'.($value ? 'yes' : 'no')) : (string) $value);
-            }
-        }
+        $parts = [...$parts, ...$this->text->stats($tournament, $seat === 1 ? $match->player_1_stats : $match->player_2_stats)];
 
         foreach ($this->textsAbout($match, $participant) as $text) {
             $parts[] = __('tournaments::personal_data.participants.text_by_'.$text['by'], ['date' => $this->text->when($text['at'])]);

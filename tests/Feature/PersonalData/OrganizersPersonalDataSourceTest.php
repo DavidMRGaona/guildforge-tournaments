@@ -62,6 +62,24 @@ final class OrganizersPersonalDataSourceTest extends PersonalDataSourceTestCase
         $this->assertStringNotContainsString('otra@example.com', $everything);
     }
 
+    public function test_an_erasure_locks_every_tournament_it_will_write_at_once_and_by_id(): void
+    {
+        $user = UserModel::factory()->create(['email' => 'ana@example.com']);
+        $this->tournament(TournamentStatus::Finished, ['notification_email' => 'ana@example.com']);
+        $this->enroll($this->finishedTournament(), $user);
+        $this->guest($this->finishedTournament());
+
+        DB::enableQueryLog();
+        DB::transaction(fn () => $this->personalDataSource()->eraseFor(PersonalDataSubject::forAccount((string) $user->id, 'ana@example.com')));
+        $first = DB::getQueryLog()[0]['query'];
+
+        $this->assertStringStartsWith('select "id" from "tournaments_tournaments"', $first);
+        $this->assertStringContainsString('"user_id" = ?', $first);
+        $this->assertStringContainsString('LOWER(TRIM(guest_email)) = ?', $first);
+        $this->assertStringContainsString('LOWER(TRIM(notification_email)) = ?', $first);
+        $this->assertStringContainsString('order by "id" asc', $first);
+    }
+
     public function test_erasing_empties_the_address_and_keeps_who_organized_as_a_count(): void
     {
         $user = UserModel::factory()->create(['email' => 'ana@example.com']);

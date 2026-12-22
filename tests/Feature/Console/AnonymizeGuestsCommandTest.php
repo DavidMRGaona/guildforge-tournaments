@@ -12,6 +12,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\PendingCommand;
 use Modules\Tournaments\Application\Services\RegistrationLockInterface;
@@ -115,7 +116,8 @@ final class AnonymizeGuestsCommandTest extends ModuleTestCase
     {
         $tournament = $this->tournament(TournamentStatus::Cancelled, ['cancelled_at' => now()->subYear()]);
 
-        $tournament->update(['status' => TournamentStatus::RegistrationOpen]);
+        // Inside a transaction, as every change of status: it cannot wait for the commit
+        DB::transaction(static fn (): bool => $tournament->update(['status' => TournamentStatus::RegistrationOpen]));
 
         $this->assertNull($tournament->refresh()->cancelled_at);
     }
@@ -138,6 +140,45 @@ final class AnonymizeGuestsCommandTest extends ModuleTestCase
 
         $this->assertAnonymous($guest);
         $this->assertSame(MatchResult::PlayerTwoWin, $match->refresh()->result);
+    }
+
+    public function test_a_guest_whose_data_was_written_back_is_cleaned_again_and_a_clean_one_is_left_alone(): void
+    {
+        $tournament = $this->finishedTournament(['completed_at' => now()->subDays(91)]);
+        $back = $this->guest($tournament);
+        $clean = $this->guest($tournament, 'Luis Pérez', 'luis@example.com');
+        $this->runCommand();
+        $cleanedAt = $clean->refresh()->anonymized_at;
+        // As a save of the whole row read before the erasure would leave it
+        $back->update(['guest_name' => 'Ana García', 'guest_email' => 'ana@example.com', 'cancellation_token' => 'enlace']);
+
+        $this->travel(1)->day();
+        $this->runCommand();
+
+        $this->assertAnonymous($back);
+        $this->assertEquals($cleanedAt, $clean->refresh()->anonymized_at);
+    }
+
+    public function test_a_reason_written_after_the_guest_was_anonymized_goes_in_the_next_run(): void
+    {
+        $tournament = $this->finishedTournament(['completed_at' => now()->subDays(91)]);
+        $guest = $this->guest($tournament);
+        $this->playMatch($tournament, $guest, null);
+        $other = $this->player($this->finishedTournament(), 1);
+        $organizer = (string) UserModel::factory()->create()->id;
+        $this->runCommand();
+        $later = $this->historyEntry($this->matchOf($guest), $organizer, 'Ana García no llegó a jugar');
+        $kept = $this->historyEntry($this->matchOf($other), $organizer, 'Otro enfrentamiento');
+
+        $this->runCommand();
+
+        $this->assertNull($later->refresh()->reason);
+        $this->assertSame('Otro enfrentamiento', $kept->refresh()->reason);
+
+        $this->retention(FakeRetentionPolicy::defaults()->disabled(RetentionPeriodKey::GuestAnonymization));
+        $later->update(['reason' => 'Con el plazo desactivado se queda']);
+        $this->runCommand();
+        $this->assertNotNull($later->refresh()->reason);
     }
 
     public function test_a_tournament_nobody_closed_counts_from_the_end_of_its_event(): void

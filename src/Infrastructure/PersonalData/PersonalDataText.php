@@ -7,6 +7,7 @@ namespace Modules\Tournaments\Infrastructure\PersonalData;
 use App\Application\Services\TimezoneServiceInterface;
 use DateTimeInterface;
 use Modules\Tournaments\Domain\Enums\MatchResult;
+use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
 
 /**
  * How the personal data sources write values: instants as ISO 8601 for the JSON file and in the
@@ -34,6 +35,26 @@ final readonly class PersonalDataText
     public function number(float|int $value): string
     {
         return rtrim(rtrim(number_format($value, 2, ',', ''), '0'), ',');
+    }
+
+    /**
+     * Somebody's figures in a match, named as the tournament names them («Bajas: 3»).
+     *
+     * @param  array<string, mixed>|null  $stats
+     * @return list<string>
+     */
+    public function stats(TournamentModel $tournament, ?array $stats): array
+    {
+        $names = array_column($tournament->getAttribute('stat_definitions') ?? [], 'name', 'key');
+        $lines = [];
+
+        foreach ($stats ?? [] as $key => $value) {
+            if (isset($names[$key]) && is_scalar($value)) {
+                $lines[] = $names[$key].': '.(is_bool($value) ? __('tournaments::personal_data.values.'.($value ? 'yes' : 'no')) : (string) $value);
+            }
+        }
+
+        return $lines;
     }
 
     /**

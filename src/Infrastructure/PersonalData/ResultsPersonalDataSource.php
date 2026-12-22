@@ -88,7 +88,9 @@ final readonly class ResultsPersonalDataSource implements PersonalDataSourceInte
                 'at' => $this->text->iso($entry->changed_at),
                 'action' => $entry->action->value,
                 'previous_outcome' => $entry->previous_result === null ? null : $this->text->outcome($entry->previous_result, $seat),
+                'previous_score' => $this->score($entry->previous_player_1_score, $entry->previous_player_2_score, $seat),
                 'new_outcome' => $this->text->outcome($entry->new_result, $seat),
+                'new_score' => $this->score($entry->new_player_1_score, $entry->new_player_2_score, $seat),
                 'reason' => $entry->reason,
             ];
             $records[] = new PersonalDataRecordDTO($this->title('changes', $entry->match), [
@@ -96,7 +98,9 @@ final readonly class ResultsPersonalDataSource implements PersonalDataSourceInte
                 $field('at') => $this->text->when($entry->changed_at),
                 $field('action') => $entry->action->label(),
                 $field('previous_outcome') => $entry->previous_result === null ? $this->text->text(null) : $this->text->outcomeLabel($entry->previous_result, $seat),
+                $field('previous_score') => $this->text->score($entry->previous_player_1_score, $entry->previous_player_2_score, $seat),
                 $field('new_outcome') => $this->text->outcomeLabel($entry->new_result, $seat),
+                $field('new_score') => $this->text->score($entry->new_player_1_score, $entry->new_player_2_score, $seat),
                 $field('reason') => $this->text->text($entry->reason),
             ]);
         }
@@ -125,23 +129,38 @@ final readonly class ResultsPersonalDataSource implements PersonalDataSourceInte
     {
         $seat = $this->seat($match, $userId);
         $field = static fn (string $name): string => __('tournaments::personal_data.results.fields.'.$name);
+        // Only the person's own side: the other player's figures are theirs
+        $ownStats = match ($seat) {
+            1 => $result->player_1_stats,
+            2 => $result->player_2_stats,
+            null => null,
+        };
+        $figures = $this->text->stats($match->round->tournament, $ownStats);
 
         return [
             [
                 ...$this->where($match),
                 'at' => $this->text->iso($at),
                 'outcome' => $this->text->outcome($result->result, $seat),
-                'score' => $result->player_1_score === null || $result->player_2_score === null
-                    ? null
-                    : $this->text->score($result->player_1_score, $result->player_2_score, $seat),
+                'score' => $this->score($result->player_1_score, $result->player_2_score, $seat),
+                'own_stats' => $ownStats,
             ],
             new PersonalDataRecordDTO($this->title($kind, $match), [
                 $field('round') => (string) $match->round->round_number,
                 $field('at') => $this->text->when($at),
                 $field('outcome') => $this->text->outcomeLabel($result->result, $seat),
                 $field('score') => $this->text->score($result->player_1_score, $result->player_2_score, $seat),
+                ...($figures === [] ? [] : [$field('own_stats') => implode('. ', $figures)]),
             ]),
         ];
+    }
+
+    /**
+     * @param  1|2|null  $seat
+     */
+    private function score(?int $playerOne, ?int $playerTwo, ?int $seat): ?string
+    {
+        return $playerOne === null || $playerTwo === null ? null : $this->text->score($playerOne, $playerTwo, $seat);
     }
 
     /**

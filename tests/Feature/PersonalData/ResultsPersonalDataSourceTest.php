@@ -10,6 +10,7 @@ use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use Illuminate\Support\Facades\DB;
 use Modules\Tournaments\Domain\Enums\MatchHistoryAction;
 use Modules\Tournaments\Domain\Enums\MatchResult;
+use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\MatchModel;
 use Modules\Tournaments\Infrastructure\PersonalData\ResultsPersonalDataSource;
 use Modules\Tournaments\Tests\Support\BuildsPersonalData;
 use Tests\Support\PersonalData\PersonalDataPerson;
@@ -73,6 +74,29 @@ final class ResultsPersonalDataSourceTest extends PersonalDataSourceTestCase
         $everything = json_encode([$export->data, $export->records], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         $this->assertStringNotContainsString('rival', mb_strtolower($everything));
         $this->assertStringNotContainsString((string) $opponentUser->id, $everything);
+    }
+
+    public function test_the_export_holds_the_figures_of_the_person_and_never_the_opponents(): void
+    {
+        $user = UserModel::factory()->create();
+        $tournament = $this->finishedTournament(['stat_definitions' => [['key' => 'kills', 'name' => 'Bajas', 'type' => 'integer']]]);
+        $mine = $this->enroll($tournament, $user);
+        $this->playMatch($tournament, $this->player($tournament, 1), $mine);
+        $match = MatchModel::query()->where('player_2_id', $mine->id)->sole();
+        $this->disputedReport($match, (string) $user->id, null, null)->update(['player_1_stats' => ['kills' => 91], 'player_2_stats' => ['kills' => 37]]);
+        $this->historyEntry($match, (string) $user->id, null)->update([
+            'previous_player_1_score' => 20, 'previous_player_2_score' => 5, 'new_player_1_score' => 14, 'new_player_2_score' => 8,
+        ]);
+
+        $export = $this->personalDataSource()->exportFor(PersonalDataSubject::forAccount((string) $user->id));
+
+        $this->assertSame(['kills' => 37], $export->data['reported'][0]['own_stats']);
+        $this->assertSame('Bajas: 37', $export->records[0]->fields['Tus estadísticas']);
+        $this->assertSame('5-20', $export->data['changes'][0]['previous_score']);
+        $this->assertSame('8-14', $export->data['changes'][0]['new_score']);
+        $this->assertSame('5-20', $export->records[1]->fields['Tanteo anterior']);
+        $this->assertSame('8-14', $export->records[1]->fields['Tanteo nuevo']);
+        $this->assertStringNotContainsString('91', json_encode([$export->data['reported'][0]['own_stats'], $export->records[0]->fields['Tus estadísticas']], JSON_THROW_ON_ERROR));
     }
 
     public function test_erasing_empties_what_the_person_wrote_and_keeps_what_changed(): void

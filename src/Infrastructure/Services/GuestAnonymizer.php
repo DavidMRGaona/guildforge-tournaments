@@ -73,6 +73,12 @@ final readonly class GuestAnonymizer
             }
         });
 
+        try {
+            $this->eraser->textsAboutAnonymizedGuests();
+        } catch (Throwable $e) {
+            Log::warning('tournaments: texts about anonymized guests could not be emptied', ['exception' => $e::class]);
+        }
+
         if ($anonymized > 0) {
             Log::info('tournaments: guests anonymized', ['anonymized' => $anonymized]);
         }
@@ -132,7 +138,7 @@ final readonly class GuestAnonymizer
     {
         return TournamentModel::query()->whereHas(
             'participants',
-            static fn (Builder $participant): Builder => $participant->whereNull('user_id')->whereNull('anonymized_at'),
+            static fn (Builder $participant): Builder => $participant->guestsToErase(),
         );
     }
 }

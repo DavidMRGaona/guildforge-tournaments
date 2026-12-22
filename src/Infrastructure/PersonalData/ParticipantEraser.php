@@ -39,7 +39,7 @@ final readonly class ParticipantEraser
     {
         return $this->erase(
             static function (Builder $query) use ($which): void {
-                $query->whereNull('user_id')->whereNull('anonymized_at')->where($which);
+                $query->guestsToErase()->where($which);
             },
             [
                 'guest_name' => __('tournaments::personal_data.anonymous_guest'),
@@ -63,6 +63,28 @@ final readonly class ParticipantEraser
     }
 
     /**
+     * What was written about the matches of guests after they were anonymized: a result may be
+     * cleared, with a reason, at any time.
+     */
+    public function textsAboutAnonymizedGuests(): void
+    {
+        $this->emptyTextsAbout(ParticipantModel::query()->select('id')->whereNull('user_id')->whereNotNull('anonymized_at'));
+    }
+
+    /**
+     * @param  list<string>|Builder<ParticipantModel>  $participants
+     */
+    private function emptyTextsAbout(array|Builder $participants): void
+    {
+        $matches = MatchModel::query()->select('id')->where(static function (Builder $match) use ($participants): void {
+            $match->whereIn('player_1_id', $participants)->orWhereIn('player_2_id', $participants);
+        });
+
+        MatchHistoryModel::query()->whereNotNull('reason')->whereIn('match_id', $matches)->update(['reason' => null]);
+        MatchReportModel::query()->whereNotNull('dispute_reason')->whereIn('match_id', $matches)->update(['dispute_reason' => null]);
+    }
+
+    /**
      * @param  Closure(Builder<ParticipantModel>): void  $which
      * @param  array<string, mixed>  $values
      */
@@ -76,17 +98,14 @@ final readonly class ParticipantEraser
                 ->pluck('id');
 
             // Read again under the locks: a guest may have taken the registration to an account
+            /** @var list<string> $ids */
             $ids = ParticipantModel::query()->where($which)->pluck('id')->all();
 
             if ($ids === []) {
                 return 0;
             }
 
-            $matches = MatchModel::query()->select('id')->where(static function (Builder $match) use ($ids): void {
-                $match->whereIn('player_1_id', $ids)->orWhereIn('player_2_id', $ids);
-            });
-            MatchHistoryModel::query()->whereIn('match_id', $matches)->whereNotNull('reason')->update(['reason' => null]);
-            MatchReportModel::query()->whereIn('match_id', $matches)->whereNotNull('dispute_reason')->update(['dispute_reason' => null]);
+            $this->emptyTextsAbout($ids);
 
             return ParticipantModel::query()->whereKey($ids)->update([
                 'guest_email' => null,

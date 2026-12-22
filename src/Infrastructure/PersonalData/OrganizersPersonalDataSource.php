@@ -25,7 +25,10 @@ use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentMod
  */
 final readonly class OrganizersPersonalDataSource implements PersonalDataSourceInterface
 {
-    public function __construct(private PersonalDataText $text) {}
+    public function __construct(
+        private PersonalDataText $text,
+        private PersonTournamentLocks $locks,
+    ) {}
 
     public function key(): string
     {
@@ -92,6 +95,8 @@ final readonly class OrganizersPersonalDataSource implements PersonalDataSourceI
         $email = $subject->email();
 
         if ($email !== null) {
+            $this->locks->hold($subject);
+
             // Without touching when the tournament last changed: that may be when it was cancelled
             $this->mailedTo($email)->toBase()->update(['notification_email' => '']);
         }
