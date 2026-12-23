@@ -397,7 +397,7 @@ const handleWithdrawKeydown = (event: KeyboardEvent): void => {
         <div class="mb-6">
             <Link
                 href="/torneos"
-                class="inline-flex items-center text-sm text-[color:var(--color-text-secondary)] hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-surface"
+                class="inline-flex items-center text-sm text-[color:var(--color-text-secondary)] hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface"
             >
                 <ChevronLeft class="mr-1 h-4 w-4" aria-hidden="true" />
                 {{ t('common.back') }}
@@ -875,7 +875,7 @@ const handleWithdrawKeydown = (event: KeyboardEvent): void => {
                                 :aria-describedby="
                                     guestFormErrors.guest_name ? 'guest-name-error' : undefined
                                 "
-                                class="w-full rounded-md border border-default px-4 py-2 shadow-sm transition-colors focus:border-primary focus:ring-2 focus:ring-primary disabled:cursor-not-allowed disabled:bg-base-secondary/10"
+                                class="w-full rounded-md border border-default px-4 py-2 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-base-secondary/10"
                                 :class="{
                                     'border-error focus:border-error focus:ring-error':
                                         guestFormErrors.guest_name,
@@ -910,7 +910,7 @@ const handleWithdrawKeydown = (event: KeyboardEvent): void => {
                                 :aria-describedby="
                                     guestFormErrors.guest_email ? 'guest-email-error' : undefined
                                 "
-                                class="w-full rounded-md border border-default px-4 py-2 shadow-sm transition-colors focus:border-primary focus:ring-2 focus:ring-primary disabled:cursor-not-allowed disabled:bg-base-secondary/10"
+                                class="w-full rounded-md border border-default px-4 py-2 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-base-secondary/10"
                                 :class="{
                                     'border-error focus:border-error focus:ring-error':
                                         guestFormErrors.guest_email,
