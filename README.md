@@ -217,7 +217,7 @@ Un torneo o perfil guardado con el antiguo método `accelerated`, que no tenía 
 |-------|-------------|-------------|
 | Reporte de resultados | Sí | `admin_only`, `players_with_confirmation` o `players_trusted` |
 | Permitir invitados | No | Inscripción sin cuenta |
-| Mostrar participantes | No | Lista de inscritos en la página pública |
+| Mostrar participantes | No | Lista de inscritos en la página pública, sin retirados, descalificados ni caducados |
 | Requiere check-in | No | Obliga a confirmar asistencia |
 | Minutos antes para check-in | Si hay check-in | Antelación sobre el inicio del evento (por defecto 30) |
 | Permitir auto check-in | Si hay check-in | Check-in desde la página pública |

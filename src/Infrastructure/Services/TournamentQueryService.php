@@ -98,10 +98,10 @@ final readonly class TournamentQueryService implements TournamentQueryServiceInt
      */
     public function getParticipants(string $tournamentId): array
     {
-        // Guests who have not confirmed their email are not shown publicly
+        // Shown publicly: only who is still in, and no guest who has not confirmed their email
         $participants = array_values(array_filter(
             $this->participantRepository->findByTournament($tournamentId),
-            static fn ($participant): bool => ! $participant->isGuest() || $participant->emailConfirmedAt() !== null,
+            static fn ($participant): bool => $participant->isActive() && (! $participant->isGuest() || $participant->emailConfirmedAt() !== null),
         ));
 
         if ($participants === []) {

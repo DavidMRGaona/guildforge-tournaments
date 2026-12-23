@@ -9,6 +9,7 @@ use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use DateTimeInterface;
 use Illuminate\Support\Str;
 use Modules\Tournaments\Application\Services\TournamentQueryServiceInterface;
+use Modules\Tournaments\Domain\Enums\ParticipantStatus;
 use Modules\Tournaments\Domain\Enums\TournamentStatus;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\ParticipantModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
@@ -95,6 +96,28 @@ final class TournamentQueryServiceRegistrationTest extends ModuleTestCase
         );
 
         $this->assertSame(['Confirmada'], $names);
+    }
+
+    public function test_public_participants_are_only_the_ones_still_in(): void
+    {
+        $tournament = $this->tournament(now()->addWeek());
+        foreach (ParticipantStatus::cases() as $status) {
+            ParticipantModel::create([
+                'id' => (string) Str::uuid(),
+                'tournament_id' => $tournament->id,
+                'guest_name' => $status->value,
+                'guest_email' => $status->value.'@example.com',
+                'status' => $status,
+                'email_confirmed_at' => now(),
+            ]);
+        }
+
+        $names = array_map(
+            static fn ($participant): string => $participant->displayName(),
+            $this->service->getParticipants($tournament->id),
+        );
+
+        $this->assertEqualsCanonicalizing(['registered', 'confirmed', 'checked_in'], $names);
     }
 
     /**

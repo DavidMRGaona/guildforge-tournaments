@@ -14,9 +14,12 @@ use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Modules\Tournaments\Application\DTOs\RegisterParticipantDTO;
 use Modules\Tournaments\Application\DTOs\Response\ParticipantResponseDTO;
 use Modules\Tournaments\Application\Services\ParticipantManagementServiceInterface;
+use Modules\Tournaments\Application\Services\TournamentQueryServiceInterface;
 use Modules\Tournaments\Console\Commands\AnonymizeGuestsCommand;
 use Modules\Tournaments\Domain\Entities\Participant;
 use Modules\Tournaments\Domain\Enums\GuestAccountPolicy;
@@ -127,6 +130,16 @@ final class ClaimedGuestRowTest extends ModuleTestCase
         $this->assertSame([(string) $this->user->id], array_map(static fn (ActivityFactDTO $fact): string => $fact->userId, $facts));
     }
 
+    public function test_the_public_list_shows_the_person_once(): void
+    {
+        [$own] = $this->signUpTwice();
+        $this->registerAccount();
+
+        $listed = $this->app->make(TournamentQueryServiceInterface::class)->getParticipants($this->open->id);
+
+        $this->assertSame([$own->id], array_map(static fn (ParticipantResponseDTO $participant): string => $participant->id, $listed));
+    }
+
     public function test_nothing_is_left_once_the_account_changes_its_email_and_is_anonymized(): void
     {
         $this->signUpTwice();
@@ -228,6 +241,28 @@ final class ClaimedGuestRowTest extends ModuleTestCase
         $this->assertSame('luis@example.com', $withdrew->guest_email);
         $this->assertSame('eva@example.com', $legacy->refresh()->guest_email);
         $this->assertSame(ParticipantStatus::Confirmed, $own->refresh()->status);
+    }
+
+    public function test_the_daily_task_goes_on_when_the_rows_claimed_before_cannot_be_read(): void
+    {
+        [$own, $guest] = $this->signUpTwice();
+        $this->claimAsBefore($own, $guest);
+        $erased = $this->guest($this->open, 'Invitado/a', null, ['anonymized_at' => now()]);
+        $this->playMatch($this->open, $erased, null);
+        $reason = $this->historyEntry($this->matchOf($erased), (string) $this->user->id, 'Eva Ruiz no vino');
+        DB::beforeExecuting(static function (string $query): void {
+            if (str_contains($query, 'as "own"')) {
+                throw new RuntimeException('ana@example.com could not be read');
+            }
+        });
+        $log = Log::spy();
+
+        $this->runTheDailyTask();
+
+        // The step that comes after
+        $this->assertNull($reason->refresh()->reason);
+        $this->assertSame('ana@example.com', $guest->refresh()->guest_email);
+        $log->shouldHaveReceived('warning')->once()->withArgs(static fn (string $message, array $context): bool => $context === ['exception' => RuntimeException::class]);
     }
 
     #[TestWith(['off'])]

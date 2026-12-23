@@ -96,7 +96,14 @@ final readonly class GuestAnonymizer
     private function claimedBefore(): int
     {
         $anonymized = 0;
-        $tournaments = ParticipantModel::query()->claimedByAnAccount()->distinct()->orderBy('tournament_id')->pluck('tournament_id');
+
+        try {
+            $tournaments = ParticipantModel::query()->claimedByAnAccount()->distinct()->orderBy('tournament_id')->pluck('tournament_id');
+        } catch (Throwable $e) {
+            Log::warning('tournaments: claimed guest registrations could not be read', ['exception' => $e::class]);
+
+            return 0;
+        }
 
         foreach ($tournaments as $tournamentId) {
             try {
