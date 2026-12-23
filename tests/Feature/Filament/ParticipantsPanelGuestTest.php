@@ -146,6 +146,23 @@ final class ParticipantsPanelGuestTest extends ModuleTestCase
         Event::assertNotDispatched(GuestConfirmationRequested::class);
     }
 
+    public function test_the_list_says_which_name_the_web_shows_and_finds_it(): void
+    {
+        $tournament = $this->tournament();
+        $row = $this->userRow($tournament);
+        $row->user?->update(['name' => 'Cuenta de Ana', 'display_name' => 'Anita']);
+        $same = $this->userRow($tournament);
+        $same->user?->update(['name' => 'Luis', 'display_name' => 'Luis']);
+
+        $this->manager($tournament)
+            ->assertSee('Cuenta de Ana')
+            ->assertSee('En la web: Anita')
+            ->assertDontSee('En la web: Luis')
+            ->searchTable('Anita')
+            ->assertCanSeeTableRecords([$row])
+            ->assertCanNotSeeTableRecords([$same]);
+    }
+
     public function test_adding_an_email_already_registered_shows_the_refusal(): void
     {
         $tournament = $this->tournament();

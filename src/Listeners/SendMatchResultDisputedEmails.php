@@ -81,14 +81,14 @@ final readonly class SendMatchResultDisputedEmails
             kind: TournamentManagementNotification::DISPUTED,
             tournamentId: $event->tournamentId,
             tournamentName: $tournament->name(),
-            actorName: $this->nameOf($disputer, toOrganization: true),
+            actorName: $this->nameOf($disputer, accountName: true),
             actorId: $event->disputedByUserId,
-            body: $summary($this->nameOf($one, toOrganization: true), $this->nameOf($two, toOrganization: true)),
+            body: $summary($this->nameOf($one, accountName: true), $this->nameOf($two, accountName: true)),
         ));
 
         $recipient = $reporter instanceof Participant ? $this->recipient($reporter) : null;
         if (is_object($recipient)) {
-            $recipient->notify($notification($this->nameOf($reporter), false));
+            $recipient->notify($notification($this->nameOf($reporter, accountName: true), false));
         }
     }
 }

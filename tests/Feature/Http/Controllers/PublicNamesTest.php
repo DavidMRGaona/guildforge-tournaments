@@ -174,6 +174,8 @@ final class PublicNamesTest extends ModuleTestCase
             ->assertOk();
 
         $toRival = $this->mailsTo($this->two->email);
+        // Greeted by their own name
+        $this->assertStringContainsString('Cuenta Segunda', $toRival);
         $this->assertStringContainsString('Ana', $toRival);
         $this->assertStringNotContainsString('Cuenta Primera', $toRival);
 

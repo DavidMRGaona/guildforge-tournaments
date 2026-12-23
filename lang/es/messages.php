@@ -451,6 +451,7 @@ return [
         'disqualification_reason_help' => 'Opcional. Se incluye en el correo que recibe el participante.',
         'bulk_disqualification_reason_help' => 'Opcional. Todos los seleccionados reciben el mismo motivo en su correo.',
         'unknown' => 'Desconocido',
+        'public_name' => 'En la web: :name',
         'no_public_name' => 'Participante sin nombre público',
         'total' => 'total',
         'confirmed_count' => 'confirmados',

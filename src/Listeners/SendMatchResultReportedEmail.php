@@ -71,7 +71,8 @@ final readonly class SendMatchResultReportedEmail
         );
 
         $recipient->notify(new MatchResultReportedNotification(
-            recipientName: $this->nameOf($opponent),
+            // Their own name, as every other mail greets them
+            recipientName: $this->nameOf($opponent, accountName: true),
             reporterName: $this->nameOf($reporter),
             tournamentName: $tournament->name(),
             tournamentSlug: $tournament->slug(),
