@@ -119,7 +119,7 @@ final readonly class TournamentQueryService implements TournamentQueryServiceInt
         return array_map(
             fn ($participant) => ParticipantResponseDTO::fromEntity(
                 $participant,
-                $participant->userId() !== null ? ($usersInfo[$participant->userId()]['name'] ?? null) : null,
+                $participant->userId() !== null ? ($usersInfo[$participant->userId()]['public_name'] ?? null) : null,
                 $participant->userId() !== null ? ($usersInfo[$participant->userId()]['email'] ?? null) : null,
             ),
             $participants
@@ -202,7 +202,7 @@ final readonly class TournamentQueryService implements TournamentQueryServiceInt
         $namesMap = [];
         foreach ($participants as $participant) {
             if ($participant->userId() !== null && isset($usersInfo[$participant->userId()])) {
-                $namesMap[$participant->id()->value] = $usersInfo[$participant->userId()]['name'];
+                $namesMap[$participant->id()->value] = $usersInfo[$participant->userId()]['public_name'];
             } elseif ($participant->guestName() !== null) {
                 $namesMap[$participant->id()->value] = $participant->guestName();
             } else {

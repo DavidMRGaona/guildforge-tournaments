@@ -36,7 +36,7 @@ final class PublicParticipantsTest extends ModuleTestCase
             'result_reporting' => 'admin_only',
             'notification_email' => 'organizacion@example.com',
         ]);
-        $user = UserModel::factory()->create(['name' => 'Berta', 'email' => 'berta@example.com']);
+        $user = UserModel::factory()->create(['display_name' => 'Berta', 'email' => 'berta@example.com']);
         ParticipantModel::create([
             'id' => (string) Str::uuid(),
             'tournament_id' => $tournament->id,

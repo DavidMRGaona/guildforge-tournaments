@@ -65,8 +65,8 @@ final class MatchQueryServicePlayerMatchTest extends ModuleTestCase
             'round_number' => 1,
             'status' => 'in_progress',
         ]);
-        $this->one = UserModel::factory()->create(['name' => 'Ana']);
-        $this->two = UserModel::factory()->create(['name' => 'Luis']);
+        $this->one = UserModel::factory()->create(['display_name' => 'Ana']);
+        $this->two = UserModel::factory()->create(['display_name' => 'Luis']);
         $this->match = MatchModel::create([
             'round_id' => $this->round->id,
             'player_1_id' => $this->participant($this->one)->id,

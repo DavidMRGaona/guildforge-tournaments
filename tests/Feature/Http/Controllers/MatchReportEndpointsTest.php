@@ -65,8 +65,8 @@ final class MatchReportEndpointsTest extends ModuleTestCase
             'status' => 'in_progress',
             'started_at' => now()->subMinutes(30),
         ]);
-        $this->one = UserModel::factory()->create(['name' => 'Ana']);
-        $this->two = UserModel::factory()->create(['name' => 'Luis']);
+        $this->one = UserModel::factory()->create(['display_name' => 'Ana']);
+        $this->two = UserModel::factory()->create(['display_name' => 'Luis']);
         $this->match = MatchModel::create([
             'round_id' => $this->round->id,
             'player_1_id' => $this->participant($this->one)->id,

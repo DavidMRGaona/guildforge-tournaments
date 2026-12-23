@@ -95,14 +95,14 @@ final readonly class ParticipantResponseDTO
     }
 
     /**
-     * What a public page may show of any participant: everything but the emails.
+     * What a public page may show of any participant: neither the emails nor whose account it is.
      *
      * @return array<string, mixed>
      */
     public function toPublicArray(): array
     {
         $data = $this->toArray();
-        unset($data['user_email'], $data['guest_email']);
+        unset($data['user_id'], $data['user_name'], $data['user_email'], $data['guest_email']);
 
         return $data;
     }

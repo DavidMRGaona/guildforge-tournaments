@@ -7,6 +7,7 @@ namespace Modules\Tournaments\Infrastructure\Services;
 use App\Infrastructure\Persistence\Eloquent\Models\EventModel;
 use Modules\Tournaments\Application\DTOs\ProfileTournamentParticipationDTO;
 use Modules\Tournaments\Application\Services\ParticipantManagementServiceInterface;
+use Modules\Tournaments\Application\Services\UserDataProviderInterface;
 use Modules\Tournaments\Domain\Entities\Tournament;
 use Modules\Tournaments\Domain\Enums\MatchResult;
 use Modules\Tournaments\Domain\Enums\ParticipantStatus;
@@ -23,6 +24,7 @@ final readonly class ProfileTournamentsDataProvider
     public function __construct(
         private ParticipantManagementServiceInterface $participantManagement,
         private Clock $clock,
+        private UserDataProviderInterface $users,
     ) {}
 
     /**
@@ -289,12 +291,13 @@ final readonly class ProfileTournamentsDataProvider
 
             // Get opponent name
             $opponent = ParticipantModel::query()
-                ->with('user')
                 ->where('id', $opponentId)
                 ->first();
 
             if ($opponent !== null) {
-                $opponentName = $opponent->user->name ?? $opponent->guest_name;
+                $opponentName = $opponent->user_id !== null
+                    ? $this->users->getUserInfo($opponent->user_id)['public_name'] ?? null
+                    : $opponent->guest_name;
             }
         }
 

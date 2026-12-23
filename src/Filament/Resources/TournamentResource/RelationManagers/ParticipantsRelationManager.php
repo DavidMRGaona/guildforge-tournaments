@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tournaments\Filament\Resources\TournamentResource\RelationManagers;
 
 use App\Application\Services\TimezoneServiceInterface;
+use App\Domain\Profiles\PublicName;
 use App\Filament\Actions\RowDetailsAction;
 use DomainException;
 use Filament\Actions\Action;
@@ -323,8 +324,18 @@ final class ParticipantsRelationManager extends RelationManager
 
                         return $record->guest_name ?? __('tournaments::messages.participants.unknown');
                     })
+                    // The name the public pages show, so the organization knows who is who
+                    ->description(function (ParticipantModel $record): ?string {
+                        $publicName = $record->user?->display_name;
+
+                        return PublicName::isMissing($publicName) || $publicName === $record->user?->name
+                            ? null
+                            : (string) __('tournaments::messages.participants.public_name', ['name' => $publicName]);
+                    })
                     ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(function (Builder $q) use ($search): void {
-                        $q->whereHas('user', fn (Builder $uq): Builder => $uq->where('name', 'like', "%{$search}%"))
+                        $q->whereHas('user', fn (Builder $uq): Builder => $uq->where(fn (Builder $names): Builder => $names
+                            ->where('name', 'like', "%{$search}%")
+                            ->orWhere('display_name', 'like', "%{$search}%")))
                             ->orWhere('guest_name', 'like', "%{$search}%");
                     }))
                     ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('guest_name', $direction === 'desc' ? 'desc' : 'asc'))

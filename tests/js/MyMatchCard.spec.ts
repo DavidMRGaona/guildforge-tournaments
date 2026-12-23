@@ -584,7 +584,7 @@ describe('MyMatchCard', () => {
         it('asks the reporter to send their report again', () => {
             const wrapper = mountCard({
                 result_reporting: 'players_trusted',
-                report: matchReport({ reported_by_name: 'John Doe', reported_by_id: 'user-1' }),
+                report: matchReport({ reported_by_name: 'John Doe' }),
                 actions: {
                     can_report: false,
                     can_correct: true,

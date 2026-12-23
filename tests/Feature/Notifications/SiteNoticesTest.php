@@ -61,7 +61,7 @@ final class SiteNoticesTest extends ModuleTestCase
             'result_reporting' => 'players_with_confirmation',
             'notification_email' => 'organizacion@example.com',
         ]);
-        $this->user = UserModel::factory()->create(['name' => 'Ana', 'email' => 'ana@example.com']);
+        $this->user = UserModel::factory()->create(['name' => 'Ana', 'display_name' => 'Ana', 'email' => 'ana@example.com']);
         $this->entry = $this->enter($this->user);
     }
 
@@ -166,7 +166,7 @@ final class SiteNoticesTest extends ModuleTestCase
 
     public function test_a_reported_result_notifies_the_rival_and_groups_by_tournament_under_the_reporter(): void
     {
-        $reporter = UserModel::factory()->create(['name' => 'Luis', 'email' => 'luis@example.com']);
+        $reporter = UserModel::factory()->create(['name' => 'Luis', 'display_name' => 'Luis', 'email' => 'luis@example.com']);
         $reporterEntry = $this->enter($reporter);
         $this->tournament->update(['status' => 'in_progress']);
         $round = RoundModel::create(['tournament_id' => $this->tournament->id, 'round_number' => 1, 'status' => 'in_progress']);
@@ -190,7 +190,7 @@ final class SiteNoticesTest extends ModuleTestCase
 
     public function test_the_dispute_reaches_the_reporter_on_the_bell(): void
     {
-        $rival = UserModel::factory()->create(['name' => 'Luis', 'email' => 'luis@example.com']);
+        $rival = UserModel::factory()->create(['name' => 'Luis', 'display_name' => 'Luis', 'email' => 'luis@example.com']);
         $rivalEntry = $this->enter($rival);
         $this->tournament->update(['status' => 'in_progress']);
         $round = RoundModel::create(['tournament_id' => $this->tournament->id, 'round_number' => 1, 'status' => 'in_progress']);
@@ -209,8 +209,8 @@ final class SiteNoticesTest extends ModuleTestCase
 
     public function test_a_reported_result_shows_the_names_on_the_bell_as_people_wrote_them(): void
     {
-        $this->user->update(['name' => 'Ana_B']);
-        $reporter = UserModel::factory()->create(['name' => 'Luis *el* [rápido]', 'email' => 'luis@example.com']);
+        $this->user->update(['name' => 'Ana_B', 'display_name' => 'Ana_B']);
+        $reporter = UserModel::factory()->create(['name' => 'Luis *el* [rápido]', 'display_name' => 'Luis *el* [rápido]', 'email' => 'luis@example.com']);
         $reporterEntry = $this->enter($reporter);
         $this->tournament->update(['status' => 'in_progress']);
         $round = RoundModel::create(['tournament_id' => $this->tournament->id, 'round_number' => 1, 'status' => 'in_progress']);
@@ -231,8 +231,8 @@ final class SiteNoticesTest extends ModuleTestCase
 
     public function test_a_dispute_shows_the_names_on_the_bell_as_people_wrote_them(): void
     {
-        $this->user->update(['name' => 'Ana_B']);
-        $rival = UserModel::factory()->create(['name' => 'Luis_C', 'email' => 'luis@example.com']);
+        $this->user->update(['name' => 'Ana_B', 'display_name' => 'Ana_B']);
+        $rival = UserModel::factory()->create(['name' => 'Luis_C', 'display_name' => 'Luis_C', 'email' => 'luis@example.com']);
         $rivalEntry = $this->enter($rival);
         $this->tournament->update(['status' => 'in_progress']);
         $round = RoundModel::create(['tournament_id' => $this->tournament->id, 'round_number' => 1, 'status' => 'in_progress']);

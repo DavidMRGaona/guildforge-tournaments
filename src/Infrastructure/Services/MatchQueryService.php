@@ -139,7 +139,7 @@ final readonly class MatchQueryService implements MatchQueryServiceInterface
 
         return MatchReportResponseDTO::fromEntity(
             $report,
-            $users[$report->reportedById()]['name'] ?? (string) __('tournaments::messages.participants.unknown'),
+            $users[$report->reportedById()]['public_name'] ?? (string) __('tournaments::messages.participants.unknown'),
         );
     }
 
@@ -183,7 +183,7 @@ final readonly class MatchQueryService implements MatchQueryServiceInterface
         if ($userIds !== []) {
             $usersInfo = $this->userDataProvider->getUsersInfo(array_keys($userIds));
             foreach ($userIds as $userId => $participantId) {
-                $namesCache[$participantId] = $usersInfo[$userId]['name']
+                $namesCache[$participantId] = $usersInfo[$userId]['public_name']
                     ?? __('tournaments::messages.participants.unknown');
             }
         }
