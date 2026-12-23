@@ -174,6 +174,18 @@ final class Participant
     }
 
     /**
+     * A guest whose registration is vouched for and who cannot be written to: the organisation added
+     * them with only a name or a mistyped address, or their data was erased once their retention
+     * period was over. They only count. One who never followed the link sent to them is not one.
+     */
+    public function isUnreachableGuest(): bool
+    {
+        return $this->isGuest()
+            && $this->emailConfirmedAt instanceof DateTimeImmutable
+            && ! $this->isReachableGuest();
+    }
+
+    /**
      * How to name a guest to others: the name they gave, else their email.
      */
     public function guestNameOrEmail(): string
