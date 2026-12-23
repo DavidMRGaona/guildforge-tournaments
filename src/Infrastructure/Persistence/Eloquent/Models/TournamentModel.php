@@ -18,11 +18,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Support\Facades\DB;
 use Modules\Tournaments\Domain\Enums\ResultReporting;
 use Modules\Tournaments\Domain\Enums\TournamentStatus;
 use Modules\Tournaments\Domain\ValueObjects\ScoringRule;
 use Modules\Tournaments\Domain\ValueObjects\StatDefinition;
 use Modules\Tournaments\Domain\ValueObjects\TiebreakerDefinition;
+use Modules\Tournaments\Infrastructure\PersonalData\NamedParticipants;
 
 /**
  * @phpstan-import-type StatDefinitionData from StatDefinition
@@ -163,6 +165,23 @@ final class TournamentModel extends Model
             'show_participants' => 'boolean',
             'self_check_in_allowed' => 'boolean',
         ];
+    }
+
+    /**
+     * The database takes its participants with it, unseen: the notices that name them go here, or
+     * nothing does.
+     */
+    public function delete(): ?bool
+    {
+        return DB::transaction(function (): ?bool {
+            self::query()->whereKey($this->id)->lockForUpdate()->value('id');
+            /** @var list<string> $participants */
+            $participants = $this->participants()->pluck('id')->all();
+            $deleted = parent::delete();
+            app(NamedParticipants::class)->forget($participants);
+
+            return $deleted;
+        });
     }
 
     /**

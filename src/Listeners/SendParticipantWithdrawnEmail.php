@@ -87,6 +87,7 @@ final readonly class SendParticipantWithdrawnEmail
             actorName: $participantName,
             actorId: $event->userId,
             body: __('tournaments::messages.emails.withdrawal.remaining', ['count' => $remainingCount]),
+            participantId: $event->participantId,
         ));
     }
 
