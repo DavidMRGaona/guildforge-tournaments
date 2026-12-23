@@ -54,6 +54,32 @@ export default {
             error: 'It could not be sent. Please try again.',
         },
 
+        // My tournaments page
+        my_tournaments: {
+            title: 'My tournaments',
+            subtitle: 'Your registrations and the tournaments you have played',
+            browse_tournaments: 'Browse tournaments',
+            upcoming: 'Coming up',
+            in_progress: 'Under way',
+            history: 'History',
+            empty_title: 'You are not registered for any tournament',
+            empty_description: 'Browse the tournaments available and join in',
+            no_upcoming: 'You have no tournaments coming up',
+            position: 'Position',
+            position_of: '{position} of {total}',
+            points: 'pts',
+            next_match: 'Next match',
+            round: 'Round',
+            table: 'Table',
+            vs: 'vs.',
+            bye: 'Bye',
+            check_in_now: 'Check in',
+            until: 'until',
+            view_tournament: 'View tournament',
+            view_all: 'View all my tournaments',
+            load_more: 'Load more ({count})',
+        },
+
         // Public profile of a member
         public_profile: {
             ongoing: 'Under way',
@@ -62,6 +88,11 @@ export default {
             round: 'Round {round}',
             position: 'Place {position}',
             points: '{points} point | {points} points',
+        },
+
+        // Profile section
+        profile: {
+            tabLabel: 'Tournaments',
         },
 
         // Status labels
