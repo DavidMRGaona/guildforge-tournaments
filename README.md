@@ -25,7 +25,7 @@ Módulo de GuildForge para organizar torneos vinculados a eventos: inscripción 
 
 ## Requisitos
 
-- GuildForge core `^3.121.0` (los invitados borrados siguen contando en la asistencia del evento. Antes, contrato de datos personales y plazos de conservación. Antes, valores escritos por personas como texto en los correos, `LiteralMailLine`; antes, correos editables desde el panel e «Información para los inscritos», miniaturas de la biblioteca de medios que cada fuente declara, perfil público con secciones y contadores de módulos, almacenamiento de fechas en UTC, zona horaria de visualización, contrato de encuestas y campo «Encuesta al terminar»)
+- GuildForge core `^3.121.0` (asistencia del evento con los invitados a los que no se puede escribir. Antes, contrato de datos personales y plazos de conservación. Antes, valores escritos por personas como texto en los correos, `LiteralMailLine`; antes, correos editables desde el panel e «Información para los inscritos», miniaturas de la biblioteca de medios que cada fuente declara, perfil público con secciones y contadores de módulos, almacenamiento de fechas en UTC, zona horaria de visualización, contrato de encuestas y campo «Encuesta al terminar»)
 - PHP >= 8.5, Laravel >= 13, Filament 5
 
 El core rechaza el módulo si no se cumplen (`module.json` → `requires`).
@@ -362,7 +362,7 @@ El torneo dice al core quién participa en su evento a través del contrato `Eve
 - **Cuentan** las inscripciones confirmadas o con check-in, con cuenta o como invitado que confirmó su email (la misma regla que la encuesta del torneo).
 - **No cuentan** las inscripciones pendientes, retiradas, descalificadas o caducadas, ni las de un torneo en borrador o cancelado.
 - **La organización** solo cuenta si también juega.
-- **Los invitados borrados** al vencer su plazo de conservación siguen contando en la asistencia del evento, como número y sin decir quiénes fueron, si tenían plaza y email confirmados (core ≥ 3.121).
+- **Los invitados a los que no se puede escribir** (apuntados desde el panel solo con el nombre, con una dirección mal escrita o con los datos ya borrados al vencer su plazo) cuentan en la asistencia del evento como número, sin decir quiénes son (core ≥ 3.121). Cuentan desde el principio, así que la cifra no cambia al borrar sus datos.
 
 ## Web pública
 

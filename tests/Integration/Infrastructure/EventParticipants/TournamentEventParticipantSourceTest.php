@@ -117,15 +117,18 @@ final class TournamentEventParticipantSourceTest extends ModuleTestCase
     }
 
     /**
-     * The attendance of a past event is the same after its guests' retention period is over (core#1173).
+     * Whoever has a place and cannot be written to counts from the start (core#1173), so the figure of
+     * the event does not change once its guests' retention period is over.
      */
-    public function test_erased_guests_go_on_counting_only_if_they_counted_before(): void
+    public function test_guests_count_the_same_before_and_after_their_data_is_erased(): void
     {
         $event = $this->event();
         $tournament = $this->tournament(TournamentStatus::InProgress, ['allow_guests' => true], $event);
         $this->guest($tournament, ParticipantStatus::Confirmed, 'Invitada', 'invitada@example.com', confirmed: true);
         $this->guest($tournament, ParticipantStatus::CheckedIn, 'Invitado', 'invitado@example.com', confirmed: true);
         $this->guest($tournament, ParticipantStatus::Confirmed, 'Sin confirmar', 'sin-confirmar@example.com', confirmed: false);
+        $this->guest($tournament, ParticipantStatus::Confirmed, 'Solo un nombre', null, confirmed: true);
+        $this->guest($tournament, ParticipantStatus::Confirmed, 'Mal escrita', 'no-es-un-email', confirmed: true);
         $this->guest($tournament, ParticipantStatus::Withdrawn, 'Se fue', 'se-fue@example.com', confirmed: true);
         $player = $this->place($tournament, ParticipantStatus::Confirmed);
         $before = $this->source()->participantsOf($event->id);
@@ -133,8 +136,8 @@ final class TournamentEventParticipantSourceTest extends ModuleTestCase
         $this->app->make(ParticipantEraser::class)->guests(static fn (Builder $guests): Builder => $guests->where('tournament_id', $tournament->id));
         $after = $this->source()->participantsOf($event->id);
 
-        $this->assertSame([2, 0], [count($before->guests), $before->unidentified]);
-        $this->assertSame([0, 2], [count($after->guests), $after->unidentified]);
+        $this->assertSame([2, 2], [count($before->guests), $before->unidentified]);
+        $this->assertSame([0, 4], [count($after->guests), $after->unidentified]);
         $this->assertSame([$player->user_id], $after->userIds);
     }
 
@@ -167,7 +170,7 @@ final class TournamentEventParticipantSourceTest extends ModuleTestCase
         ]);
     }
 
-    private function guest(TournamentModel $tournament, ParticipantStatus $status, string $name, string $email, bool $confirmed, int $minutesAgo = 10): ParticipantModel
+    private function guest(TournamentModel $tournament, ParticipantStatus $status, string $name, ?string $email, bool $confirmed, int $minutesAgo = 10): ParticipantModel
     {
         return ParticipantModel::create([
             'id' => (string) Str::uuid(),

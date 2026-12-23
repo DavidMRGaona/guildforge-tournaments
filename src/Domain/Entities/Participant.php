@@ -32,7 +32,6 @@ final class Participant
         private ?DateTimeImmutable $confirmationSentAt = null,
         private ?GuestConfirmationMode $confirmationMode = null,
         private ?string $fingerprint = null,
-        private readonly ?DateTimeImmutable $anonymizedAt = null,
     ) {}
 
     public function id(): ParticipantId
@@ -175,13 +174,13 @@ final class Participant
     }
 
     /**
-     * A guest whose name and address were erased once their retention period was over, and who could
-     * be reached before: with their email confirmed. They only count, nobody knows who they were.
+     * A guest whose registration is vouched for and who cannot be written to: the organisation added
+     * them with only a name or a mistyped address, or their data was erased once their retention
+     * period was over. They only count. One who never followed the link sent to them is not one.
      */
-    public function isErasedGuest(): bool
+    public function isUnreachableGuest(): bool
     {
         return $this->isGuest()
-            && $this->anonymizedAt instanceof DateTimeImmutable
             && $this->emailConfirmedAt instanceof DateTimeImmutable
             && ! $this->isReachableGuest();
     }

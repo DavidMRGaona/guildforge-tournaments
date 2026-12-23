@@ -15,8 +15,8 @@ use Modules\Tournaments\Domain\Repositories\ParticipantRepositoryInterface;
  * confirmed or checked-in place, with an account or as a guest whose email is confirmed (the rule
  * of a tournament's own survey). A draft or cancelled tournament never took place, and organizers
  * count only when they play. Accounts go whatever their state: the core reader, which joins every
- * source, sorts out the ones nobody can reach. Guests erased once their retention period was over
- * have no address to give, so they go as a number (core#1173).
+ * source, sorts out the ones nobody can reach. Guests with a place and no address to write to, erased
+ * or never given, go as a number (core#1173).
  */
 final readonly class TournamentEventParticipantSource implements EventParticipantSourceInterface
 {
@@ -45,7 +45,7 @@ final readonly class TournamentEventParticipantSource implements EventParticipan
                 ),
                 array_filter($players, static fn (Participant $player): bool => $player->isReachableGuest()),
             )),
-            unidentified: count(array_filter($players, static fn (Participant $player): bool => $player->isErasedGuest())),
+            unidentified: count(array_filter($players, static fn (Participant $player): bool => $player->isUnreachableGuest())),
         );
     }
 }
