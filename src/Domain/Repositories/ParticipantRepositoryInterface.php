@@ -53,6 +53,12 @@ interface ParticipantRepositoryInterface
     public function findByGuestEmailAndTournament(string $email, string $tournamentId): ?Participant;
 
     /**
+     * Find a disqualified participant by email and tournament, whoever signed up with it: a guest or
+     * an account, verified, deactivated or not. The email is compared trimmed and lowercased.
+     */
+    public function findDisqualifiedByEmailAndTournament(string $email, string $tournamentId): ?Participant;
+
+    /**
      * Find an active (registered, confirmed or checked-in) participant by email and tournament:
      * the active guest registration with that email first, then the account's. Withdrawn, expired
      * and disqualified rows are ignored.

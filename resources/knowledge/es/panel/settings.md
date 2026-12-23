@@ -38,7 +38,7 @@ Los invitados son personas sin cuenta que se inscriben con su correo en un torne
 | **Plaza mientras no confirma** | **Reserva la plaza con plazo**: le guarda la plaza hasta que confirme o venza el plazo. **No ocupa plaza hasta confirmar**: no le guarda nada y, al confirmar, entra si queda sitio. |
 | **Plazo de confirmación** | Cuántas horas tiene para pulsar el enlace (de 1 a 168, y 2 si no lo cambias), nunca más allá del cierre de la inscripción. Al vencer, su inscripción pasa a **Caducada** y se le avisa por correo. |
 | **Máximo de plazas sin confirmar** | Cuántos invitados sin confirmar pueden guardar plaza a la vez en un torneo (de 0 a 50). Los siguientes esperan sin ocupar plaza hasta que confirmen. |
-| **Email con cuenta registrada** | Qué pasa si el correo ya es de una cuenta verificada: **Pedir que inicie sesión** o **Permitir como invitado** (salvo que esa cuenta ya esté inscrita). |
+| **Email con cuenta registrada** | Qué pasa si el correo ya es de una cuenta verificada: **Pedir que inicie sesión** o **Permitir como invitado** (salvo que esa cuenta ya esté inscrita o la hayas descalificado). |
 | **Inscripciones por IP y minuto** y **Inscripciones por IP y hora** | Frenan las inscripciones de invitados en masa desde una misma conexión. |
 | **Ventana de posible duplicado** | Durante cuántas horas dos inscripciones de la misma conexión y navegador se marcan como **Posible duplicado** en la pestaña **Participantes**. |
 
