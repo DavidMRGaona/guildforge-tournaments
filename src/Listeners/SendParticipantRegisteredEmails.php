@@ -105,6 +105,7 @@ final readonly class SendParticipantRegisteredEmails
             body: $tournament->maxParticipants() !== null
                 ? __('tournaments::messages.emails.new_registration.capacity', ['current' => $currentCount, 'max' => $tournament->maxParticipants()])
                 : __('tournaments::messages.emails.new_registration.participants', ['count' => $currentCount]),
+            participantId: $event->participantId,
         ));
     }
 

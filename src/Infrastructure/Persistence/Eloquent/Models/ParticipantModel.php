@@ -14,8 +14,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 use Modules\Tournaments\Domain\Enums\GuestConfirmationMode;
 use Modules\Tournaments\Domain\Enums\ParticipantStatus;
+use Modules\Tournaments\Infrastructure\PersonalData\NamedParticipants;
 
 /**
  * @property string $id
@@ -97,6 +99,21 @@ final class ParticipantModel extends Model
             'reminder_sent_at' => 'datetime',
             'anonymized_at' => 'datetime',
         ];
+    }
+
+    /**
+     * With the notices that name them, or not at all: afterwards nobody could tell whose they were.
+     * Under the tournament's lock, as every change of a registration.
+     */
+    public function delete(): ?bool
+    {
+        return DB::transaction(function (): ?bool {
+            TournamentModel::query()->whereKey($this->tournament_id)->lockForUpdate()->value('id');
+            $deleted = parent::delete();
+            app(NamedParticipants::class)->forget([$this->id]);
+
+            return $deleted;
+        });
     }
 
     /**

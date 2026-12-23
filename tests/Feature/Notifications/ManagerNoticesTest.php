@@ -10,8 +10,6 @@ use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationItemDTO;
 use App\Application\SiteNotifications\Services\SiteNotificationServiceInterface;
 use App\Infrastructure\Persistence\Eloquent\Models\EventModel;
-use App\Infrastructure\Persistence\Eloquent\Models\PermissionModel;
-use App\Infrastructure\Persistence\Eloquent\Models\RoleModel;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Event;
@@ -29,6 +27,7 @@ use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\RoundModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
 use Modules\Tournaments\Notifications\ParticipantRegisteredToOrganizer;
 use Modules\Tournaments\Notifications\TournamentManagementNotification;
+use Modules\Tournaments\Tests\Support\GrantsPermissions;
 use Modules\Tournaments\TournamentsServiceProvider;
 use Tests\Support\Modules\ModuleTestCase;
 
@@ -39,6 +38,8 @@ use Tests\Support\Modules\ModuleTestCase;
  */
 final class ManagerNoticesTest extends ModuleTestCase
 {
+    use GrantsPermissions;
+
     private const string PARTICIPANTS = 'tournaments:tournaments.manage_participants';
 
     private const string RESULTS = 'tournaments:tournaments.report_results';
@@ -244,28 +245,6 @@ final class ManagerNoticesTest extends ModuleTestCase
             'user_id' => $user->id,
             'status' => 'confirmed',
         ]);
-    }
-
-    private function userWith(string ...$keys): UserModel
-    {
-        $role = RoleModel::create(['name' => 'role-'.Str::lower(Str::random(6)), 'display_name' => 'Rol de ejemplo']);
-
-        foreach ($keys as $key) {
-            // "module:resource.action" for a module permission, "resource.action" for a core one
-            $parts = explode(':', $key, 2);
-            $module = isset($parts[1]) ? $parts[0] : null;
-            [$resource, $action] = explode('.', $parts[1] ?? $parts[0], 2);
-            $permission = PermissionModel::firstOrCreate(
-                ['key' => $key],
-                ['label' => $key, 'resource' => $resource, 'action' => $action, 'module' => $module],
-            );
-            $role->permissions()->attach($permission->id);
-        }
-
-        $user = UserModel::factory()->create();
-        $user->roles()->attach($role->id);
-
-        return $user;
     }
 
     private function bell(): SiteNotificationServiceInterface

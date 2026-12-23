@@ -18,6 +18,10 @@ const SOURCES = import.meta.glob<string>('../../../resources/js/**/*.{vue,ts}', 
 const UNDEFINED_UTILITY =
     /\b(?:divide|ring|outline|decoration|fill|stroke|accent|caret|placeholder|from|via|to|bg|text)-(?:border-)?(?:default|strong)\b/;
 
+/** The accent colour is only a scale (`accent-500`): with no number there is nothing to read (core#1207). */
+const BARE_ACCENT =
+    /(?<![\w-])(?:bg|text|border|ring|outline|divide|decoration|fill|stroke|accent|caret|from|via|to)-accent(?!-\d)\b/;
+
 describe('semantic colour utilities', () => {
     it('reads the module sources', () => {
         expect(Object.keys(SOURCES).length).toBeGreaterThan(10);
@@ -29,6 +33,16 @@ describe('semantic colour utilities', () => {
             .map(([path]) => path);
 
         expect(offenders).toEqual([]);
+    });
+
+    it('never uses the accent colour without a number', () => {
+        const offenders = Object.entries(SOURCES)
+            .filter(([, source]) => BARE_ACCENT.test(source))
+            .map(([path]) => path);
+
+        expect(offenders).toEqual([]);
+        expect(BARE_ACCENT.test('class="text-white hover:bg-accent-hover"')).toBe(true);
+        expect(BARE_ACCENT.test('class="bg-accent-500"')).toBe(false);
     });
 
     it('spots the utilities that fell back to currentColor', () => {

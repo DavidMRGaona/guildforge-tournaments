@@ -51,7 +51,7 @@ function loadMore(): void {
                 </div>
                 <Link
                     href="/torneos"
-                    class="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover"
+                    class="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
                 >
                     {{ t('tournaments.my_tournaments.browse_tournaments') }}
                     <ChevronRight class="h-4 w-4" aria-hidden="true" />
@@ -71,7 +71,7 @@ function loadMore(): void {
         >
             <Link
                 href="/torneos"
-                class="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface"
             >
                 {{ t('tournaments.my_tournaments.browse_tournaments') }}
             </Link>
