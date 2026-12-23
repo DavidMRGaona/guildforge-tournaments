@@ -321,11 +321,12 @@ const handleEmailCheckIn = async (): Promise<void> => {
                                     :disabled="isProcessing"
                                     :aria-invalid="!!formErrors.email"
                                     :aria-describedby="formErrors.email ? 'email-error' : undefined"
-                                    class="w-full rounded-md border border-default px-4 py-2 shadow-sm transition-colors focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-base-secondary/10 bg-surface text-base-primary placeholder-base-muted"
-                                    :class="{
-                                        'border-error focus:border-error focus:ring-error':
-                                            formErrors.email,
-                                    }"
+                                    class="w-full rounded-md border px-4 py-2 shadow-sm transition-colors focus:outline-hidden focus:ring-2 disabled:cursor-not-allowed disabled:bg-base-secondary/10 bg-surface text-base-primary placeholder-base-muted"
+                                    :class="
+                                        formErrors.email
+                                            ? 'border-error focus:border-error focus:ring-error'
+                                            : 'border-default focus:border-primary-500 focus:ring-primary-500'
+                                    "
                                 />
                                 <p
                                     v-if="formErrors.email"

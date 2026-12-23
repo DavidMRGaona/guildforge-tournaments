@@ -203,7 +203,7 @@ const checkInUrl = computed(() => `/torneos/${props.tournament.slug}/check-in`);
                     <Link
                         v-if="tournament.canCheckIn"
                         :href="checkInUrl"
-                        class="inline-flex items-center gap-1.5 rounded-md bg-green-700 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-surface"
+                        class="inline-flex items-center gap-1.5 rounded-md bg-green-700 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-green-800 focus:outline-hidden focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-surface"
                     >
                         <CircleCheck class="h-4 w-4" aria-hidden="true" />
                         {{ t('tournaments.my_tournaments.check_in_now') }}

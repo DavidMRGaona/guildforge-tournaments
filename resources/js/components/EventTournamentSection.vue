@@ -524,11 +524,12 @@ const handleWithdrawKeydown = (event: KeyboardEvent): void => {
                                 :aria-describedby="
                                     guestFormErrors.guest_name ? 'guest-name-error' : undefined
                                 "
-                                class="w-full px-4 py-2 border border-default rounded-md shadow-sm focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:border-primary-500 disabled:bg-base-secondary/10 disabled:cursor-not-allowed transition-colors"
-                                :class="{
-                                    'border-error focus:ring-error focus:border-error':
-                                        guestFormErrors.guest_name,
-                                }"
+                                class="w-full px-4 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 disabled:bg-base-secondary/10 disabled:cursor-not-allowed transition-colors"
+                                :class="
+                                    guestFormErrors.guest_name
+                                        ? 'border-error focus:border-error focus:ring-error'
+                                        : 'border-default focus:border-primary-500 focus:ring-primary-500'
+                                "
                             />
                             <p
                                 v-if="guestFormErrors.guest_name"
@@ -559,11 +560,12 @@ const handleWithdrawKeydown = (event: KeyboardEvent): void => {
                                 :aria-describedby="
                                     guestFormErrors.guest_email ? 'guest-email-error' : undefined
                                 "
-                                class="w-full px-4 py-2 border border-default rounded-md shadow-sm focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:border-primary-500 disabled:bg-base-secondary/10 disabled:cursor-not-allowed transition-colors"
-                                :class="{
-                                    'border-error focus:ring-error focus:border-error':
-                                        guestFormErrors.guest_email,
-                                }"
+                                class="w-full px-4 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 disabled:bg-base-secondary/10 disabled:cursor-not-allowed transition-colors"
+                                :class="
+                                    guestFormErrors.guest_email
+                                        ? 'border-error focus:border-error focus:ring-error'
+                                        : 'border-default focus:border-primary-500 focus:ring-primary-500'
+                                "
                             />
                             <p
                                 v-if="guestFormErrors.guest_email"

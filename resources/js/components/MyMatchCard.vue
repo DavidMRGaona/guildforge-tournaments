@@ -568,7 +568,7 @@ const inputClass =
                         <span
                             data-testid="radio-dot"
                             aria-hidden="true"
-                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 bg-surface transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface"
+                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 bg-surface transition-colors duration-150 peer-focus-visible:outline-hidden peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface"
                             :class="radioClass(option.value)"
                         >
                             <span
