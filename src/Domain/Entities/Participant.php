@@ -32,6 +32,7 @@ final class Participant
         private ?DateTimeImmutable $confirmationSentAt = null,
         private ?GuestConfirmationMode $confirmationMode = null,
         private ?string $fingerprint = null,
+        private readonly ?DateTimeImmutable $anonymizedAt = null,
     ) {}
 
     public function id(): ParticipantId
@@ -171,6 +172,18 @@ final class Participant
         return $this->isGuest()
             && $this->emailConfirmedAt instanceof DateTimeImmutable
             && filter_var((string) $this->guestEmail, FILTER_VALIDATE_EMAIL) !== false;
+    }
+
+    /**
+     * A guest whose name and address were erased once their retention period was over, and who could
+     * be reached before: with their email confirmed. They only count, nobody knows who they were.
+     */
+    public function isErasedGuest(): bool
+    {
+        return $this->isGuest()
+            && $this->anonymizedAt instanceof DateTimeImmutable
+            && $this->emailConfirmedAt instanceof DateTimeImmutable
+            && ! $this->isReachableGuest();
     }
 
     /**
