@@ -88,7 +88,7 @@ function getExcerpt(text: string | null, maxLength: number): string {
     <Link
         :href="`/torneos/${props.tournament.slug}`"
         :aria-label="t('tournaments.listing.viewTournament', { name: props.tournament.name })"
-        class="block transition-transform duration-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface"
+        class="block transition-transform duration-200 hover:scale-[1.02] focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface"
     >
         <BaseCard :padding="false">
             <!-- Image section -->

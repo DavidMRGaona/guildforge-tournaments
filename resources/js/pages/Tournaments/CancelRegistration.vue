@@ -130,7 +130,7 @@ function handleCancel(): void {
                     <!-- Styled as the core's secondary BaseButton, without a button inside the link -->
                     <Link
                         href="/torneos"
-                        class="flex-1 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-muted px-4 py-2 text-base font-medium text-base-primary transition-colors hover:bg-base-secondary/20 focus:outline-none focus:ring-2 focus:ring-base-muted focus:ring-offset-2 focus:ring-offset-surface"
+                        class="flex-1 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-muted px-4 py-2 text-base font-medium text-base-primary transition-colors hover:bg-base-secondary/20 focus:outline-hidden focus:ring-2 focus:ring-base-muted focus:ring-offset-2 focus:ring-offset-surface"
                     >
                         {{ $t('common.back') }}
                     </Link>
@@ -156,7 +156,7 @@ function handleCancel(): void {
                 <!-- Styled as the core's primary BaseButton, without a button inside the link -->
                 <Link
                     href="/torneos"
-                    class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-base font-medium text-white transition-colors hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface"
+                    class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-base font-medium text-white transition-colors hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface"
                 >
                     {{ t('tournaments.cancellation.view_tournaments') }}
                 </Link>
