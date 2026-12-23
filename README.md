@@ -111,7 +111,7 @@ También se puede crear un torneo simplificado desde el propio evento: el formul
 | Descripción | No | Máximo 1000 caracteres |
 | Imagen | No | Máximo 2 MB |
 | Perfil de torneo | No | Al elegirlo rellena las pestañas Estadísticas, Reglas de puntuación, Configuración de desempates y Configuración de emparejamientos; los perfiles del sistema llevan ⭐ |
-| Organización | No | Quien organiza el torneo: gestiona sus encuestas desde la web (ver [Encuestas](#encuestas)); no se ofrecen las cuentas anonimizadas |
+| Organización | No | Quien organiza el torneo: gestiona sus encuestas desde la web (ver [Encuestas](#encuestas)) y cuenta como voluntariado en la [memoria de actividades](#memoria-de-actividades); no se ofrecen las cuentas anonimizadas |
 
 #### Capacidad
 
@@ -363,6 +363,20 @@ El torneo dice al core quién participa en su evento a través del contrato `Eve
 - **No cuentan** las inscripciones pendientes, retiradas, descalificadas o caducadas, ni las de un torneo en borrador o cancelado.
 - **La organización** solo cuenta si también juega.
 - **Los invitados a los que no se puede escribir** (apuntados desde el panel solo con el nombre, con una dirección mal escrita o con los datos ya borrados al vencer su plazo) cuentan en la asistencia del evento como número, sin decir quiénes son (core ≥ 3.121). Cuentan desde el principio, así que la cifra no cambia al borrar sus datos.
+
+## Memoria de actividades
+
+El módulo aporta sus torneos a quien escriba la memoria anual de la asociación, a través del contrato `PeriodActivitySourceInterface` del core (core#1021, tipo `tournaments.tournament`). No depende de ningún módulo de memorias: sin uno instalado, nada cambia.
+
+- **Qué torneos**: los que se ven en la web (ni borradores ni cancelados), con el evento publicado, que empiezan en el periodo, también los que aún no se han jugado. La fecha y el lugar son los de su evento. El precio no se da, porque lo da el evento.
+- **Asistencia con check-in**: quienes llegaron, aunque después se retiraran o se les descalificara.
+- **Asistencia sin check-in**: las inscripciones confirmadas o con check-in, que son las que entran en los emparejamientos, y se dice que son inscripciones. No cuentan las pendientes, retiradas, descalificadas o caducadas.
+- **Con check-in, antes de empezar el torneo o si no se anotó ninguna llegada**: se dan las inscripciones con plaza firme, también dichas como inscripciones, para que un 0 no parezca una asistencia real. Sin confirmación manual, una inscripción a la que solo le falta el check-in ya tiene plaza firme.
+- **Se cuentan inscripciones, no destinatarios**: borrar los datos de un invitado al vencer su plazo, o desactivar o anonimizar una cuenta, no cambia la cifra. En eso se diferencia de [Participantes del evento](#participantes-del-evento).
+- **Voluntariado**: la organización del torneo. Si el campo **Organización** está vacío, se da como desconocido, no como nadie.
+- **Acceso**: abierto si admite invitados. Si no, solo con cuenta, o solo para socios si el único rol permitido es el de socio de la asociación elegido en el sitio.
+
+Los ids de las cuentas solo sirven para calcular totales: nunca se muestran ni se guardan, y ninguna respuesta lleva nombres de personas.
 
 ## Web pública
 
