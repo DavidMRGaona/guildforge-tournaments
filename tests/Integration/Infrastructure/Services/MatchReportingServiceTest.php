@@ -272,8 +272,8 @@ final class MatchReportingServiceTest extends ModuleTestCase
 
                 throw new RuntimeException('Something later in the same transaction failed.');
             });
-        } catch (RuntimeException) {
-            // Expected
+        } catch (RuntimeException $exception) {
+            $this->assertSame('Something later in the same transaction failed.', $exception->getMessage());
         }
 
         Event::assertNotDispatched(MatchResultReported::class);
