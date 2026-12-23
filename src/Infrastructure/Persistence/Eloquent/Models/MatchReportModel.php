@@ -28,7 +28,7 @@ use Modules\Tournaments\Domain\Enums\MatchResult;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read MatchModel $match
- * @property-read UserModel $reportedBy
+ * @property-read UserModel|null $reportedBy Null when the account is deactivated
  */
 final class MatchReportModel extends Model
 {

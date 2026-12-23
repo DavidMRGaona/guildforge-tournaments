@@ -90,6 +90,23 @@ final class MatchReportsPanelTest extends ModuleTestCase
         $this->assertNull($this->reports()->find($this->match->id));
     }
 
+    public function test_the_report_of_a_deactivated_account_can_still_be_read_and_confirmed(): void
+    {
+        $this->report($this->match);
+        UserModel::query()->findOrFail($this->reports()->find($this->match->id)?->reportedById())->delete();
+
+        foreach (['confirmReport', 'reportResult'] as $action) {
+            $this->matchesManager()
+                ->mountTableAction($action, $this->match)
+                ->assertMountedActionModalSee('Desconocido informó');
+        }
+
+        $this->matchesManager()
+            ->callTableAction('confirmReport', $this->match)
+            ->assertNotified(__('tournaments::messages.messages.report_confirmed'));
+        $this->assertSame(MatchResult::PlayerOneWin, $this->match->refresh()->result);
+    }
+
     public function test_a_report_corrected_while_the_modal_was_open_is_not_confirmed(): void
     {
         $this->report($this->match);

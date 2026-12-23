@@ -384,7 +384,8 @@ final class MatchesRelationManager extends RelationManager
 
         $summary = __('tournaments::messages.modal.confirm_report', [
             'result' => $report->result->label(),
-            'name' => $report->reportedBy->name,
+            // The relation leaves out deactivated accounts
+            'name' => $report->reportedBy->name ?? __('tournaments::messages.participants.unknown'),
         ]);
 
         if ($report->player_1_score !== null && $report->player_2_score !== null) {
