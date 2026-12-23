@@ -350,7 +350,7 @@ function radioClass(value: ReportableResult): string {
 }
 
 const inputClass =
-    'w-full rounded-md border border-default px-3 py-2 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-base-secondary/10';
+    'w-full rounded-md border border-default px-3 py-2 shadow-sm transition-colors focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-base-secondary/10';
 </script>
 
 <template>

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 /**
  * A class that draws its own ring on focus takes the browser's outline away, or the field shows two
  * borders at once (#229). The outline goes only where a ring replaces it: the focus always shows.
+ * `outline-hidden` is the one to use: with forced colours the browser drops the ring, a shadow, and
+ * that one still draws an outline, which `outline-none` does not.
  */
 const SOURCES = import.meta.glob<string>('../../../resources/js/**/*.{vue,ts}', {
     query: '?raw',

@@ -397,7 +397,7 @@ const handleWithdrawKeydown = (event: KeyboardEvent): void => {
         <div class="mb-6">
             <Link
                 href="/torneos"
-                class="inline-flex items-center text-sm text-[color:var(--color-text-secondary)] hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface"
+                class="inline-flex items-center text-sm text-[color:var(--color-text-secondary)] hover:text-primary focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface"
             >
                 <ChevronLeft class="mr-1 h-4 w-4" aria-hidden="true" />
                 {{ t('common.back') }}
@@ -663,7 +663,7 @@ const handleWithdrawKeydown = (event: KeyboardEvent): void => {
                         <a
                             v-if="surveyLinks.manageUrl"
                             :href="surveyLinks.manageUrl"
-                            class="inline-flex min-h-[44px] items-center justify-center rounded-md border border-default px-4 py-2 text-sm font-medium text-base-primary transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface"
+                            class="inline-flex min-h-[44px] items-center justify-center rounded-md border border-default px-4 py-2 text-sm font-medium text-base-primary transition-colors hover:bg-muted focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface"
                         >
                             {{ t('tournaments.surveys.manage') }}
                         </a>
@@ -671,7 +671,7 @@ const handleWithdrawKeydown = (event: KeyboardEvent): void => {
                             v-for="survey in surveyLinks.surveys"
                             :key="survey.url"
                             :href="survey.url"
-                            class="inline-flex min-h-[44px] items-center justify-center rounded-md px-4 py-2 text-center text-sm font-medium break-words transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface"
+                            class="inline-flex min-h-[44px] items-center justify-center rounded-md px-4 py-2 text-center text-sm font-medium break-words transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface"
                             :class="
                                 survey.action === 'respond'
                                     ? 'bg-primary text-white hover:bg-primary-700'
@@ -800,13 +800,13 @@ const handleWithdrawKeydown = (event: KeyboardEvent): void => {
                          would be two interactive elements for one action -->
                     <Link
                         :href="`/torneos/${tournament.slug}/clasificacion`"
-                        class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-muted px-4 py-2 text-base font-medium text-base-primary transition-colors hover:bg-base-secondary/20 focus:outline-none focus:ring-2 focus:ring-base-muted focus:ring-offset-2 focus:ring-offset-surface"
+                        class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-muted px-4 py-2 text-base font-medium text-base-primary transition-colors hover:bg-base-secondary/20 focus:outline-hidden focus:ring-2 focus:ring-base-muted focus:ring-offset-2 focus:ring-offset-surface"
                     >
                         {{ t('tournaments.public.standings') }}
                     </Link>
                     <Link
                         :href="`/torneos/${tournament.slug}/rondas`"
-                        class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-muted px-4 py-2 text-base font-medium text-base-primary transition-colors hover:bg-base-secondary/20 focus:outline-none focus:ring-2 focus:ring-base-muted focus:ring-offset-2 focus:ring-offset-surface"
+                        class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-muted px-4 py-2 text-base font-medium text-base-primary transition-colors hover:bg-base-secondary/20 focus:outline-hidden focus:ring-2 focus:ring-base-muted focus:ring-offset-2 focus:ring-offset-surface"
                     >
                         {{ t('tournaments.public.rounds') }}
                     </Link>
@@ -875,7 +875,7 @@ const handleWithdrawKeydown = (event: KeyboardEvent): void => {
                                 :aria-describedby="
                                     guestFormErrors.guest_name ? 'guest-name-error' : undefined
                                 "
-                                class="w-full rounded-md border border-default px-4 py-2 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-base-secondary/10"
+                                class="w-full rounded-md border border-default px-4 py-2 shadow-sm transition-colors focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-base-secondary/10"
                                 :class="{
                                     'border-error focus:border-error focus:ring-error':
                                         guestFormErrors.guest_name,
@@ -910,7 +910,7 @@ const handleWithdrawKeydown = (event: KeyboardEvent): void => {
                                 :aria-describedby="
                                     guestFormErrors.guest_email ? 'guest-email-error' : undefined
                                 "
-                                class="w-full rounded-md border border-default px-4 py-2 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-base-secondary/10"
+                                class="w-full rounded-md border border-default px-4 py-2 shadow-sm transition-colors focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-base-secondary/10"
                                 :class="{
                                     'border-error focus:border-error focus:ring-error':
                                         guestFormErrors.guest_email,

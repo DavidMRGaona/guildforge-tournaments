@@ -187,7 +187,7 @@ const handleEmailCheckIn = async (): Promise<void> => {
         <div class="mb-6">
             <Link
                 :href="`/torneos/${tournament.slug}`"
-                class="inline-flex items-center text-sm text-[color:var(--color-text-secondary)] hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface"
+                class="inline-flex items-center text-sm text-[color:var(--color-text-secondary)] hover:text-primary focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface"
             >
                 <ChevronLeft class="mr-1 h-4 w-4" aria-hidden="true" />
                 {{ t('common.back') }}
@@ -321,7 +321,7 @@ const handleEmailCheckIn = async (): Promise<void> => {
                                     :disabled="isProcessing"
                                     :aria-invalid="!!formErrors.email"
                                     :aria-describedby="formErrors.email ? 'email-error' : undefined"
-                                    class="w-full rounded-md border border-default px-4 py-2 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-base-secondary/10 bg-surface text-base-primary placeholder-base-muted"
+                                    class="w-full rounded-md border border-default px-4 py-2 shadow-sm transition-colors focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-base-secondary/10 bg-surface text-base-primary placeholder-base-muted"
                                     :class="{
                                         'border-error focus:border-error focus:ring-error':
                                             formErrors.email,
