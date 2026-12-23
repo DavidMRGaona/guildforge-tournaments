@@ -12,6 +12,7 @@ use App\Application\Cookies\Services\CookieDeclarationRegistryInterface;
 use App\Application\EventParticipants\Contracts\EventParticipantSourceInterface;
 use App\Application\Linking\Contracts\LinkableRecordSourceInterface;
 use App\Application\Mail\Content\Contracts\EditableMailInterface;
+use App\Application\Mail\Contracts\MailSubjectTitleSourceInterface;
 use App\Application\Mail\DTOs\MailCategoryDTO;
 use App\Application\Media\Contracts\MediaUsageSourceInterface;
 use App\Application\Modules\DTOs\ModuleRouteDTO;
@@ -98,6 +99,7 @@ use Modules\Tournaments\Infrastructure\Activity\TournamentActivitySource;
 use Modules\Tournaments\Infrastructure\Calendar\TournamentAttendanceSource;
 use Modules\Tournaments\Infrastructure\EventParticipants\TournamentEventParticipantSource;
 use Modules\Tournaments\Infrastructure\Linking\TournamentLinkableRecordSource;
+use Modules\Tournaments\Infrastructure\Mail\TournamentMailSubjectTitleSource;
 use Modules\Tournaments\Infrastructure\Media\TournamentMediaSource;
 use Modules\Tournaments\Infrastructure\Observers\TournamentObserver;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\GameProfileModel;
@@ -888,6 +890,17 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
         return [
             TournamentActivitySource::class,
         ];
+    }
+
+    /**
+     * What the tournaments somebody muted are called now (core contract, #1229). An older core
+     * never asks for it.
+     *
+     * @return array<class-string<MailSubjectTitleSourceInterface>>
+     */
+    public function registerMailSubjectTitleSources(): array
+    {
+        return [TournamentMailSubjectTitleSource::class];
     }
 
     /**
