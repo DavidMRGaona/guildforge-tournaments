@@ -5,17 +5,25 @@ declare(strict_types=1);
 namespace Modules\Tournaments\Tests\Integration\Infrastructure\EventParticipants;
 
 use App\Application\EventParticipants\DTOs\EventGuestDTO;
+use App\Application\EventParticipants\Enums\EventParticipantsOutcome;
+use App\Application\EventParticipants\Services\EventParticipantsInterface;
 use App\Application\EventParticipants\Services\EventParticipantSourceRegistryInterface;
+use App\Application\PersonalData\Services\PersonalDataReaderInterface;
+use App\Domain\PersonalData\ValueObjects\PersonalDataSubject;
 use App\Infrastructure\Persistence\Eloquent\Models\EventModel;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Modules\Tournaments\Domain\Enums\ParticipantStatus;
 use Modules\Tournaments\Domain\Enums\TournamentStatus;
 use Modules\Tournaments\Infrastructure\EventParticipants\TournamentEventParticipantSource;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\ParticipantModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
+use Modules\Tournaments\Infrastructure\PersonalData\NamedParticipants;
+use Modules\Tournaments\Infrastructure\PersonalData\ParticipantEraser;
 use Modules\Tournaments\Tests\Support\BuildsProfileTournaments;
 use Tests\Support\Modules\ModuleTestCase;
+use Tests\Support\SiteNotifications\AssertsNamedPeople;
 
 /**
  * Who took part in an event through its tournament (core#1004): whoever holds a confirmed or
@@ -24,6 +32,7 @@ use Tests\Support\Modules\ModuleTestCase;
  */
 final class TournamentEventParticipantSourceTest extends ModuleTestCase
 {
+    use AssertsNamedPeople;
     use BuildsProfileTournaments;
 
     protected ?string $moduleName = 'tournaments';
@@ -114,6 +123,55 @@ final class TournamentEventParticipantSourceTest extends ModuleTestCase
         );
     }
 
+    /**
+     * Whoever has a place and cannot be written to counts from the start (core#1173), so the figure of
+     * the event does not change once its guests' retention period is over.
+     */
+    public function test_guests_count_the_same_before_and_after_their_data_is_erased(): void
+    {
+        $event = $this->event();
+        $tournament = $this->tournament(TournamentStatus::InProgress, ['allow_guests' => true], $event);
+        $this->guest($tournament, ParticipantStatus::Confirmed, 'Invitada', 'invitada@example.com', confirmed: true);
+        $this->guest($tournament, ParticipantStatus::CheckedIn, 'Invitado', 'invitado@example.com', confirmed: true);
+        $this->guest($tournament, ParticipantStatus::Confirmed, 'Sin confirmar', 'sin-confirmar@example.com', confirmed: false);
+        $this->guest($tournament, ParticipantStatus::Confirmed, 'Solo un nombre', null, confirmed: true);
+        $this->guest($tournament, ParticipantStatus::Confirmed, 'Mal escrita', 'no-es-un-email', confirmed: true);
+        $this->guest($tournament, ParticipantStatus::Withdrawn, 'Se fue', 'se-fue@example.com', confirmed: true);
+        $player = $this->place($tournament, ParticipantStatus::Confirmed);
+        $before = $this->source()->participantsOf($event->id);
+
+        $this->app->make(ParticipantEraser::class)->guests(static fn (Builder $guests): Builder => $guests->where('tournament_id', $tournament->id));
+        $after = $this->source()->participantsOf($event->id);
+
+        $this->assertSame([2, 2], [count($before->guests), $before->unidentified]);
+        $this->assertSame([0, 4], [count($after->guests), $after->unidentified]);
+        $this->assertSame([$player->user_id], $after->userIds);
+    }
+
+    /** Their notices go with their data and their place does not: still somebody nobody can name */
+    public function test_a_guest_erased_by_request_leaves_the_notices_and_stays_in_the_total(): void
+    {
+        $event = $this->event();
+        $tournament = $this->tournament(TournamentStatus::InProgress, ['allow_guests' => true], $event);
+        $guest = $this->guest($tournament, ParticipantStatus::Confirmed, 'Jane Doe', 'jane@example.test', confirmed: true);
+        $this->guest($tournament, ParticipantStatus::Confirmed, 'John Doe', 'john@example.test', confirmed: true);
+        $named = NamedParticipants::reference($guest->id);
+        $this->keepNoticesNaming($named);
+        $attendance = fn (): array => [
+            ($read = $this->app->make(EventParticipantsInterface::class)->participantsOf($event->id))->outcome,
+            count($read->guests),
+            $read->unidentified,
+            $read->totalCount(),
+        ];
+        $this->assertSame([EventParticipantsOutcome::Read, 2, 0, 2], $attendance());
+
+        $erased = $this->app->make(PersonalDataReaderInterface::class)->eraseFor(PersonalDataSubject::forEmail('jane@example.test'));
+
+        $this->assertSame([], $erased->failedSources);
+        $this->assertNoNoticeNames($named);
+        $this->assertSame([EventParticipantsOutcome::Read, 1, 1, 2], $attendance());
+    }
+
     public function test_an_unknown_event_has_nobody(): void
     {
         $participants = $this->source()->participantsOf((string) Str::uuid7());
@@ -143,7 +201,7 @@ final class TournamentEventParticipantSourceTest extends ModuleTestCase
         ]);
     }
 
-    private function guest(TournamentModel $tournament, ParticipantStatus $status, string $name, string $email, bool $confirmed, int $minutesAgo = 10): ParticipantModel
+    private function guest(TournamentModel $tournament, ParticipantStatus $status, string $name, ?string $email, bool $confirmed, int $minutesAgo = 10): ParticipantModel
     {
         return ParticipantModel::create([
             'id' => (string) Str::uuid(),
