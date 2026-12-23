@@ -321,7 +321,7 @@ return [
         'unauthorized_to_report' => 'No tienes permiso para reportar este resultado',
         'result_not_confirmed' => 'El resultado requiere confirmación del oponente',
         'matches_not_completed' => 'No se han completado todas las partidas',
-        'matches_not_completed_detail' => 'Quedan :count partidas sin resultado',
+        'matches_not_completed_detail' => 'Partidas sin resultado: :count',
         'matches_pending_reports_detail' => '{1} :count tiene un informe de los jugadores pendiente de confirmar o discutido|[2,*] :count tienen un informe de los jugadores pendiente de confirmar o discutido',
         'no_pending_report' => 'La partida ya no tiene ningún informe pendiente',
         'results_changed_meanwhile' => 'Algunos resultados cambiaron mientras editabas',
