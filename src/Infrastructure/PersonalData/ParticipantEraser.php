@@ -23,11 +23,14 @@ use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentMod
  * read before the erasure would otherwise write the name back.
  *
  * What was written about a match may name whoever played it, so those texts go too, whoever wrote
- * them. The change of result and its date stay.
+ * them. The change of result and its date stay. The notices of other people that name them go as well.
  */
 final readonly class ParticipantEraser
 {
-    public function __construct(private Clock $clock) {}
+    public function __construct(
+        private Clock $clock,
+        private NamedParticipants $named,
+    ) {}
 
     /**
      * Guests become nobody: «Invitado/a», no address, no links and no trace of their browser.
@@ -107,13 +110,18 @@ final readonly class ParticipantEraser
 
             $this->emptyTextsAbout($ids);
 
-            return ParticipantModel::query()->whereKey($ids)->update([
+            $erased = ParticipantModel::query()->whereKey($ids)->update([
                 'guest_email' => null,
                 'cancellation_token' => null,
                 'confirmation_token' => null,
                 'fingerprint' => null,
                 ...$values,
             ]);
+
+            // What other people were told about them, with their name in it
+            $this->named->forget($ids);
+
+            return $erased;
         });
     }
 }

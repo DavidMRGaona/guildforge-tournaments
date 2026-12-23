@@ -10,6 +10,7 @@ use Modules\Tournaments\Domain\Entities\MatchReport;
 use Modules\Tournaments\Domain\Entities\Participant;
 use Modules\Tournaments\Domain\Entities\Tournament;
 use Modules\Tournaments\Domain\Entities\TournamentMatch;
+use Modules\Tournaments\Domain\Enums\MatchResult;
 use Modules\Tournaments\Domain\Events\MatchResultDisputed;
 use Modules\Tournaments\Domain\Repositories\MatchReportRepositoryInterface;
 use Modules\Tournaments\Domain\Repositories\MatchRepositoryInterface;
@@ -77,6 +78,12 @@ final readonly class SendMatchResultDisputedEmails
             (new AnonymousNotifiable($tournament->notificationEmail()))->notify($notification(null, true));
         }
 
+        $winner = match ($report->result()) {
+            MatchResult::PlayerOneWin => $one,
+            MatchResult::PlayerTwoWin => $two,
+            default => null,
+        };
+
         $this->noticeManagers(new TournamentManagementNotification(
             kind: TournamentManagementNotification::DISPUTED,
             tournamentId: $event->tournamentId,
@@ -84,6 +91,9 @@ final readonly class SendMatchResultDisputedEmails
             actorName: $this->nameOf($disputer, accountName: true),
             actorId: $event->disputedByUserId,
             body: $summary($this->nameOf($one, accountName: true), $this->nameOf($two, accountName: true)),
+            participantId: $disputer?->id()->value,
+            winnerParticipantId: $winner?->id()->value,
+            winnerId: $winner?->userId(),
         ));
 
         $recipient = $reporter instanceof Participant ? $this->recipient($reporter) : null;

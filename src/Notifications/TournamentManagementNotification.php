@@ -11,6 +11,7 @@ use App\Application\Mail\DTOs\MailSubjectDTO;
 use App\Application\SiteNotifications\Contracts\HasSiteNotification;
 use App\Application\SiteNotifications\DTOs\SiteNotificationDTO;
 use App\Application\SiteNotifications\DTOs\SiteNotificationGroupDTO;
+use App\Domain\PersonalData\ValueObjects\PersonReference;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -18,6 +19,7 @@ use Illuminate\Notifications\Notification;
 use Modules\Tournaments\Application\DTOs\Response\TournamentResponseDTO;
 use Modules\Tournaments\Application\Services\TournamentQueryServiceInterface;
 use Modules\Tournaments\Filament\Resources\TournamentResource;
+use Modules\Tournaments\Infrastructure\PersonalData\NamedParticipants;
 use Modules\Tournaments\TournamentsServiceProvider;
 
 /**
@@ -28,6 +30,10 @@ use Modules\Tournaments\TournamentsServiceProvider;
  * Whether the account still holds the permission, and where the notice leads, is decided when it
  * is delivered: the tab of the panel when the account can open the tournament there, its public
  * page otherwise, and nothing for a draft it cannot open.
+ *
+ * So is whom it names, since their data may have been erased while it waited. A registration or a
+ * withdrawal is about that person alone and is not kept without them. A dispute still has to be
+ * decided, so it arrives without their name.
  */
 final class TournamentManagementNotification extends Notification implements HasMailCategory, HasMailSubject, HasSiteNotification, ShouldQueue
 {
@@ -53,6 +59,9 @@ final class TournamentManagementNotification extends Notification implements Has
     /**
      * @param  self::REGISTERED|self::WITHDRAWN|self::DISPUTED  $kind
      * @param  string|null  $body  A short line already written (the places taken, the disputed result).
+     * @param  string|null  $participantId  The registration of the actor. Null in a notice queued before it was kept.
+     * @param  string|null  $winnerParticipantId  The registration of whoever the disputed result says won, named in the body. Null in a draw.
+     * @param  string|null  $winnerId  The account of the winner, if they have one.
      */
     public function __construct(
         private readonly string $kind,
@@ -61,6 +70,9 @@ final class TournamentManagementNotification extends Notification implements Has
         private readonly string $actorName,
         private readonly ?string $actorId,
         private readonly ?string $body = null,
+        private readonly ?string $participantId = null,
+        private readonly ?string $winnerParticipantId = null,
+        private readonly ?string $winnerId = null,
     ) {}
 
     /**
@@ -121,23 +133,42 @@ final class TournamentManagementNotification extends Notification implements Has
         }
 
         $participants = $this->kind !== self::DISPUTED;
+        $named = app(NamedParticipants::class);
+        // ?? like isset(): a notification queued before these properties existed comes back without them
+        $participantId = $this->participantId ?? null;
+        $winnerParticipantId = $this->winnerParticipantId ?? null;
+        // Without the registration only an account can be told, and the core looks at the account
+        $actorIsSomebody = $participantId === null ? $this->actorId !== null : $named->isSomebody($participantId);
+
+        if ($participants && ! $actorIsSomebody) {
+            return null;
+        }
+
+        $winnerIsSomebody = $winnerParticipantId !== null && $named->isSomebody($winnerParticipantId);
+        // A dispute that does not know who disputes it cannot know whether its result names anybody
+        $keepsBody = $participants || $winnerIsSomebody || ($winnerParticipantId === null && $participantId !== null);
 
         return new SiteNotificationDTO(
             title: __('tournaments::messages.site.management.'.$this->kind, [
-                'name' => $this->actorName,
+                'name' => $actorIsSomebody ? $this->actorName : __('tournaments::messages.participants.unknown'),
                 'tournament' => $this->tournamentName,
             ]),
             url: $url,
-            body: $this->body,
+            body: $keepsBody ? $this->body : null,
             icon: $participants ? 'users' : 'swords',
             // Apart from the notices the same person gets as a player of the tournament
             groupKey: self::SUBJECT_TYPE.':'.$tournament->id.':'.($participants ? 'participants' : 'results'),
-            actorId: $this->actorId,
+            // A text that no longer names them has no actor either, or the core would drop the notice
+            actorId: $actorIsSomebody ? $this->actorId : null,
             groupedTitle: fn (SiteNotificationGroupDTO $group): string => trans_choice(
                 $participants ? 'tournaments::messages.site.management.participants_grouped' : 'tournaments::messages.site.management.disputes_grouped',
                 $group->count,
                 ['count' => $group->count, 'tournament' => $this->tournamentName],
             ),
+            namedPeople: [
+                ...($actorIsSomebody && $participantId !== null ? [NamedParticipants::reference($participantId)] : []),
+                ...($winnerIsSomebody ? [NamedParticipants::reference($winnerParticipantId), PersonReference::account($this->winnerId ?? null)] : []),
+            ],
         );
     }
 
