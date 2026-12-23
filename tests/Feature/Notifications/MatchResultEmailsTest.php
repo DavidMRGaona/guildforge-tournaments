@@ -61,13 +61,13 @@ final class MatchResultEmailsTest extends ModuleTestCase
             'round_number' => 1,
             'status' => 'in_progress',
         ]);
-        $this->reporter = UserModel::factory()->create(['name' => 'Ana', 'email' => 'ana@example.com']);
+        $this->reporter = UserModel::factory()->create(['name' => 'Ana', 'display_name' => 'Ana', 'email' => 'ana@example.com']);
         $this->reporterEntry = $this->entry(['user_id' => $this->reporter->id]);
     }
 
     public function test_rival_with_account_gets_confirm_link_in_confirmation_mode(): void
     {
-        $rival = UserModel::factory()->create(['name' => 'Luis', 'email' => 'luis@example.com']);
+        $rival = UserModel::factory()->create(['name' => 'Luis', 'display_name' => 'Luis', 'email' => 'luis@example.com']);
         $match = $this->match($this->entry(['user_id' => $rival->id]));
 
         $this->report($match, 20, 15);
@@ -82,8 +82,8 @@ final class MatchResultEmailsTest extends ModuleTestCase
 
     public function test_the_names_stay_text_in_both_parts(): void
     {
-        $this->reporter->update(['name' => 'Ana_B']);
-        $rival = UserModel::factory()->create(['name' => 'Luis', 'email' => 'luis@example.com']);
+        $this->reporter->update(['name' => 'Ana_B', 'display_name' => 'Ana_B']);
+        $rival = UserModel::factory()->create(['name' => 'Luis', 'display_name' => 'Luis', 'email' => 'luis@example.com']);
         $match = $this->match($this->entry(['user_id' => $rival->id]));
 
         $this->report($match, 20, 15);
@@ -99,7 +99,7 @@ final class MatchResultEmailsTest extends ModuleTestCase
     public function test_trusted_mode_mail_tells_rival_to_talk_to_the_organizer(): void
     {
         $this->tournament->update(['result_reporting' => 'players_trusted']);
-        $rival = UserModel::factory()->create(['name' => 'Luis', 'email' => 'luis@example.com']);
+        $rival = UserModel::factory()->create(['name' => 'Luis', 'display_name' => 'Luis', 'email' => 'luis@example.com']);
         $match = $this->match($this->entry(['user_id' => $rival->id]));
 
         $this->report($match);
@@ -140,7 +140,7 @@ final class MatchResultEmailsTest extends ModuleTestCase
 
     public function test_dispute_mails_organizer_and_reporter_with_the_reason_as_text(): void
     {
-        $rival = UserModel::factory()->create(['name' => 'Luis', 'email' => 'luis@example.com']);
+        $rival = UserModel::factory()->create(['name' => 'Luis', 'display_name' => 'Luis', 'email' => 'luis@example.com']);
         $match = $this->match($this->entry(['user_id' => $rival->id]));
         $this->report($match);
         $this->clearMails();

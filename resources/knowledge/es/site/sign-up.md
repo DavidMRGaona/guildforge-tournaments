@@ -18,6 +18,8 @@ Te inscribes desde la página del torneo o desde la ficha de su evento, en el re
 
 Verás "Inscripción realizada correctamente" y, en lugar del botón, **Ya estás inscrito** con el estado de tu inscripción. También te llega un correo.
 
+En la lista de participantes, las rondas y la clasificación sales con tu **nombre público**, el que eliges en **Ajustes de la cuenta**. La organización ve además el nombre de tu cuenta.
+
 ### El estado de tu inscripción
 
 | Estado | Qué significa |

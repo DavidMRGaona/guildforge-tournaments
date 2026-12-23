@@ -7,13 +7,16 @@ namespace Modules\Tournaments\Application\Services;
 interface UserDataProviderInterface
 {
     /**
-     * @return array{name: string, email: string}|null
+     * `name` is the account's own name: only for the person and for the organization. Anybody else
+     * reads `public_name`, which never identifies an account that has not chosen one (#228).
+     *
+     * @return array{name: string, public_name: string, email: string}|null
      */
     public function getUserInfo(string $userId): ?array;
 
     /**
      * @param  array<string>  $userIds
-     * @return array<string, array{name: string, email: string}>
+     * @return array<string, array{name: string, public_name: string, email: string}>
      */
     public function getUsersInfo(array $userIds): array;
 

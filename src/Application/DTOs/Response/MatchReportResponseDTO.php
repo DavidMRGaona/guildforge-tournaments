@@ -78,7 +78,6 @@ final readonly class MatchReportResponseDTO
             'player_2_score' => $this->player2Score,
             'player_1_stats' => $this->player1Stats,
             'player_2_stats' => $this->player2Stats,
-            'reported_by_id' => $this->reportedById,
             'reported_by_name' => $this->reportedByName,
             'reported_at' => $timezone->iso($this->reportedAt),
             'dispute_reason' => $this->disputeReason,
