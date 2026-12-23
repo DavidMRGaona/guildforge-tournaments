@@ -63,10 +63,10 @@ final readonly class SendMatchResultDisputedEmails
 
         $notification = fn (?string $recipientName, bool $toOrganization): MatchResultDisputedNotification => new MatchResultDisputedNotification(
             recipientName: $recipientName,
-            disputerName: $this->nameOf($disputer),
+            disputerName: $this->nameOf($disputer, $toOrganization),
             tournamentName: $tournament->name(),
             tournamentSlug: $tournament->slug(),
-            result: $summary($this->nameOf($one), $this->nameOf($two)),
+            result: $summary($this->nameOf($one, $toOrganization), $this->nameOf($two, $toOrganization)),
             reason: (string) $report->disputeReason(),
             toOrganization: $toOrganization,
             tournamentId: $event->tournamentId,
@@ -81,9 +81,9 @@ final readonly class SendMatchResultDisputedEmails
             kind: TournamentManagementNotification::DISPUTED,
             tournamentId: $event->tournamentId,
             tournamentName: $tournament->name(),
-            actorName: $this->nameOf($disputer),
+            actorName: $this->nameOf($disputer, toOrganization: true),
             actorId: $event->disputedByUserId,
-            body: $summary($this->nameOf($one), $this->nameOf($two)),
+            body: $summary($this->nameOf($one, toOrganization: true), $this->nameOf($two, toOrganization: true)),
         ));
 
         $recipient = $reporter instanceof Participant ? $this->recipient($reporter) : null;

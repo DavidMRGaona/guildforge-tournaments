@@ -90,6 +90,8 @@ final readonly class MatchResponseDTO
     }
 
     /**
+     * As the public pages show it: never who recorded or confirmed the result (#228).
+     *
      * @return array<string, mixed>
      */
     public function toArray(): array
@@ -108,11 +110,7 @@ final readonly class MatchResponseDTO
             'result_label' => $this->result->label(),
             'player_1_score' => $this->player1Score,
             'player_2_score' => $this->player2Score,
-            'reported_by_id' => $this->reportedById,
-            'reported_by_name' => $this->reportedByName,
             'reported_at' => $timezone->iso($this->reportedAt),
-            'confirmed_by_id' => $this->confirmedById,
-            'confirmed_by_name' => $this->confirmedByName,
             'confirmed_at' => $timezone->iso($this->confirmedAt),
             'is_disputed' => $this->isDisputed(),
             'is_bye' => $this->isBye(),

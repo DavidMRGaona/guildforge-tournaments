@@ -13,10 +13,13 @@ use Modules\Tournaments\Domain\Enums\MatchResult;
  */
 trait DescribesMatches
 {
-    private function nameOf(?Participant $participant): string
+    /**
+     * As the other players read it. The organization knows the account itself ($toOrganization).
+     */
+    private function nameOf(?Participant $participant, bool $toOrganization = false): string
     {
         $name = $participant?->userId() !== null
-            ? $this->users->getUserInfo($participant->userId())['name'] ?? null
+            ? $this->users->getUserInfo($participant->userId())[$toOrganization ? 'name' : 'public_name'] ?? null
             : $participant?->guestName();
 
         return $name ?? (string) __('tournaments::messages.participants.unknown');

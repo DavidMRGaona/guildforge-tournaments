@@ -85,9 +85,12 @@ export interface Participant {
 }
 
 /**
- * A participant as public pages list them: without emails.
+ * A participant as public pages list them: without emails or whose account it is.
  */
-export type PublicParticipant = Omit<Participant, 'user_email' | 'guest_email'>;
+export type PublicParticipant = Omit<
+    Participant,
+    'user_id' | 'user_name' | 'user_email' | 'guest_email'
+>;
 
 export interface Standing {
     tournament_id: string;
@@ -136,11 +139,7 @@ export interface Match {
     result_label: string;
     player_1_score: number | null;
     player_2_score: number | null;
-    reported_by_id: string | null;
-    reported_by_name: string | null;
     reported_at: string | null;
-    confirmed_by_id: string | null;
-    confirmed_by_name: string | null;
     confirmed_at: string | null;
     is_disputed: boolean;
     is_bye: boolean;
@@ -167,7 +166,6 @@ export interface MatchReport {
     player_2_score: number | null;
     player_1_stats: Record<string, StatValue> | null;
     player_2_stats: Record<string, StatValue> | null;
-    reported_by_id: string;
     reported_by_name: string;
     reported_at: string | null;
     dispute_reason: string | null;
