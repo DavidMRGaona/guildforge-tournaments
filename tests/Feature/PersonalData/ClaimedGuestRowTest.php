@@ -116,6 +116,7 @@ final class ClaimedGuestRowTest extends ModuleTestCase
         $attendance = $this->app->make(TournamentEventParticipantSource::class)->participantsOf($this->open->event_id);
         $this->assertSame([(string) $this->user->id], $attendance->userIds);
         $this->assertSame([], $attendance->guests);
+        $this->assertSame(0, $attendance->unidentified);
 
         $this->playMatch($this->open, $own, null);
         $this->recalculateStandings($this->open);
