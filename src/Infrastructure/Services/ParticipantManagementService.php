@@ -8,6 +8,7 @@ use App\Application\Services\TimezoneServiceInterface;
 use Carbon\CarbonImmutable;
 use Closure;
 use DateTimeImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use Modules\Tournaments\Application\DTOs\RegisterParticipantDTO;
@@ -48,6 +49,7 @@ use Modules\Tournaments\Domain\Repositories\TournamentRepositoryInterface;
 use Modules\Tournaments\Domain\Services\Clock;
 use Modules\Tournaments\Domain\ValueObjects\ParticipantId;
 use Modules\Tournaments\Domain\ValueObjects\TournamentId;
+use Modules\Tournaments\Infrastructure\PersonalData\ParticipantEraser;
 use Modules\Tournaments\Notifications\GuestRegistrationExpiredNotification;
 use Throwable;
 
@@ -60,6 +62,7 @@ final readonly class ParticipantManagementService implements ParticipantManageme
         private TournamentRepositoryInterface $tournamentRepository,
         private ParticipantRepositoryInterface $participantRepository,
         private UserDataProviderInterface $userDataProvider,
+        private ParticipantEraser $eraser,
         private RegistrationLockInterface $lock = new DatabaseRegistrationLock,
         private GuestRegistrationSettingsInterface $guestSettings = new GuestRegistrationSettings,
         private Clock $clock = new SystemClock,
@@ -911,6 +914,12 @@ final readonly class ParticipantManagementService implements ParticipantManageme
         $this->admitIfNothingPending($participant, $tournament);
         $this->recordFingerprint($participant, $dto);
         $this->participantRepository->save($participant);
+
+        if ($ownRegistration instanceof Participant) {
+            // The account holds the person now: the row left behind keeps nothing of them, or an erasure
+            // could not find it once the account changes its email
+            $this->eraser->guests(static fn (Builder $guest): Builder => $guest->whereKey($guestRegistration->id()->value));
+        }
 
         return [
             $this->createResponseDTO($participant, claimedGuestRegistration: true),

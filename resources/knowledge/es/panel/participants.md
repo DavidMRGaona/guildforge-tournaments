@@ -73,6 +73,7 @@ Pasado un tiempo desde el final del torneo, o desde su cancelación, la web borr
 - El plazo lo elige la administración en **Sistema** → **Configuración** → **Privacidad**. Allí también se puede desactivar.
 - Finaliza o cancela cada torneo cuando acabe: el plazo cuenta desde ese momento. Si nadie lo cierra, cuenta desde el final del evento o, si se siguió jugando después, desde la última ronda o el último resultado.
 - Si alguien pide que se borren sus datos antes de que empiece el torneo, su plaza sigue ocupada por **Invitado/a**. Pulsa **Retirar** en su fila para liberarla.
+- También puedes ver un **Invitado/a** retirado antes de tiempo. Es de alguien que se retiró con su cuenta, se apuntó después sin ella y al final recuperó su inscripción con la cuenta. Sigue en la lista con su nombre, en la fila de su cuenta, y ocupa una sola plaza.
 
 ## Si algo no sale bien
 

@@ -16,6 +16,7 @@ use Modules\Tournaments\Application\Services\RegistrationLockInterface;
 use Modules\Tournaments\Domain\Services\Clock;
 use Modules\Tournaments\Domain\Services\TournamentEndRule;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\MatchModel;
+use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\ParticipantModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\RoundModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
 use Modules\Tournaments\Infrastructure\PersonalData\ParticipantEraser;
@@ -73,6 +74,8 @@ final readonly class GuestAnonymizer
             }
         });
 
+        $anonymized += $this->claimedBefore();
+
         try {
             $this->eraser->textsAboutAnonymizedGuests();
         } catch (Throwable $e) {
@@ -81,6 +84,38 @@ final readonly class GuestAnonymizer
 
         if ($anonymized > 0) {
             Log::info('tournaments: guests anonymized', ['anonymized' => $anonymized]);
+        }
+
+        return $anonymized;
+    }
+
+    /**
+     * Guests whose registration an account took over before that emptied it: the person is in the
+     * account's, so there is no period to wait for.
+     */
+    private function claimedBefore(): int
+    {
+        $anonymized = 0;
+
+        try {
+            $tournaments = ParticipantModel::query()->claimedByAnAccount()->distinct()->orderBy('tournament_id')->pluck('tournament_id');
+        } catch (Throwable $e) {
+            Log::warning('tournaments: claimed guest registrations could not be read', ['exception' => $e::class]);
+
+            return 0;
+        }
+
+        foreach ($tournaments as $tournamentId) {
+            try {
+                $anonymized += $this->lock->forTournament($tournamentId, fn (): int => $this->eraser->guests(
+                    static fn (Builder $guests): Builder => $guests->where('tournament_id', $tournamentId)->claimedByAnAccount(),
+                ));
+            } catch (Throwable $e) {
+                Log::warning('tournaments: claimed guest registrations could not be emptied', [
+                    'tournament_id' => $tournamentId,
+                    'exception' => $e::class,
+                ]);
+            }
         }
 
         return $anonymized;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tournaments\Tests\Integration\Infrastructure\Services;
 
+use App\Application\SiteNotifications\Services\NoticesNamingPeopleInterface;
 use App\Infrastructure\Persistence\Eloquent\Models\EventModel;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use DateTimeImmutable;
@@ -23,7 +24,10 @@ use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\ParticipantMo
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Repositories\EloquentParticipantRepository;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Repositories\EloquentTournamentRepository;
+use Modules\Tournaments\Infrastructure\PersonalData\NamedParticipants;
+use Modules\Tournaments\Infrastructure\PersonalData\ParticipantEraser;
 use Modules\Tournaments\Infrastructure\Services\ParticipantManagementService;
+use Modules\Tournaments\Infrastructure\Services\SystemClock;
 use Modules\Tournaments\Infrastructure\Services\UserDataProvider;
 use Modules\Tournaments\Tests\Support\PinsTheClock;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -48,6 +52,7 @@ final class ParticipantRegistrationRulesTest extends TestCase
             new EloquentTournamentRepository,
             new EloquentParticipantRepository,
             $this->app->make(UserDataProvider::class),
+            new ParticipantEraser(new SystemClock, new NamedParticipants($this->app->make(NoticesNamingPeopleInterface::class))),
         );
     }
 

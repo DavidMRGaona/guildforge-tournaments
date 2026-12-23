@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Modules\Tournaments\Domain\Enums\GuestConfirmationMode;
 use Modules\Tournaments\Domain\Enums\ParticipantStatus;
@@ -131,6 +132,40 @@ final class ParticipantModel extends Model
             ->orWhereNotNull('cancellation_token')
             ->orWhereNotNull('confirmation_token')
             ->orWhereNotNull('fingerprint'));
+    }
+
+    /**
+     * Guest registrations an account took over while it had a withdrawn one of its own, from before the
+     * claim emptied them: withdrawn, with the address and without the links, which only a claim takes
+     * away and leaves the address. What the claim copied to the account's registration tells them for
+     * sure: when the confirmation was sent or, with none, when the address counted as confirmed. A date
+     * of the account's own registration is no copy, so a guest from before the links is never taken for one.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeClaimedByAnAccount(Builder $query): Builder
+    {
+        $guest = $this->getTable();
+
+        return $query
+            ->whereNull('user_id')
+            ->where('status', ParticipantStatus::Withdrawn->value)
+            ->whereNull('cancellation_token')
+            ->whereNull('confirmation_token')
+            ->whereNotNull('guest_email')
+            ->whereExists(static fn (QueryBuilder $own): QueryBuilder => $own
+                ->selectRaw('1')
+                ->from($guest.' as own')
+                ->whereColumn('own.tournament_id', $guest.'.tournament_id')
+                ->whereNotNull('own.user_id')
+                ->where(static fn (QueryBuilder $copied): QueryBuilder => $copied
+                    ->whereColumn('own.confirmation_sent_at', $guest.'.confirmation_sent_at')
+                    ->orWhere(static fn (QueryBuilder $neverSent): QueryBuilder => $neverSent
+                        ->whereNull('own.confirmation_sent_at')
+                        ->whereNull($guest.'.confirmation_sent_at')
+                        ->whereColumn('own.email_confirmed_at', $guest.'.email_confirmed_at')
+                        ->whereColumn('own.email_confirmed_at', '<>', 'own.created_at'))));
     }
 
     /**

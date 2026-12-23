@@ -33,7 +33,7 @@ interface TournamentQueryServiceInterface
     public function getStandings(string $tournamentId): array;
 
     /**
-     * Get all participants for a tournament.
+     * Get the participants everybody sees: the ones still in, without guests awaiting confirmation.
      *
      * @return array<ParticipantResponseDTO>
      */
