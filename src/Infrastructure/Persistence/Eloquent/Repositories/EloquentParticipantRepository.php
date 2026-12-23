@@ -6,6 +6,7 @@ namespace Modules\Tournaments\Infrastructure\Persistence\Eloquent\Repositories;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Modules\Tournaments\Domain\Entities\Participant;
 use Modules\Tournaments\Domain\Enums\GuestConfirmationMode;
 use Modules\Tournaments\Domain\Enums\ParticipantStatus;
@@ -130,6 +131,21 @@ final readonly class EloquentParticipantRepository implements ParticipantReposit
         }
 
         return $this->toEntity($model);
+    }
+
+    public function findDisqualifiedByEmailAndTournament(string $email, string $tournamentId): ?Participant
+    {
+        $normalized = $this->normalizeEmail($email);
+
+        $model = ParticipantModel::where('tournament_id', $tournamentId)
+            ->where('status', ParticipantStatus::Disqualified)
+            ->where(static fn (Builder $query): Builder => $query
+                ->whereRaw('lower(trim(guest_email)) = ?', [$normalized])
+                // The table itself: the model hides the accounts deactivated since then
+                ->orWhereIn('user_id', DB::table('users')->select('id')->whereRaw('lower(trim(email)) = ?', [$normalized])))
+            ->first();
+
+        return $model === null ? null : $this->toEntity($model);
     }
 
     public function findActiveByEmailAndTournament(string $email, string $tournamentId): ?Participant

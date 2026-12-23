@@ -847,6 +847,8 @@ final readonly class ParticipantManagementService implements ParticipantManageme
     /**
      * The active guest registration made with the account's email, if any. One whose hold lapsed
      * before the expiry command got to it ends here instead, as it would for a guest signing up again.
+     *
+     * @throws AlreadyRegisteredException when whoever used the email was disqualified
      */
     private function activeGuestRegistrationOfAccount(string $userId, string $tournamentId, CarbonImmutable $now): ?Participant
     {
@@ -854,6 +856,11 @@ final readonly class ParticipantManagementService implements ParticipantManageme
 
         if ($email === null || trim($email) === '') {
             return null;
+        }
+
+        // The same answer as when the account cannot take over the registration of its email
+        if ($this->participantRepository->findDisqualifiedByEmailAndTournament($email, $tournamentId) instanceof Participant) {
+            throw AlreadyRegisteredException::guestWithAccountEmail($tournamentId);
         }
 
         $guestRegistration = $this->participantRepository->findByGuestEmailAndTournament(mb_strtolower(trim($email)), $tournamentId);
@@ -1001,10 +1008,16 @@ final readonly class ParticipantManagementService implements ParticipantManageme
 
         $this->ensureEmailIsNotAnAccounts($tournament, $email);
 
+        // Answered like an email already signed up. An account that proves nothing counts too: here
+        // it is the organisation that decided, not whoever wrote the email
+        $disqualified = $this->participantRepository->findDisqualifiedByEmailAndTournament($email, $dto->tournamentId);
+        if ($disqualified instanceof Participant) {
+            $this->rejectDisqualified($disqualified);
+        }
+
         $existing = $this->participantRepository->findByGuestEmailAndTournament($email, $dto->tournamentId);
 
         if ($existing instanceof Participant) {
-            $this->rejectDisqualified($existing);
             $this->expireIfOverdue($existing, $now);
 
             if ($existing->isActive()) {
