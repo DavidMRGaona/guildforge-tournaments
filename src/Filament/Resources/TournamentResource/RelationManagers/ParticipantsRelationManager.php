@@ -330,7 +330,7 @@ final class ParticipantsRelationManager extends RelationManager
 
                         return PublicName::isMissing($publicName) || $publicName === $record->user?->name
                             ? null
-                            : __('tournaments::messages.participants.public_name', ['name' => $publicName]);
+                            : (string) __('tournaments::messages.participants.public_name', ['name' => $publicName]);
                     })
                     ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(function (Builder $q) use ($search): void {
                         $q->whereHas('user', fn (Builder $uq): Builder => $uq->where(fn (Builder $names): Builder => $names
