@@ -36,13 +36,13 @@ final readonly class GoneAccountRegistrations
      */
     public function release(string $userId): void
     {
-        $account = UserModel::query()->withTrashed()->whereNull('anonymized_at')->find($userId, ['id', 'name', 'email', 'email_verified_at']);
+        $account = UserModel::query()->withTrashed()->whereNull('anonymized_at')->find($userId, ['id', 'email', 'email_verified_at']);
         $failed = 0;
 
         foreach ($this->registrationsOf($userId, $account) as $participantId) {
             try {
                 // Asked again for each one: the account may have been recovered meanwhile
-                $this->accounts->holding($userId, fn (bool $here): bool => ! $here && $this->participants->withdrawGoneAccount($participantId, $account?->name));
+                $this->accounts->holding($userId, fn (bool $here): bool => ! $here && $this->participants->withdrawGoneAccount($participantId, $this->nameOf($userId)));
             } catch (Throwable $exception) {
                 // By its class only: the message of a query carries the names and addresses it was writing
                 Log::warning('A registration of an account that is gone could not be withdrawn', [
@@ -57,6 +57,15 @@ final readonly class GoneAccountRegistrations
         if ($failed > 0) {
             throw RegistrationsNotReleasedException::of($userId, $failed);
         }
+    }
+
+    /**
+     * Read while the account is held: its data may have been erased since the registrations were chosen,
+     * and the organization must not be told a name that is no longer kept.
+     */
+    private function nameOf(string $userId): ?string
+    {
+        return UserModel::query()->withTrashed()->whereNull('anonymized_at')->find($userId, ['id', 'name'])?->name;
     }
 
     /**

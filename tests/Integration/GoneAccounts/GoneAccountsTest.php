@@ -8,6 +8,7 @@ use App\Application\Services\UserServiceInterface;
 use App\Domain\Events\UserDeactivated;
 use App\Infrastructure\Persistence\Eloquent\Models\EventModel;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
+use Closure;
 use Illuminate\Events\CallQueuedListener;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Modules\Tournaments\Application\DTOs\RegisterParticipantDTO;
+use Modules\Tournaments\Application\Services\AccountPresenceInterface;
 use Modules\Tournaments\Application\Services\ParticipantManagementServiceInterface;
 use Modules\Tournaments\Domain\Enums\ParticipantStatus;
 use Modules\Tournaments\Domain\Enums\TournamentStatus;
@@ -151,6 +153,31 @@ final class GoneAccountsTest extends ModuleTestCase
         $mails = $this->mails();
         $this->assertSame(['torneos@example.test'], array_column($mails, 'to'));
         $this->assertStringNotContainsString('Ana', $mails[0]['text']);
+    }
+
+    public function test_somebody_anonymized_while_the_job_works_is_named_to_nobody(): void
+    {
+        $registration = $this->registration($this->tournament());
+        DB::table('users')->where('id', $this->gone->id)->update(['deleted_at' => now()]);
+        $presence = $this->app->make(AccountPresenceInterface::class);
+        // Erased by somebody else after the job chose the registrations, just before it holds the account
+        $this->app->instance(AccountPresenceInterface::class, new readonly class($presence) implements AccountPresenceInterface
+        {
+            public function __construct(private AccountPresenceInterface $presence) {}
+
+            public function holding(string $userId, Closure $callback): mixed
+            {
+                DB::table('users')->where('id', $userId)->update(['anonymized_at' => now()]);
+
+                return $this->presence->holding($userId, $callback);
+            }
+        });
+
+        $this->releaseAgain();
+
+        $this->assertStatus(ParticipantStatus::Withdrawn, $registration);
+        $this->assertSame([], $this->bell());
+        $this->assertStringNotContainsString('Ana', $this->mails()[0]['text']);
     }
 
     public function test_a_registration_made_as_a_guest_with_the_verified_address_is_theirs(): void
