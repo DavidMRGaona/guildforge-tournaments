@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Tournaments\Infrastructure\PersonalData;
 
+use App\Application\EventParticipants\DTOs\ErasedEventGuestDTO;
+use App\Application\EventParticipants\Services\ErasedEventGuestsInterface;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Tournaments\Domain\Services\Clock;
+use Modules\Tournaments\Infrastructure\EventParticipants\TournamentEventParticipantSource;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\MatchHistoryModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\MatchModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\MatchReportModel;
@@ -30,25 +33,39 @@ final readonly class ParticipantEraser
     public function __construct(
         private Clock $clock,
         private NamedParticipants $named,
+        private TournamentEventParticipantSource $attendance,
+        private ErasedEventGuestsInterface $erasedGuests,
     ) {}
 
     /**
-     * Guests become nobody: «Invitado/a», no address, no links and no trace of their browser.
+     * Guests become nobody: «Invitado/a», no address, no links and no trace of their browser. The ones
+     * who still count in the event through another registration are marked, since nobody can tell it
+     * afterwards (core#1281). A place the same erasure withdraws has to be given up before.
      *
      * @param  Closure(Builder<ParticipantModel>): mixed  $which
      * @return int How many registrations were anonymized
      */
     public function guests(Closure $which): int
     {
-        return $this->erase(
-            static function (Builder $query) use ($which): void {
+        return DB::transaction(function () use ($which): int {
+            $ids = $this->hold(static function (Builder $query) use ($which): void {
                 $query->guestsToErase()->where($which);
-            },
-            [
+            });
+            $attending = $this->attendingGuests($ids);
+
+            $erased = $this->emptyRows($ids, [
                 'guest_name' => __('tournaments::personal_data.anonymous_guest'),
                 'anonymized_at' => $this->clock->now(),
-            ],
-        );
+            ]);
+
+            // Once all of them are empty, or each would find itself
+            $counted = $attending === [] ? [] : $this->erasedGuests->countedAlready($attending);
+            if ($counted !== []) {
+                ParticipantModel::query()->whereKey($counted)->update(['counted_elsewhere' => true]);
+            }
+
+            return $erased;
+        });
     }
 
     /**
@@ -57,12 +74,12 @@ final readonly class ParticipantEraser
      */
     public function account(string $userId): int
     {
-        return $this->erase(
-            static function (Builder $query) use ($userId): void {
+        return DB::transaction(fn (): int => $this->emptyRows(
+            $this->hold(static function (Builder $query) use ($userId): void {
                 $query->where('user_id', $userId);
-            },
+            }),
             ['guest_name' => null],
-        );
+        ));
     }
 
     /**
@@ -88,40 +105,79 @@ final readonly class ParticipantEraser
     }
 
     /**
+     * The registrations to erase, read again under the locks of their tournaments: a guest may have
+     * taken theirs to an account.
+     *
      * @param  Closure(Builder<ParticipantModel>): void  $which
+     * @return list<string>
+     */
+    private function hold(Closure $which): array
+    {
+        TournamentModel::query()
+            ->whereIn('id', ParticipantModel::query()->where($which)->select('tournament_id'))
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->pluck('id');
+
+        /** @var list<string> */
+        return ParticipantModel::query()->where($which)->pluck('id')->all();
+    }
+
+    /**
+     * The ones among them that the event's attendance tells apart by their address, as its source
+     * lists them. A registration an account took over is withdrawn, so it is never one.
+     *
+     * @param  list<string>  $ids
+     * @return list<ErasedEventGuestDTO>
+     */
+    private function attendingGuests(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        /** @var list<string> $events */
+        $events = TournamentModel::query()
+            ->whereIn('id', ParticipantModel::query()->whereKey($ids)->select('tournament_id'))
+            ->orderBy('id')
+            ->pluck('event_id')
+            ->all();
+
+        $attending = [];
+        foreach ($events as $eventId) {
+            foreach ($this->attendance->participantsOf($eventId)->guests as $guest) {
+                if (in_array($guest->reference, $ids, true)) {
+                    $attending[] = new ErasedEventGuestDTO($guest->reference, $eventId, $guest->email);
+                }
+            }
+        }
+
+        return $attending;
+    }
+
+    /**
+     * @param  list<string>  $ids
      * @param  array<string, mixed>  $values
      */
-    private function erase(Closure $which, array $values): int
+    private function emptyRows(array $ids, array $values): int
     {
-        return DB::transaction(function () use ($which, $values): int {
-            TournamentModel::query()
-                ->whereIn('id', ParticipantModel::query()->where($which)->select('tournament_id'))
-                ->orderBy('id')
-                ->lockForUpdate()
-                ->pluck('id');
+        if ($ids === []) {
+            return 0;
+        }
 
-            // Read again under the locks: a guest may have taken the registration to an account
-            /** @var list<string> $ids */
-            $ids = ParticipantModel::query()->where($which)->pluck('id')->all();
+        $this->emptyTextsAbout($ids);
 
-            if ($ids === []) {
-                return 0;
-            }
+        $erased = ParticipantModel::query()->whereKey($ids)->update([
+            'guest_email' => null,
+            'cancellation_token' => null,
+            'confirmation_token' => null,
+            'fingerprint' => null,
+            ...$values,
+        ]);
 
-            $this->emptyTextsAbout($ids);
+        // What other people were told about them, with their name in it
+        $this->named->forget($ids);
 
-            $erased = ParticipantModel::query()->whereKey($ids)->update([
-                'guest_email' => null,
-                'cancellation_token' => null,
-                'confirmation_token' => null,
-                'fingerprint' => null,
-                ...$values,
-            ]);
-
-            // What other people were told about them, with their name in it
-            $this->named->forget($ids);
-
-            return $erased;
-        });
+        return $erased;
     }
 }

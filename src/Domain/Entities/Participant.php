@@ -32,6 +32,7 @@ final class Participant
         private ?DateTimeImmutable $confirmationSentAt = null,
         private ?GuestConfirmationMode $confirmationMode = null,
         private ?string $fingerprint = null,
+        private readonly bool $countedElsewhere = false,
     ) {}
 
     public function id(): ParticipantId
@@ -135,6 +136,15 @@ final class Participant
     public function fingerprint(): ?string
     {
         return $this->fingerprint;
+    }
+
+    /**
+     * Whether an erased guest still counts in the attendance of the event through another registration.
+     * The tournament's own figures count them all the same.
+     */
+    public function countedElsewhere(): bool
+    {
+        return $this->countedElsewhere;
     }
 
     /**

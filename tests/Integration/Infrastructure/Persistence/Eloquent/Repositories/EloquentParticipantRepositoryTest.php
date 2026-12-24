@@ -131,6 +131,27 @@ final class EloquentParticipantRepositoryTest extends TestCase
         ]);
     }
 
+    /** Only the erasure writes it: a save of what was read before must not take it away */
+    public function test_saving_an_erased_guest_keeps_the_mark_of_counting_elsewhere(): void
+    {
+        $id = ParticipantId::generate();
+        ParticipantModel::create([
+            'id' => $id->value,
+            'tournament_id' => $this->tournament->id,
+            'guest_name' => 'Invitado/a',
+            'status' => 'confirmed',
+        ]);
+
+        $participant = $this->repository->findOrFail($id);
+        $this->assertFalse($participant->countedElsewhere());
+        ParticipantModel::query()->whereKey($id->value)->update(['counted_elsewhere' => true]);
+        $this->assertTrue($this->repository->findOrFail($id)->countedElsewhere());
+        $participant->withdraw();
+        $this->repository->save($participant);
+
+        $this->assertDatabaseHas('tournaments_participants', ['id' => $id->value, 'status' => 'withdrawn', 'counted_elsewhere' => true]);
+    }
+
     public function test_it_finds_by_id(): void
     {
         $user = UserModel::factory()->create();

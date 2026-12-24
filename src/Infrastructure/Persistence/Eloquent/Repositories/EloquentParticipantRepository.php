@@ -424,6 +424,7 @@ final readonly class EloquentParticipantRepository implements ParticipantReposit
             confirmationSentAt: $model->confirmation_sent_at?->toDateTimeImmutable(),
             confirmationMode: $model->confirmation_mode,
             fingerprint: $model->fingerprint,
+            countedElsewhere: $model->counted_elsewhere,
         );
     }
 }
