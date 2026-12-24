@@ -17,6 +17,7 @@ use Modules\Tournaments\Application\DTOs\Response\GuestConfirmationResultDTO;
 use Modules\Tournaments\Application\DTOs\Response\GuestRegistrationOutcome;
 use Modules\Tournaments\Application\DTOs\Response\GuestRegistrationResultDTO;
 use Modules\Tournaments\Application\DTOs\Response\ParticipantResponseDTO;
+use Modules\Tournaments\Application\Services\AccountPresenceInterface;
 use Modules\Tournaments\Application\Services\GuestRegistrationSettingsInterface;
 use Modules\Tournaments\Application\Services\ParticipantManagementServiceInterface;
 use Modules\Tournaments\Application\Services\RegistrationLockInterface;
@@ -50,6 +51,7 @@ use Modules\Tournaments\Domain\Services\Clock;
 use Modules\Tournaments\Domain\ValueObjects\ParticipantId;
 use Modules\Tournaments\Domain\ValueObjects\TournamentId;
 use Modules\Tournaments\Infrastructure\PersonalData\ParticipantEraser;
+use Modules\Tournaments\Jobs\TellOfWithdrawnRegistration;
 use Modules\Tournaments\Notifications\GuestRegistrationExpiredNotification;
 use Throwable;
 
@@ -66,6 +68,8 @@ final readonly class ParticipantManagementService implements ParticipantManageme
         private RegistrationLockInterface $lock = new DatabaseRegistrationLock,
         private GuestRegistrationSettingsInterface $guestSettings = new GuestRegistrationSettings,
         private Clock $clock = new SystemClock,
+        // Without it, no account is checked to be still there before it gets a place
+        private ?AccountPresenceInterface $presence = null,
     ) {}
 
     public function register(RegisterParticipantDTO $dto): ParticipantResponseDTO
@@ -79,10 +83,10 @@ final readonly class ParticipantManagementService implements ParticipantManageme
         $now = $this->now();
 
         /** @var array{ParticipantResponseDTO, ParticipantRegistered|null} $outcome */
-        $outcome = $this->lock->forTournament(
+        $outcome = $this->whileHere($userId, $dto->tournamentId, fn (): array => $this->lock->forTournament(
             $dto->tournamentId,
             fn (): array => $this->placeUser($dto, $userId, $now),
-        );
+        ));
 
         [$response, $registered] = $outcome;
 
@@ -203,8 +207,7 @@ final readonly class ParticipantManagementService implements ParticipantManageme
             ? mb_strtolower(trim($dto->guestEmail))
             : null;
         $now = $this->clock->now();
-
-        return $this->lock->forTournament(
+        $register = fn (): ParticipantResponseDTO => $this->lock->forTournament(
             $dto->tournamentId,
             function () use ($dto, $status, $userId, $guestName, $guestEmail, $now): ParticipantResponseDTO {
                 $tournament = $this->tournamentRepository->find(TournamentId::fromString($dto->tournamentId));
@@ -259,6 +262,30 @@ final readonly class ParticipantManagementService implements ParticipantManageme
                 return $this->createResponseDTO($participant);
             },
         );
+
+        return $userId === null ? $register() : $this->whileHere($userId, $dto->tournamentId, $register);
+    }
+
+    /**
+     * Holds the account while it gets a place: one that is leaving either has it withdrawn with the
+     * rest, or is refused here.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $callback
+     * @return T
+     *
+     * @throws UserNotAllowedToRegisterException
+     */
+    private function whileHere(string $userId, string $tournamentId, Closure $callback): mixed
+    {
+        if (! $this->presence instanceof AccountPresenceInterface) {
+            return $callback();
+        }
+
+        return $this->presence->holding($userId, static fn (bool $here): mixed => $here
+            ? $callback()
+            : throw UserNotAllowedToRegisterException::accountUnavailable($tournamentId, $userId));
     }
 
     public function confirmEmailByOrganization(string $participantId): ParticipantResponseDTO
@@ -389,6 +416,46 @@ final readonly class ParticipantManagementService implements ParticipantManageme
         event($withdrawn);
 
         return $this->createResponseDTO($participant);
+    }
+
+    public function withdrawGoneAccount(string $participantId, ?string $name, bool $tellAfterCommit = false): bool
+    {
+        return $this->lock->forParticipant($participantId, function () use ($participantId, $name, $tellAfterCommit): bool {
+            $participant = $this->participantRepository->find(ParticipantId::fromString($participantId));
+            $tournament = $participant instanceof Participant
+                ? $this->tournamentRepository->find(TournamentId::fromString($participant->tournamentId()))
+                : null;
+
+            // Read under the lock: it may have started, or been withdrawn, while the job waited
+            if (! $participant instanceof Participant
+                || ! $participant->isActive()
+                || ! $tournament instanceof Tournament
+                || ! $tournament->canWithdraw($this->clock->now())) {
+                return false;
+            }
+
+            $participant->withdraw();
+            $this->participantRepository->save($participant);
+
+            $withdrawn = ParticipantWithdrawn::ofGoneAccount(
+                participantId: $participantId,
+                tournamentId: $participant->tournamentId(),
+                userId: $participant->userId(),
+                participantName: $name ?? __('tournaments::messages.participants.unknown'),
+            );
+
+            if ($tellAfterCommit) {
+                TellOfWithdrawnRegistration::afterCommit($withdrawn);
+
+                return true;
+            }
+
+            // Told before the commit, unlike any other withdrawal: nobody is waiting for the answer, and
+            // a second try would find nothing left to tell
+            event($withdrawn);
+
+            return true;
+        });
     }
 
     public function disqualify(string $participantId, ?string $reason = null): ParticipantResponseDTO

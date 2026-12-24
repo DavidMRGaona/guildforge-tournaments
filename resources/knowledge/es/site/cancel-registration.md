@@ -32,6 +32,12 @@ Si cambias de idea y la inscripción sigue abierta, puedes volver a inscribirte 
 
 Verás "Tu inscripción ha sido cancelada correctamente".
 
+## Si das de baja tu cuenta
+
+Al dar de baja tu cuenta se cancelan tus inscripciones en los torneos que no han empezado, sin que tengas que hacer nada. La organización recibe un aviso. Los torneos que ya has jugado no cambian.
+
+Si recuperas la cuenta, tus inscripciones no vuelven: apúntate otra vez si quedan plazas.
+
 ## Si algo no sale bien
 
 - **El botón está desactivado y te pide verificar tu email**: "Para retirarte, verifica tu email.". Pulsa **Ver cómo** y sigue la guía de verificación.

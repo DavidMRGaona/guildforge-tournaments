@@ -28,6 +28,8 @@ use App\Application\Proposals\Contracts\EventProposalRequestInterface;
 use App\Application\Search\Contracts\IndexedSearchSourceInterface;
 use App\Application\Services\SiteBrandingServiceInterface;
 use App\Application\Surveys\Contracts\SurveySubjectSourceInterface;
+use App\Domain\Events\UserAnonymized;
+use App\Domain\Events\UserDeactivated;
 use App\Domain\Navigation\Enums\MenuLocation;
 use App\Filament\Resources\EventResource;
 use App\Infrastructure\Media\Observers\RefreshMediaUsagesObserver;
@@ -44,6 +46,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Inertia;
 use Livewire\Livewire;
 use Modules\Tournaments\Application\DTOs\Response\TournamentResponseDTO;
+use Modules\Tournaments\Application\Services\AccountPresenceInterface;
 use Modules\Tournaments\Application\Services\GuestConfirmationQueryInterface;
 use Modules\Tournaments\Application\Services\GuestRegistrationSettingsInterface;
 use Modules\Tournaments\Application\Services\MatchQueryServiceInterface;
@@ -125,6 +128,7 @@ use Modules\Tournaments\Infrastructure\Search\TournamentSearchSource;
 use Modules\Tournaments\Infrastructure\Services\DatabaseRegistrationLock;
 use Modules\Tournaments\Infrastructure\Services\GuestConfirmationQuery;
 use Modules\Tournaments\Infrastructure\Services\GuestRegistrationSettings;
+use Modules\Tournaments\Infrastructure\Services\LockedAccountPresence;
 use Modules\Tournaments\Infrastructure\Services\MatchQueryService;
 use Modules\Tournaments\Infrastructure\Services\MatchReportingService;
 use Modules\Tournaments\Infrastructure\Services\MatchResultService;
@@ -145,6 +149,7 @@ use Modules\Tournaments\Infrastructure\Services\TournamentParticipantInformation
 use Modules\Tournaments\Infrastructure\Services\TournamentQueryService;
 use Modules\Tournaments\Infrastructure\Services\UserDataProvider;
 use Modules\Tournaments\Infrastructure\Surveys\TournamentSurveySubjectSource;
+use Modules\Tournaments\Listeners\ReleaseSpotsOfGoneAccount;
 use Modules\Tournaments\Listeners\SendGuestConfirmationRequest;
 use Modules\Tournaments\Listeners\SendMatchResultDisputedEmails;
 use Modules\Tournaments\Listeners\SendMatchResultReportedEmail;
@@ -271,6 +276,8 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
         Event::listen(ParticipantConfirmed::class, SendParticipantConfirmedEmail::class);
         Event::listen(MatchResultReported::class, SendMatchResultReportedEmail::class);
         Event::listen(MatchResultDisputed::class, SendMatchResultDisputedEmails::class);
+        // An account that goes leaves the tournaments that have not started
+        Event::listen([UserDeactivated::class, UserAnonymized::class], ReleaseSpotsOfGoneAccount::class);
     }
 
     /**
@@ -462,6 +469,8 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
             TournamentQueryServiceInterface::class,
             TournamentQueryService::class
         );
+
+        $this->app->bind(AccountPresenceInterface::class, LockedAccountPresence::class);
 
         $this->app->bind(
             ParticipantManagementServiceInterface::class,

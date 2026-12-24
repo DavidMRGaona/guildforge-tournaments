@@ -33,4 +33,20 @@ final readonly class ParticipantWithdrawn
             occurredAt: new DateTimeImmutable,
         );
     }
+
+    /**
+     * Of an account that is gone (tournaments#252). With no address, so only the organization is told and
+     * nobody writes to the person, nor reads their email.
+     */
+    public static function ofGoneAccount(string $participantId, string $tournamentId, ?string $userId, string $participantName): self
+    {
+        return new self(
+            participantId: $participantId,
+            tournamentId: $tournamentId,
+            userId: $userId,
+            participantEmail: '',
+            participantName: $participantName,
+            occurredAt: new DateTimeImmutable,
+        );
+    }
 }
