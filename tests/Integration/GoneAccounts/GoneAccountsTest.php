@@ -245,6 +245,41 @@ final class GoneAccountsTest extends ModuleTestCase
         $this->assertStringNotContainsStringIgnoringCase('ana', $mails[0]['text'].$mails[1]['text']);
     }
 
+    /**
+     * @return array<string, array{bool}>
+     */
+    public static function newOrReused(): array
+    {
+        return ['a new registration' => [false], 'one withdrawn before, taken up again' => [true]];
+    }
+
+    #[DataProvider('newOrReused')]
+    public function test_a_registration_made_as_a_guest_after_leaving_is_kept(bool $reused): void
+    {
+        config()->set('modules.settings.tournaments.guest_accounts.mode', 'allow_guest');
+        $tournament = $this->tournament();
+        $tournament->update(['allow_guests' => true]);
+        $participants = app(ParticipantManagementServiceInterface::class);
+        $form = new RegisterParticipantDTO(tournamentId: $tournament->id, guestName: 'Ana Ruiz', guestEmail: 'ana@example.test');
+
+        if ($reused) {
+            $participants->withdraw((string) $participants->registerGuest($form)->participantId);
+        }
+
+        $this->leave('deactivate');
+        $this->travel(1)->minutes();
+        $registration = ParticipantModel::query()->findOrFail($participants->registerGuest($form)->participantId);
+        $this->assertSame(1, ParticipantModel::query()->count());
+        $status = $registration->status;
+
+        $this->releaseAgain();
+        $this->leave('anonymize');
+
+        $this->assertTrue($status->isActive());
+        $this->assertStatus($status, $registration);
+        $this->assertNull($registration->guest_email);
+    }
+
     public function test_looking_at_what_would_go_withdraws_nothing_and_tells_nobody(): void
     {
         $registrations = [$this->registration($this->tournament()), $this->guest('ana@example.test')];
@@ -412,6 +447,9 @@ final class GoneAccountsTest extends ModuleTestCase
 
     private function leave(string $way): void
     {
+        // Whatever was made in the test comes before
+        $this->travel(1)->minutes();
+
         if ($way === 'at once') {
             // As when the administration deletes an account in use
             DB::transaction(fn () => $this->leave('both'));

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tournaments\Infrastructure\Services;
 
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Modules\Tournaments\Application\Services\ParticipantManagementServiceInterface;
@@ -16,7 +17,7 @@ use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\ParticipantMo
  * The registrations somebody with an account made without signing in (tournaments#252). The verified
  * address is not enough, since a family may share one: the registration must carry the account's own
  * name, or its public one, and the account must not have one of its own in that tournament. Any other
- * stays.
+ * stays, and so does one made after the account was deactivated: whoever left wanted that one.
  */
 final readonly class GuestRegistrationsOfAccount
 {
@@ -32,7 +33,7 @@ final readonly class GuestRegistrationsOfAccount
     {
         $account = $verifiedAddress === null
             ? null
-            : UserModel::query()->withTrashed()->whereNull('anonymized_at')->find($userId, ['id', 'name', 'display_name']);
+            : UserModel::query()->withTrashed()->whereNull('anonymized_at')->find($userId, ['id', 'name', 'display_name', 'deleted_at']);
 
         if (! $account instanceof UserModel) {
             return [];
@@ -48,7 +49,8 @@ final readonly class GuestRegistrationsOfAccount
             ->whereNotIn('tournament_id', ParticipantModel::query()->select('tournament_id')->where('user_id', $userId))
             ->orderBy('tournament_id')
             ->orderBy('id')
-            ->get(['id', 'guest_name'])
+            ->get(['id', 'guest_name', 'registered_at', 'created_at', 'confirmation_sent_at', 'email_confirmed_at'])
+            ->filter(fn (ParticipantModel $guest): bool => $account->deleted_at === null || $this->isFromBefore($account->deleted_at, $guest))
             ->filter(fn (ParticipantModel $guest): bool => in_array($this->plain($guest->guest_name), $names, true))
             ->map(static fn (ParticipantModel $guest): string => $guest->id)
             ->all());
@@ -63,6 +65,19 @@ final readonly class GuestRegistrationsOfAccount
         foreach ($this->of($userId, $verifiedAddress) as $participantId) {
             $this->participants->withdrawGoneAccount($participantId, null, tellAfterCommit: true);
         }
+    }
+
+    /**
+     * A row taken up again keeps the day it was first made, so its email's dates count too: signing up
+     * writes one of them anew. The same second is no proof.
+     */
+    private function isFromBefore(CarbonInterface $left, ParticipantModel $guest): bool
+    {
+        $made = $guest->registered_at ?? $guest->created_at;
+        $signs = array_filter([$made, $guest->confirmation_sent_at, $guest->email_confirmed_at]);
+
+        return $made !== null
+            && array_all($signs, static fn (CarbonInterface $sign): bool => $sign->lessThan($left));
     }
 
     /**

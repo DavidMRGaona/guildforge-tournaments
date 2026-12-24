@@ -79,7 +79,7 @@ Pasado un tiempo desde el final del torneo, o desde su cancelación, la web borr
 
 Si alguien da de baja su cuenta, o la administración la desactiva, sus inscripciones en los torneos que no han empezado pasan solas a **Retirado** y sus plazas quedan libres. La organización recibe el mismo aviso que con cualquier cancelación, sin el email de esa persona.
 
-- También se cancela la inscripción que hizo sin iniciar sesión, con el email verificado y el nombre de su cuenta. Con otro nombre no, porque puede ser de otra persona que usa el mismo email. Si sabes que no va a venir, pulsa **Retirar**.
+- También se cancela la inscripción que hizo sin iniciar sesión, con el email verificado y el nombre de su cuenta. Con otro nombre no, porque puede ser de otra persona que usa el mismo email. Si sabes que no va a venir, pulsa **Retirar**. Tampoco se cancela si se apuntó después de darse de baja.
 - Los torneos en curso o finalizados no cambian. En uno en curso, retira a esa persona con **Retirar** para que no salga en las siguientes rondas.
 - Quien está en el campo **Organización** sigue en él. Cámbialo tú si hace falta.
 - Si la cuenta se recupera, la inscripción no vuelve: esa persona tiene que apuntarse otra vez, o puedes añadirla tú.
