@@ -201,7 +201,8 @@ interface ParticipantManagementServiceInterface
      * same transaction, the person is not. Called holding the account (AccountPresenceInterface).
      *
      * @param  string|null  $name  The account's name, null once it is anonymized
+     * @param  bool  $tellAfterCommit  while the account is being erased: the notices wait for the caller's commit
      * @return bool Whether there was something to withdraw
      */
-    public function withdrawGoneAccount(string $participantId, ?string $name): bool;
+    public function withdrawGoneAccount(string $participantId, ?string $name, bool $tellAfterCommit = false): bool;
 }

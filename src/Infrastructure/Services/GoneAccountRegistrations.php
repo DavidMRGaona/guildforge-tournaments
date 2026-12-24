@@ -29,6 +29,7 @@ final readonly class GoneAccountRegistrations
     public function __construct(
         private AccountPresenceInterface $accounts,
         private ParticipantManagementServiceInterface $participants,
+        private GuestRegistrationsOfAccount $guests,
     ) {}
 
     /**
@@ -36,10 +37,9 @@ final readonly class GoneAccountRegistrations
      */
     public function release(string $userId): void
     {
-        $account = UserModel::query()->withTrashed()->whereNull('anonymized_at')->find($userId, ['id', 'email', 'email_verified_at']);
         $failed = 0;
 
-        foreach ($this->registrationsOf($userId, $account) as $participantId) {
+        foreach ($this->registrationsOf($userId) as $participantId) {
             try {
                 // Asked again for each one: the account may have been recovered meanwhile
                 $this->accounts->holding($userId, fn (bool $here): bool => ! $here && $this->participants->withdrawGoneAccount($participantId, $this->nameOf($userId)));
@@ -69,30 +69,26 @@ final readonly class GoneAccountRegistrations
     }
 
     /**
-     * The active registrations in tournaments nobody has started: the account's own, and a guest's made
-     * with its verified address, which proves they are the same person (as when an account takes one
-     * over). Whether the event has started is read when each one is withdrawn.
+     * The active registrations in tournaments nobody has started: the account's own, and those it made as
+     * a guest. Whether the event has started is read when each one is withdrawn.
      *
      * @return list<string>
      */
-    private function registrationsOf(string $userId, ?UserModel $account): array
+    private function registrationsOf(string $userId): array
     {
-        $address = $account?->email_verified_at !== null ? mb_strtolower(trim($account->email)) : null;
-
-        /** @var list<string> $ids */
-        $ids = ParticipantModel::query()
+        /** @var list<string> $own */
+        $own = ParticipantModel::query()
+            ->where('user_id', $userId)
             ->whereIn('status', [ParticipantStatus::Registered->value, ParticipantStatus::Confirmed->value, ParticipantStatus::CheckedIn->value])
-            ->where(static fn (Builder $theirs): Builder => $theirs
-                ->where('user_id', $userId)
-                ->when($address !== null, static fn (Builder $query): Builder => $query
-                    ->orWhere(static fn (Builder $guest): Builder => $guest->guestsWithAddress((string) $address))))
             ->whereHas('tournament', static fn (Builder $tournament): Builder => $tournament
                 ->whereIn('status', [TournamentStatus::Draft->value, TournamentStatus::RegistrationOpen->value, TournamentStatus::RegistrationClosed->value]))
             ->orderBy('tournament_id')
             ->orderBy('id')
             ->pluck('id')
             ->all();
+        // None once it is anonymized: its erasure withdrew them, while it still knew the address
+        $account = UserModel::query()->withTrashed()->whereNull('anonymized_at')->whereNotNull('email_verified_at')->find($userId, ['id', 'email']);
 
-        return $ids;
+        return [...$own, ...$this->guests->of($userId, $account?->email)];
     }
 }

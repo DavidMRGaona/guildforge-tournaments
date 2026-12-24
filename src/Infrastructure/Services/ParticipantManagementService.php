@@ -51,6 +51,7 @@ use Modules\Tournaments\Domain\Services\Clock;
 use Modules\Tournaments\Domain\ValueObjects\ParticipantId;
 use Modules\Tournaments\Domain\ValueObjects\TournamentId;
 use Modules\Tournaments\Infrastructure\PersonalData\ParticipantEraser;
+use Modules\Tournaments\Jobs\TellOfWithdrawnRegistration;
 use Modules\Tournaments\Notifications\GuestRegistrationExpiredNotification;
 use Throwable;
 
@@ -417,9 +418,9 @@ final readonly class ParticipantManagementService implements ParticipantManageme
         return $this->createResponseDTO($participant);
     }
 
-    public function withdrawGoneAccount(string $participantId, ?string $name): bool
+    public function withdrawGoneAccount(string $participantId, ?string $name, bool $tellAfterCommit = false): bool
     {
-        return $this->lock->forParticipant($participantId, function () use ($participantId, $name): bool {
+        return $this->lock->forParticipant($participantId, function () use ($participantId, $name, $tellAfterCommit): bool {
             $participant = $this->participantRepository->find(ParticipantId::fromString($participantId));
             $tournament = $participant instanceof Participant
                 ? $this->tournamentRepository->find(TournamentId::fromString($participant->tournamentId()))
@@ -436,14 +437,22 @@ final readonly class ParticipantManagementService implements ParticipantManageme
             $participant->withdraw();
             $this->participantRepository->save($participant);
 
-            // Told before the commit, unlike any other withdrawal: nobody is waiting for the answer, and
-            // a second try would find nothing left to tell
-            event(ParticipantWithdrawn::ofGoneAccount(
+            $withdrawn = ParticipantWithdrawn::ofGoneAccount(
                 participantId: $participantId,
                 tournamentId: $participant->tournamentId(),
                 userId: $participant->userId(),
                 participantName: $name ?? __('tournaments::messages.participants.unknown'),
-            ));
+            );
+
+            if ($tellAfterCommit) {
+                TellOfWithdrawnRegistration::afterCommit($withdrawn);
+
+                return true;
+            }
+
+            // Told before the commit, unlike any other withdrawal: nobody is waiting for the answer, and
+            // a second try would find nothing left to tell
+            event($withdrawn);
 
             return true;
         });

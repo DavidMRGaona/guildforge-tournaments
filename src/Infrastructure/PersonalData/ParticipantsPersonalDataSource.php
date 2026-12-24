@@ -18,6 +18,7 @@ use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\MatchHistoryM
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\MatchModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\ParticipantModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
+use Modules\Tournaments\Infrastructure\Services\GuestRegistrationsOfAccount;
 
 /**
  * The registrations of the person, with an account or as a guest, and how they did: their place,
@@ -32,6 +33,7 @@ final readonly class ParticipantsPersonalDataSource implements PersonalDataSourc
         private ParticipantEraser $eraser,
         private PersonalDataText $text,
         private PersonTournamentLocks $locks,
+        private GuestRegistrationsOfAccount $guestRegistrations,
     ) {}
 
     public function key(): string
@@ -103,6 +105,11 @@ final readonly class ParticipantsPersonalDataSource implements PersonalDataSourc
         $userId = $subject->userId();
         $email = $subject->email();
         $this->locks->hold($subject);
+
+        // Before anything else: once its data goes, nobody can tell which ones were the account's
+        if ($userId !== null && $email !== null) {
+            $this->guestRegistrations->withdrawBeforeErasing($userId, $email);
+        }
 
         if ($userId !== null) {
             $this->eraser->account($userId);

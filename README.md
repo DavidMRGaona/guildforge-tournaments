@@ -347,11 +347,12 @@ Tras una inscripción de invitado correcta, el navegador guarda los identificado
 
 Cuando una cuenta se desactiva, por baja propia o desde el panel, sus inscripciones en los torneos que no han empezado se cancelan (`ReleaseSpotsOfGoneAccount` → `GoneAccountRegistrations`):
 
-- **Cuáles**: las activas (`registered`, `confirmed`, `checked_in`) mientras el torneo no esté en curso ni haya llegado la hora del evento, la misma regla que al cancelar desde la web. También las de invitado hechas con el email verificado de la cuenta. Lo empezado, terminado o cancelado no cambia.
+- **Cuáles**: las activas (`registered`, `confirmed`, `checked_in`) mientras el torneo no esté en curso ni haya llegado la hora del evento, la misma regla que al cancelar desde la web. Lo empezado, terminado o cancelado no cambia.
+- **Inscripciones de invitado de la misma persona** (`GuestRegistrationsOfAccount`): también se cancelan. Un email lo puede compartir una familia, así que hacen falta tres cosas: el email verificado de la cuenta, el mismo nombre que la cuenta o que su nombre público (sin contar mayúsculas ni tildes) y que la cuenta no tenga su propia inscripción en ese torneo. Las demás no se tocan.
 - **Avisos**: la organización recibe los de cualquier cancelación, sin el email de la persona. A quien se va no se le escribe.
 - **La organización**: quien está en el campo **Organización** sigue en él.
 - **Si la cuenta se recupera**, la inscripción no vuelve: hay que apuntarse otra vez.
-- **Al anonimizar** la cuenta se comprueba de nuevo, después de borrar sus datos.
+- **Al anonimizar** la cuenta se comprueba de nuevo. Las de invitado se cancelan dentro de `eraseFor()`, antes de borrar los datos por los que se reconocen, y el aviso sale en cola tras el commit (`TellOfWithdrawnRegistration`), así que una vista previa no cancela ni avisa. Vale también si la cuenta se desactiva y se anonimiza en la misma transacción.
 - **Fallos**: va en cola después del commit, con tres intentos, y no impide la baja. Cada inscripción se cancela por separado, con sus avisos en la misma transacción, y en el registro solo quedan ids y la clase del error.
 - **Bloqueos**: primero la cuenta (`AccountPresenceInterface`) y después el torneo, igual que al inscribirse. Una cuenta que ya no está no puede ocupar plaza, ni desde el panel.
 

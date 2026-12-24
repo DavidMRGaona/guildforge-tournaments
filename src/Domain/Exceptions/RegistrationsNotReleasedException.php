@@ -17,4 +17,9 @@ final class RegistrationsNotReleasedException extends RuntimeException
     {
         return new self(sprintf('%d registrations of the account %s could not be withdrawn.', $failed, $userId));
     }
+
+    public static function notTold(string $participantId): self
+    {
+        return new self(sprintf('The withdrawal of the registration %s could not be told.', $participantId));
+    }
 }

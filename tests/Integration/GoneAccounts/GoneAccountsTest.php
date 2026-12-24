@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Tournaments\Tests\Integration\GoneAccounts;
 
+use App\Application\PersonalData\Services\PersonalDataReaderInterface;
 use App\Application\Services\UserServiceInterface;
 use App\Domain\Events\UserDeactivated;
+use App\Domain\PersonalData\ValueObjects\PersonalDataSubject;
 use App\Infrastructure\Persistence\Eloquent\Models\EventModel;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use Closure;
@@ -28,6 +30,7 @@ use Modules\Tournaments\Domain\Exceptions\UserNotAllowedToRegisterException;
 use Modules\Tournaments\Filament\Resources\TournamentResource;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\ParticipantModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
+use Modules\Tournaments\Jobs\TellOfWithdrawnRegistration;
 use Modules\Tournaments\Listeners\ReleaseSpotsOfGoneAccount;
 use Modules\Tournaments\Notifications\TournamentManagementNotification;
 use Modules\Tournaments\Tests\Support\PinsTheClock;
@@ -70,7 +73,7 @@ final class GoneAccountsTest extends ModuleTestCase
      */
     public static function waysOfLeaving(): array
     {
-        return ['deactivated' => ['deactivate'], 'anonymized' => ['anonymize'], 'both, one after the other' => ['both']];
+        return ['deactivated' => ['deactivate'], 'anonymized' => ['anonymize'], 'both, one after the other' => ['both'], 'both at once' => ['at once']];
     }
 
     #[DataProvider('waysOfLeaving')]
@@ -191,6 +194,98 @@ final class GoneAccountsTest extends ModuleTestCase
         $this->assertStatus(ParticipantStatus::Confirmed, $somebodyElses);
         $this->assertCount(1, $this->mails());
         $this->assertCount(1, $this->bell());
+    }
+
+    #[DataProvider('waysOfLeaving')]
+    public function test_a_guest_who_may_be_somebody_else_with_the_same_address_stays(string $way): void
+    {
+        $tournament = $this->tournament();
+        $own = $this->registration($tournament);
+        $kept = [
+            $this->guest('ana@example.test', 'Luis Ruiz'),
+            $this->guest('ana@example.test', 'Ana Ruiz Gil'),
+            // The account had its own in the same tournament
+            $this->guest('ana@example.test', 'Ana', $tournament),
+        ];
+
+        $this->leave($way);
+        $this->releaseAgain();
+
+        $this->assertStatus(ParticipantStatus::Withdrawn, $own);
+        foreach ($kept as $registration) {
+            $this->assertStatus(ParticipantStatus::Confirmed, $registration);
+        }
+    }
+
+    /**
+     * Its data goes in the same transaction that deactivates it, or without deactivating it at all, so
+     * the jobs find neither name nor address.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function erasedAtOnce(): array
+    {
+        return ['deactivated and anonymized at once' => ['at once'], 'anonymized only' => ['anonymize']];
+    }
+
+    #[DataProvider('erasedAtOnce')]
+    public function test_the_registrations_of_an_account_erased_at_once_are_withdrawn(string $way): void
+    {
+        $own = $this->registration($this->tournament());
+        $asGuest = $this->guest('Ana@example.test', 'ANA  Ruíz');
+
+        $this->leave($way);
+
+        $this->assertStatus(ParticipantStatus::Withdrawn, $own);
+        $this->assertStatus(ParticipantStatus::Withdrawn, $asGuest);
+        $this->assertNull($asGuest->guest_email);
+        $this->assertSame([], $this->bell());
+        $mails = $this->mails();
+        $this->assertSame(['torneos@example.test', 'torneos@example.test'], array_column($mails, 'to'));
+        $this->assertStringNotContainsStringIgnoringCase('ana', $mails[0]['text'].$mails[1]['text']);
+    }
+
+    public function test_looking_at_what_would_go_withdraws_nothing_and_tells_nobody(): void
+    {
+        $registrations = [$this->registration($this->tournament()), $this->guest('ana@example.test')];
+        $before = DB::table('tournaments_participants')->orderBy('id')->get()->all();
+        Queue::fake();
+
+        $this->assertTrue(app(PersonalDataReaderInterface::class)->previewErasure(PersonalDataSubject::forAccount($this->gone->id, 'ana@example.test'))->isRead());
+
+        $this->assertEquals($before, DB::table('tournaments_participants')->orderBy('id')->get()->all());
+        $this->assertStatus(ParticipantStatus::Confirmed, $registrations[1]);
+        Queue::assertNotPushed(TellOfWithdrawnRegistration::class);
+        $this->assertSame([], $this->mails());
+        $this->assertSame([], $this->bell());
+    }
+
+    public function test_a_notice_that_fails_undoes_no_erasure_and_is_tried_again(): void
+    {
+        $registration = $this->guest('ana@example.test');
+        Queue::fake();
+        $this->leave('anonymize');
+
+        /** @var TellOfWithdrawnRegistration $job */
+        $job = Queue::pushed(TellOfWithdrawnRegistration::class)->sole();
+        $this->assertSame([3, [30, 120]], [$job->tries, $job->backoff]);
+        $this->assertStringNotContainsStringIgnoringCase('ana@', serialize($job));
+        $this->assertStatus(ParticipantStatus::Withdrawn, $registration);
+
+        $this->listenerFails = true;
+        Event::listen(ParticipantWithdrawn::class, function (): void {
+            if ($this->listenerFails) {
+                throw new RuntimeException('Fallo con ana@example.test dentro');
+            }
+        });
+
+        try {
+            $job->handle();
+            $this->fail('It should have asked for another try');
+        } catch (RegistrationsNotReleasedException $exception) {
+            $this->assertStringNotContainsString('ana@', $exception->getMessage());
+            $this->assertNull($exception->getPrevious());
+        }
     }
 
     public function test_an_address_nobody_verified_proves_nothing(): void
@@ -317,6 +412,13 @@ final class GoneAccountsTest extends ModuleTestCase
 
     private function leave(string $way): void
     {
+        if ($way === 'at once') {
+            // As when the administration deletes an account in use
+            DB::transaction(fn () => $this->leave('both'));
+
+            return;
+        }
+
         if ($way !== 'anonymize') {
             $this->gone->delete();
         }
@@ -362,12 +464,12 @@ final class GoneAccountsTest extends ModuleTestCase
         ]);
     }
 
-    private function guest(string $email): ParticipantModel
+    private function guest(string $email, string $name = 'Ana', ?TournamentModel $tournament = null): ParticipantModel
     {
         return ParticipantModel::create([
             'id' => (string) Str::uuid(),
-            'tournament_id' => $this->tournament()->id,
-            'guest_name' => 'Ana',
+            'tournament_id' => ($tournament ?? $this->tournament())->id,
+            'guest_name' => $name,
             'guest_email' => $email,
             'status' => ParticipantStatus::Confirmed->value,
             'registered_at' => now()->subDay(),
