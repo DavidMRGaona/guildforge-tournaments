@@ -20,6 +20,7 @@ use App\Application\Modules\DTOs\NavigationItemDTO;
 use App\Application\Modules\DTOs\PagePrefixDTO;
 use App\Application\Modules\DTOs\PermissionDTO;
 use App\Application\Modules\DTOs\SlotRegistrationDTO;
+use App\Application\PeriodActivities\Contracts\PeriodActivitySourceInterface;
 use App\Application\PersonalData\Contracts\PersonalDataSourceInterface;
 use App\Application\Profiles\Contracts\ProfileSectionInterface;
 use App\Application\Profiles\Contracts\ProfileStatInterface;
@@ -102,6 +103,7 @@ use Modules\Tournaments\Infrastructure\Linking\TournamentLinkableRecordSource;
 use Modules\Tournaments\Infrastructure\Mail\TournamentMailSubjectTitleSource;
 use Modules\Tournaments\Infrastructure\Media\TournamentMediaSource;
 use Modules\Tournaments\Infrastructure\Observers\TournamentObserver;
+use Modules\Tournaments\Infrastructure\PeriodActivities\TournamentPeriodActivitySource;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\GameProfileModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Repositories\EloquentGameProfileRepository;
@@ -889,6 +891,19 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
     {
         return [
             TournamentActivitySource::class,
+        ];
+    }
+
+    /**
+     * The tournaments held in a period, with how many people took part (core contract, #1021), for
+     * the association's report of its activities.
+     *
+     * @return array<class-string<PeriodActivitySourceInterface>>
+     */
+    public function registerPeriodActivitySources(): array
+    {
+        return [
+            TournamentPeriodActivitySource::class,
         ];
     }
 

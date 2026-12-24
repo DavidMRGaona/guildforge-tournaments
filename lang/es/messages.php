@@ -1015,6 +1015,11 @@ return [
         ],
     ],
 
+    // The tournaments of a period, for the association's report (core period activities)
+    'period_activities' => [
+        'label' => 'Torneos',
+    ],
+
     // Server-rendered page metadata (link previews and search engines)
     'surveys' => [
         'source_label' => 'Torneo',
