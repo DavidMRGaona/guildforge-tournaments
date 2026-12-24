@@ -343,6 +343,18 @@ Tras una inscripción de invitado correcta, el navegador guarda los identificado
 - Categoría `preferences`: solo se escribe y se lee si el visitante la ha aceptado en el banner, preguntando al contrato de consentimiento del core (`hasCookieConsent('preferences')` de `@/contracts/cookieConsent`); sin un módulo de consentimiento en la página no se guarda nada.
 - La cookie se declara en el registro del core: si el módulo `cookie-consent` está instalado, aparece en la categoría de preferencias del banner y de la política de cookies. Los textos están en `lang/es/messages.php` (`cookies.*`).
 
+## Cuentas que se dan de baja
+
+Cuando una cuenta se desactiva, por baja propia o desde el panel, sus inscripciones en los torneos que no han empezado se cancelan (`ReleaseSpotsOfGoneAccount` → `GoneAccountRegistrations`):
+
+- **Cuáles**: las activas (`registered`, `confirmed`, `checked_in`) mientras el torneo no esté en curso ni haya llegado la hora del evento, la misma regla que al cancelar desde la web. También las de invitado hechas con el email verificado de la cuenta. Lo empezado, terminado o cancelado no cambia.
+- **Avisos**: la organización recibe los de cualquier cancelación, sin el email de la persona. A quien se va no se le escribe.
+- **La organización**: quien está en el campo **Organización** sigue en él.
+- **Si la cuenta se recupera**, la inscripción no vuelve: hay que apuntarse otra vez.
+- **Al anonimizar** la cuenta se comprueba de nuevo, después de borrar sus datos.
+- **Fallos**: va en cola después del commit, con tres intentos, y no impide la baja. Cada inscripción se cancela por separado, con sus avisos en la misma transacción, y en el registro solo quedan ids y la clase del error.
+- **Bloqueos**: primero la cuenta (`AccountPresenceInterface`) y después el torneo, igual que al inscribirse. Una cuenta que ya no está no puede ocupar plaza, ni desde el panel.
+
 ## Encuestas
 
 Los torneos son sujetos encuestables a través del contrato del core (`SurveySubjectSourceInterface`, tipo `tournament`). El módulo no depende de ningún módulo de encuestas: sin uno instalado, nada cambia.
@@ -456,7 +468,7 @@ Solo entra lo que quien mira ya vería en la página del torneo, con la misma re
 | Momento | Destinatarios |
 |---------|---------------|
 | Inscripción (`ParticipantRegistered`) | Participante y email de notificaciones del torneo. Con confirmación manual, mientras la inscripción espera la aprobación el correo dice que se ha recibido, no que está confirmada |
-| Cancelación de la inscripción (`ParticipantWithdrawn`) | Participante y email de notificaciones del torneo |
+| Cancelación de la inscripción (`ParticipantWithdrawn`) | Participante y email de notificaciones del torneo. Si es porque la cuenta se da de baja, solo el email de notificaciones |
 | Inscripción de invitado pendiente (`GuestConfirmationRequested`) | Invitado, con el enlace de confirmación |
 | Inscripción de invitado caducada | Invitado, con la invitación a volver a apuntarse |
 | Torneo cancelado desde el panel (`TournamentCancelled`) | Cada participante activo |
@@ -520,7 +532,7 @@ src/modules/tournaments/
 │   │   └── Resources/          # TournamentResource (Participantes, Rondas), GameProfileResource
 │   ├── Http/                   # Controladores, requests y resources
 │   ├── Infrastructure/         # Persistencia Eloquent y servicios
-│   ├── Listeners/              # Correos de inscripción y cancelación
+│   ├── Listeners/              # Correos de inscripción y cancelación, cuentas que se dan de baja
 │   ├── Notifications/
 │   ├── Policies/
 │   └── TournamentsServiceProvider.php

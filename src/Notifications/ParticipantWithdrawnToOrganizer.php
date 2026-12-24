@@ -31,7 +31,7 @@ final class ParticipantWithdrawnToOrganizer extends Notification implements Shou
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
+        $mail = (new MailMessage)
             ->subject(__('tournaments::messages.emails.withdrawal.subject', [
                 'tournament' => $this->tournamentName,
             ]))
@@ -39,12 +39,17 @@ final class ParticipantWithdrawnToOrganizer extends Notification implements Shou
             ->line(LiteralMailLine::translated('tournaments::messages.emails.withdrawal.body', [
                 'name' => $this->participantName,
                 'tournament' => $this->tournamentName,
-            ]))
-            ->line(LiteralMailLine::translated('tournaments::messages.emails.withdrawal.participant_info', [
-                'email' => $this->participantEmail,
-            ]))
-            ->line(__('tournaments::messages.emails.withdrawal.remaining', [
-                'count' => $this->remainingParticipants,
             ]));
+
+        // Not of an account that is gone (tournaments#252)
+        if ($this->participantEmail !== '') {
+            $mail->line(LiteralMailLine::translated('tournaments::messages.emails.withdrawal.participant_info', [
+                'email' => $this->participantEmail,
+            ]));
+        }
+
+        return $mail->line(__('tournaments::messages.emails.withdrawal.remaining', [
+            'count' => $this->remainingParticipants,
+        ]));
     }
 }

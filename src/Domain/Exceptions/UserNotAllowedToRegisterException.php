@@ -14,6 +14,14 @@ final class UserNotAllowedToRegisterException extends DomainException
     }
 
     /**
+     * Deactivated or anonymized, maybe while it was signing up.
+     */
+    public static function accountUnavailable(string $tournamentId, string $userId): self
+    {
+        return new self("User {$userId} is no longer active and cannot register for tournament {$tournamentId}.");
+    }
+
+    /**
      * @param  array<string>  $allowedRoles
      */
     public static function missingRequiredRole(string $tournamentId, string $userId, array $allowedRoles): self

@@ -5,7 +5,7 @@ summary: Añade participantes, aprueba inscripciones, haz el check-in, retira o 
 category: activities
 audience: panel
 order: 240
-keywords: [participantes, inscritos, inscripciones, jugadores, añadir participante, apuntar a alguien, aprobar inscripción, confirmar participante, confirmación manual, check-in, presentado, retirar, dar de baja, descalificar, expulsar, invitado, invitado/a, anonimizado, borrar datos, protección de datos, sin cuenta, email sin confirmar, posible duplicado, caducada, semilla, bye recibido]
+keywords: [participantes, inscritos, inscripciones, jugadores, añadir participante, apuntar a alguien, aprobar inscripción, confirmar participante, confirmación manual, check-in, presentado, retirar, dar de baja, descalificar, expulsar, invitado, invitado/a, anonimizado, borrar datos, protección de datos, sin cuenta, cuenta dada de baja, cuenta desactivada, email sin confirmar, posible duplicado, caducada, semilla, bye recibido]
 related: [tournaments.panel.tournament-lifecycle, tournaments.panel.rounds, tournaments.panel.settings, tournaments.panel.overview]
 conditions:
   permissions:
@@ -74,6 +74,14 @@ Pasado un tiempo desde el final del torneo, o desde su cancelación, la web borr
 - Finaliza o cancela cada torneo cuando acabe: el plazo cuenta desde ese momento. Si nadie lo cierra, cuenta desde el final del evento o, si se siguió jugando después, desde la última ronda o el último resultado.
 - Si alguien pide que se borren sus datos antes de que empiece el torneo, su plaza sigue ocupada por **Invitado/a**. Pulsa **Retirar** en su fila para liberarla.
 - También puedes ver un **Invitado/a** retirado antes de tiempo. Es de alguien que se retiró con su cuenta, se apuntó después sin ella y al final recuperó su inscripción con la cuenta. Sigue en la lista con su nombre, en la fila de su cuenta, y ocupa una sola plaza.
+
+## Cuando una cuenta se da de baja
+
+Si alguien da de baja su cuenta, o la administración la desactiva, sus inscripciones en los torneos que no han empezado pasan solas a **Retirado** y sus plazas quedan libres. La organización recibe el mismo aviso que con cualquier cancelación, sin el email de esa persona.
+
+- Los torneos en curso o finalizados no cambian. En uno en curso, retira a esa persona con **Retirar** para que no salga en las siguientes rondas.
+- Quien está en el campo **Organización** sigue en él. Cámbialo tú si hace falta.
+- Si la cuenta se recupera, la inscripción no vuelve: esa persona tiene que apuntarse otra vez, o puedes añadirla tú.
 
 ## Si algo no sale bien
 
