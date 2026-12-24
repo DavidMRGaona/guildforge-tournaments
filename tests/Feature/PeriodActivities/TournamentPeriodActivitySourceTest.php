@@ -113,7 +113,8 @@ final class TournamentPeriodActivitySourceTest extends PeriodActivitySourceTestC
     #[TestWith([TournamentStatus::Finished])]
     public function test_without_check_in_whoever_has_a_confirmed_place_counts(TournamentStatus $status): void
     {
-        $tournament = $this->held($status);
+        // Whoever is registered still waits for the organization's approval
+        $tournament = $this->held($status, ['requires_manual_confirmation' => true]);
         $accounts = [
             $this->registration($tournament, ParticipantStatus::Confirmed)->user_id,
             // The panel may note an arrival anyway
@@ -158,8 +159,9 @@ final class TournamentPeriodActivitySourceTest extends PeriodActivitySourceTestC
 
     #[TestWith([TournamentStatus::RegistrationOpen])]
     #[TestWith([TournamentStatus::RegistrationClosed])]
-    public function test_arrivals_say_nothing_until_the_tournament_starts(TournamentStatus $status): void
+    public function test_early_arrivals_say_nothing_before_either_starts(TournamentStatus $status): void
     {
+        $this->travelTo($this->at('2026-05-16 16:59'));
         $tournament = $this->held($status, ['requires_check_in' => true, 'requires_manual_confirmation' => true]);
         $accounts = [
             $this->registration($tournament, ParticipantStatus::Confirmed)->user_id,
@@ -175,20 +177,55 @@ final class TournamentPeriodActivitySourceTest extends PeriodActivitySourceTestC
         $this->assertPeople($accounts, 0, $attendance->people);
     }
 
-    /** Nobody confirms anything there: whoever signs up stays «registered» until they arrive */
-    public function test_a_registration_only_waiting_for_the_check_in_is_a_confirmed_place(): void
+    /** Nothing starts nor closes a tournament on its own: the organization may play it without the site */
+    #[TestWith([TournamentStatus::InProgress, '2026-05-16 16:50'])]
+    #[TestWith([TournamentStatus::RegistrationOpen, '2026-05-16 17:00'])]
+    #[TestWith([TournamentStatus::RegistrationClosed, '2027-01-15 12:00'])]
+    public function test_arrivals_count_once_the_tournament_or_its_event_starts(TournamentStatus $status, string $now): void
     {
-        $tournament = $this->held(TournamentStatus::RegistrationOpen, ['requires_check_in' => true, 'allow_guests' => true]);
-        $registered = $this->registration($tournament, ParticipantStatus::Registered);
+        $this->travelTo($this->at($now));
+        $tournament = $this->held($status, ['requires_check_in' => true]);
+        $accounts = [
+            $this->arrival($tournament)->user_id,
+            $this->arrival($tournament, ParticipantStatus::Withdrawn)->user_id,
+        ];
+        foreach (range(1, 3) as $ignored) {
+            $this->registration($tournament, ParticipantStatus::Registered);
+        }
+
+        $attendance = $this->activityOf($tournament)->attendance;
+
+        $this->assertSame(AttendanceBasis::Actual, $attendance->basis);
+        $this->assertPeople($accounts, 0, $attendance->people);
+    }
+
+    /**
+     * What the organization adds from the panel stays «registered», and so did the web's registrations
+     * before they were admitted on their own.
+     */
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_a_registration_with_nothing_pending_is_a_confirmed_place(bool $checkIn): void
+    {
+        $tournament = $this->held(attributes: ['requires_check_in' => $checkIn, 'allow_guests' => true]);
+        $service = $this->app->make(ParticipantManagementServiceInterface::class);
+        $user = UserModel::factory()->create();
+        $service->registerByOrganization(new RegisterParticipantDTO(tournamentId: $tournament->id, userId: (string) $user->id));
+        // Added with only a name: there is no address to confirm
+        $service->registerByOrganization(new RegisterParticipantDTO(tournamentId: $tournament->id, guestName: 'Invitada'));
         $this->guest($tournament, attributes: ['status' => ParticipantStatus::Registered->value]);
         // Never followed the link sent to them
         $this->guest($tournament, email: 'pending@example.com', attributes: ['status' => ParticipantStatus::Registered->value, 'email_confirmed_at' => null]);
         $this->registration($tournament, ParticipantStatus::Withdrawn);
 
-        $attendance = $this->activityOf($tournament)->attendance;
+        $before = $this->activityOf($tournament)->attendance;
 
-        $this->assertSame(AttendanceBasis::ConfirmedRegistrations, $attendance->basis);
-        $this->assertPeople([$registered->user_id], 1, $attendance->people);
+        $this->assertSame(AttendanceBasis::ConfirmedRegistrations, $before->basis);
+        $this->assertPeople([(string) $user->id], 2, $before->people);
+
+        // Without their addresses, the one who never confirmed is still told from the rest
+        $this->app->make(ParticipantEraser::class)->guests(static fn (Builder $guests): Builder => $guests->where('tournament_id', $tournament->id));
+        $this->assertEquals($before, $this->activityOf($tournament)->attendance);
     }
 
     /** A tournament that was played had people in it: without a single arrival, nobody noted who came */
@@ -205,20 +242,34 @@ final class TournamentPeriodActivitySourceTest extends PeriodActivitySourceTestC
 
     /**
      * Somebody with a withdrawn registration of their account takes over the one they made as a guest,
-     * already arrived: both rows keep the arrival, and they are one person.
+     * already arrived: both rows keep the arrival, and they are one person. So they are if they then
+     * withdraw and come back, which starts their arrival anew.
      */
-    public function test_a_guest_who_arrived_and_moved_to_their_account_counts_once(): void
+    #[TestWith([false, true])]
+    #[TestWith([false, false])]
+    #[TestWith([true, true])]
+    #[TestWith([true, false])]
+    public function test_a_guest_who_arrived_and_moved_to_their_account_counts_once(bool $comesBack, bool $signedUpOnTheSite): void
     {
-        $tournament = $this->tournament(TournamentStatus::RegistrationOpen, ['allow_guests' => true, 'requires_check_in' => true]);
+        $this->travelTo($this->at('2026-05-16 15:00'));
+        $tournament = $this->held(TournamentStatus::RegistrationOpen, ['allow_guests' => true, 'requires_check_in' => true]);
         $user = UserModel::factory()->create(['email' => 'ana@example.com']);
-        $this->enroll($tournament, $user, ParticipantStatus::Withdrawn);
-        $guest = $this->guest($tournament);
+        $own = $this->enroll($tournament, $user, ParticipantStatus::Withdrawn);
+        $this->travel(5)->minutes();
+        // Whoever the organization adds is sent no link
+        $guest = $this->guest($tournament, attributes: ['confirmation_sent_at' => $signedUpOnTheSite ? now()->subDays(3) : null]);
         $service = $this->app->make(ParticipantManagementServiceInterface::class);
+        $register = new RegisterParticipantDTO(tournamentId: $tournament->id, userId: (string) $user->id);
         $service->checkIn($guest->id);
-        $service->register(new RegisterParticipantDTO(tournamentId: $tournament->id, userId: (string) $user->id));
+        $service->register($register);
         $this->assertNotNull($guest->refresh()->checked_in_at, 'The row left behind keeps the arrival.');
+        if ($comesBack) {
+            $service->withdraw($own->id);
+            $service->register($register);
+            $this->travel(5)->minutes();
+            $service->checkIn($own->id);
+        }
         $tournament->update(['status' => TournamentStatus::InProgress]);
-        $tournament->event?->update(['start_date' => $this->at('2026-05-16 17:00')]);
 
         $attendance = $this->activityOf($tournament)->attendance;
 
@@ -226,16 +277,31 @@ final class TournamentPeriodActivitySourceTest extends PeriodActivitySourceTestC
         $this->assertPeople([(string) $user->id], 0, $attendance->people);
     }
 
-    /** The whole queue may be checked in at once: the same instant does not make two people one */
-    public function test_a_guest_who_arrived_with_somebody_else_and_left_still_counts(): void
+    /**
+     * Dates alike do not make one person of a guest and somebody with an account who took over a guest's
+     * registration, or was added by the organization at the same time.
+     *
+     * @param  array<string, string|null>  $account
+     * @param  array<string, string|null>  $guest
+     */
+    #[TestWith([['confirmation_sent_at' => '2026-05-01 10:00'], ['confirmation_sent_at' => '2026-05-01 10:01']])]
+    #[TestWith([['confirmation_sent_at' => '2026-05-01 10:00'], ['confirmation_sent_at' => '2026-05-01 10:00', 'email_confirmed_at' => '2026-05-01 12:01']])]
+    #[TestWith([['confirmation_sent_at' => '2026-05-01 10:00'], ['confirmation_sent_at' => '2026-05-01 10:00', 'status' => 'checked_in']])]
+    #[TestWith([['confirmation_sent_at' => null, 'created_at' => '2026-05-01 12:00'], []])]
+    #[TestWith([['confirmation_sent_at' => null, 'email_confirmed_at' => null], ['email_confirmed_at' => null]])]
+    public function test_a_guest_who_arrived_and_left_is_not_taken_for_somebody_else(array $account, array $guest): void
     {
         $tournament = $this->held(attributes: ['requires_check_in' => true]);
-        $arrivedAt = now();
-        $account = $this->arrival($tournament);
-        $account->update(['checked_in_at' => $arrivedAt]);
-        $this->guest($tournament, attributes: ['status' => ParticipantStatus::Withdrawn->value, 'checked_in_at' => $arrivedAt]);
+        $arrival = $this->arrival($tournament);
+        $arrival->forceFill(['checked_in_at' => '2026-05-16 16:30', 'email_confirmed_at' => '2026-05-01 12:00', ...$account])->save();
+        $this->guest($tournament, attributes: [
+            'status' => ParticipantStatus::Withdrawn->value,
+            'checked_in_at' => '2026-05-16 16:30',
+            'email_confirmed_at' => '2026-05-01 12:00',
+            ...$guest,
+        ]);
 
-        $this->assertPeople([$account->user_id], 1, $this->activityOf($tournament)->attendance->people);
+        $this->assertPeople([$arrival->user_id], 1, $this->activityOf($tournament)->attendance->people);
     }
 
     #[TestWith([true])]

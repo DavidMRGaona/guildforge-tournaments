@@ -14,12 +14,14 @@ use App\Domain\PeriodActivities\PeriodActivityAccess;
 use App\Domain\PeriodActivities\PeriodActivityKind;
 use App\Domain\PeriodActivities\ValueObjects\ActivityPeriod;
 use App\Infrastructure\Persistence\Eloquent\Models\EventModel;
+use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Modules\Tournaments\Domain\Enums\ParticipantStatus;
 use Modules\Tournaments\Domain\Enums\TournamentStatus;
+use Modules\Tournaments\Domain\Services\Clock;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\ParticipantModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
 
@@ -36,9 +38,9 @@ use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentMod
  * Who attended:
  *
  * - with check-in, whoever arrived, also when they withdrew or were disqualified later;
- * - without it, whoever has a confirmed place, which is who can be paired: confirmed or checked in;
- * - with check-in, but before the tournament starts or when no arrival was ever noted, a 0 would not
- *   be an attendance: the confirmed places are given instead, and said to be so.
+ * - without it, whoever has a confirmed place;
+ * - with check-in, but before it starts or when no arrival was ever noted, a 0 would not be an
+ *   attendance: the confirmed places are given instead, and said to be so.
  *
  * The volunteers are its organizers, by id, although no page shows them: only totals leave the contract.
  */
@@ -50,6 +52,7 @@ final readonly class TournamentPeriodActivitySource implements PeriodActivitySou
     public function __construct(
         private TimezoneServiceInterface $timezone,
         private AssociationMembershipServiceInterface $membership,
+        private Clock $clock,
     ) {}
 
     public function type(): string
@@ -71,10 +74,11 @@ final readonly class TournamentPeriodActivitySource implements PeriodActivitySou
 
         $organizers = $this->organizersOf($tournaments);
         $memberRole = $this->membership->roleName();
+        $now = $this->clock->now();
 
         return array_values($tournaments->map(static fn (TournamentModel $tournament): PeriodActivityDTO => PeriodActivityDTO::locate(
             $tournament->id,
-            static fn (): PeriodActivityDTO => self::activity($tournament, $organizers[$tournament->id] ?? [], $memberRole),
+            static fn (): PeriodActivityDTO => self::activity($tournament, $organizers[$tournament->id] ?? [], $memberRole, $now),
         ))->all());
     }
 
@@ -91,7 +95,7 @@ final readonly class TournamentPeriodActivitySource implements PeriodActivitySou
                 ->where('start_date', '<', $this->timezone->toStorage($period->end)))
             ->with([
                 'event:id,start_date,end_date,location',
-                'participants:id,tournament_id,user_id,status,checked_in_at,email_confirmed_at,confirmation_sent_at',
+                'participants:id,tournament_id,user_id,status,checked_in_at,email_confirmed_at,confirmation_sent_at,created_at',
             ])
             ->orderBy(EventModel::query()->select('start_date')->whereColumn('events.id', 'tournaments_tournaments.event_id'))
             ->orderBy('id')
@@ -117,7 +121,7 @@ final readonly class TournamentPeriodActivitySource implements PeriodActivitySou
     /**
      * @param  list<string>  $organizers
      */
-    private static function activity(TournamentModel $tournament, array $organizers, ?string $memberRole): PeriodActivityDTO
+    private static function activity(TournamentModel $tournament, array $organizers, ?string $memberRole, DateTimeImmutable $now): PeriodActivityDTO
     {
         $event = $tournament->event ?? throw new LogicException('The tournament has no event.');
         $startsAt = $event->start_date->toDateTimeImmutable();
@@ -130,7 +134,7 @@ final readonly class TournamentPeriodActivitySource implements PeriodActivitySou
             startsAt: $startsAt,
             // Stored without an offset, the hour lived twice in October may read backwards
             endsAt: $endsAt < $startsAt ? null : $endsAt,
-            attendance: self::attendance($tournament),
+            attendance: self::attendance($tournament, $startsAt <= $now),
             // The organization is optional in the panel: with none written down, who ran it is not known
             volunteers: $organizers === [] ? null : new ActivityPeopleDTO($organizers),
             place: $event->location,
@@ -139,9 +143,13 @@ final readonly class TournamentPeriodActivitySource implements PeriodActivitySou
         );
     }
 
-    private static function attendance(TournamentModel $tournament): ActivityAttendanceDTO
+    /**
+     * Nothing starts nor closes a tournament on its own, and one may be played without the site: once
+     * its event starts, the arrivals noted are the attendance whatever its status says.
+     */
+    private static function attendance(TournamentModel $tournament, bool $eventHasStarted): ActivityAttendanceDTO
     {
-        $hasStarted = in_array($tournament->status, [TournamentStatus::InProgress, TournamentStatus::Finished], true);
+        $hasStarted = $eventHasStarted || in_array($tournament->status, [TournamentStatus::InProgress, TournamentStatus::Finished], true);
 
         if ($tournament->requires_check_in && $hasStarted) {
             $arrivals = self::arrivals($tournament);
@@ -157,32 +165,45 @@ final readonly class TournamentPeriodActivitySource implements PeriodActivitySou
     }
 
     /**
-     * Whoever arrived, each once. An account that takes over a guest's registration while it has a
-     * withdrawn one of its own copies the arrival and leaves the guest's row behind, withdrawn and with
-     * nobody in it: the three dates it copied tell that row from another guest who left.
+     * Whoever arrived, each once: a guest's registration that an account took over does not count, since
+     * the account's own says it all.
      *
      * @return Collection<int, ParticipantModel>
      */
     private static function arrivals(TournamentModel $tournament): Collection
     {
-        $arrived = $tournament->participants->whereNotNull('checked_in_at');
-        $dates = static fn (ParticipantModel $participant): string => implode('|', [
-            $participant->checked_in_at?->getTimestamp(),
-            $participant->email_confirmed_at?->getTimestamp(),
-            $participant->confirmation_sent_at?->getTimestamp(),
-        ]);
-        $ofAccounts = $arrived->whereNotNull('user_id')->map($dates)->all();
+        $accounts = $tournament->participants->whereNotNull('user_id');
 
-        return $arrived->reject(static fn (ParticipantModel $participant): bool => $participant->user_id === null
-            && $participant->status === ParticipantStatus::Withdrawn
-            && in_array($dates($participant), $ofAccounts, true));
+        return $tournament->participants
+            ->whereNotNull('checked_in_at')
+            ->reject(static fn (ParticipantModel $participant): bool => $participant->user_id === null
+                && $participant->status === ParticipantStatus::Withdrawn
+                && $accounts->contains(static fn (ParticipantModel $account): bool => self::tookOver($account, $participant)));
     }
 
     /**
-     * Confirmed or checked in: who can be paired. In a tournament with check-in that nobody has to
-     * approve, a registration with nothing else pending stays registered until the person arrives, and
-     * its place is as firm. Registered means anything else elsewhere: waiting for the organization, or
-     * for a guest to confirm their address.
+     * An account with a withdrawn registration of its own takes over a guest's by copying it, and leaves
+     * the guest's row behind, withdrawn and with nobody in it. When the address was confirmed and the
+     * link sent are never changed afterwards, unlike the arrival, so they tell that row from another
+     * guest who left. With no link sent, a confirmation dated when the account's registration was made
+     * is its own and not a copy, as in ParticipantModel::scopeClaimedByAnAccount().
+     */
+    private static function tookOver(ParticipantModel $account, ParticipantModel $guest): bool
+    {
+        $confirmedAt = $account->email_confirmed_at?->getTimestamp();
+        $sentAt = $account->confirmation_sent_at?->getTimestamp();
+
+        return $confirmedAt !== null
+            && $confirmedAt === $guest->email_confirmed_at?->getTimestamp()
+            && $sentAt === $guest->confirmation_sent_at?->getTimestamp()
+            && ($sentAt !== null || $confirmedAt !== $account->created_at?->getTimestamp());
+    }
+
+    /**
+     * Confirmed, checked in, or registered with nothing pending: neither the organization's approval nor
+     * a guest's confirmation of their address. The last ones stay registered until they arrive when there
+     * is check-in, when the organization adds them, and in tournaments that started before registrations
+     * were admitted on their own.
      */
     private static function hasConfirmedPlace(ParticipantModel $participant, TournamentModel $tournament): bool
     {
@@ -191,7 +212,6 @@ final readonly class TournamentPeriodActivitySource implements PeriodActivitySou
         }
 
         return $participant->status === ParticipantStatus::Registered
-            && $tournament->requires_check_in
             && ! $tournament->requires_manual_confirmation
             && ($participant->user_id !== null || $participant->email_confirmed_at !== null);
     }
