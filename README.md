@@ -25,7 +25,7 @@ Módulo de GuildForge para organizar torneos vinculados a eventos: inscripción 
 
 ## Requisitos
 
-- GuildForge core `^3.121.0` (asistencia del evento con los invitados a los que no se puede escribir. Antes, avisos que declaran a quién nombran. Antes, contrato de datos personales y plazos de conservación. Antes, valores escritos por personas como texto en los correos, `LiteralMailLine`; antes, correos editables desde el panel e «Información para los inscritos», miniaturas de la biblioteca de medios que cada fuente declara, perfil público con secciones y contadores de módulos, almacenamiento de fechas en UTC, zona horaria de visualización, contrato de encuestas y campo «Encuesta al terminar»)
+- GuildForge core `^3.126.0` (invitados que siguen contando una sola vez en el evento al borrar sus datos. Antes, asistencia del evento con los invitados a los que no se puede escribir. Antes, avisos que declaran a quién nombran. Antes, contrato de datos personales y plazos de conservación. Antes, valores escritos por personas como texto en los correos, `LiteralMailLine`; antes, correos editables desde el panel e «Información para los inscritos», miniaturas de la biblioteca de medios que cada fuente declara, perfil público con secciones y contadores de módulos, almacenamiento de fechas en UTC, zona horaria de visualización, contrato de encuestas y campo «Encuesta al terminar»)
 - PHP >= 8.5, Laravel >= 13, Filament 5
 
 El core rechaza el módulo si no se cumplen (`module.json` → `requires`).
@@ -376,6 +376,7 @@ El torneo dice al core quién participa en su evento a través del contrato `Eve
 - **No cuentan** las inscripciones pendientes, retiradas, descalificadas o caducadas, ni las de un torneo en borrador o cancelado.
 - **La organización** solo cuenta si también juega.
 - **Los invitados a los que no se puede escribir** (apuntados desde el panel solo con el nombre, con una dirección mal escrita o con los datos ya borrados al vencer su plazo) cuentan en la asistencia del evento como número, sin decir quiénes son (core ≥ 3.121). Cuentan desde el principio, así que la cifra no cambia al borrar sus datos.
+- **Un invitado con otra inscripción en el evento** (con otro módulo, o con su cuenta) cuenta una vez, porque se le reconoce por su email. Al borrar sus datos, el módulo pregunta al core si esa persona sigue contando por otra inscripción (`ErasedEventGuestsInterface`, core#1281, core ≥ 3.126) y, si es así, marca la fila (`counted_elsewhere`) para que no vuelva a contar. La marca es un sí o un no: nunca dice cuál es la otra inscripción. Las cifras del propio torneo no cambian. Los invitados borrados antes de la versión que lo hace siguen contando aparte, porque ya no se puede saber quiénes eran.
 
 ## Memoria de actividades
 

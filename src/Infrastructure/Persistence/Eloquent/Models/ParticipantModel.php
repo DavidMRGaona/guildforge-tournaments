@@ -40,6 +40,7 @@ use Modules\Tournaments\Infrastructure\PersonalData\NamedParticipants;
  * @property string|null $fingerprint
  * @property Carbon|null $reminder_sent_at
  * @property Carbon|null $anonymized_at
+ * @property bool $counted_elsewhere
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read TournamentModel $tournament
@@ -80,6 +81,7 @@ final class ParticipantModel extends Model
         'fingerprint',
         'reminder_sent_at',
         'anonymized_at',
+        'counted_elsewhere',
     ];
 
     /**
@@ -99,6 +101,7 @@ final class ParticipantModel extends Model
             'confirmation_mode' => GuestConfirmationMode::class,
             'reminder_sent_at' => 'datetime',
             'anonymized_at' => 'datetime',
+            'counted_elsewhere' => 'boolean',
         ];
     }
 

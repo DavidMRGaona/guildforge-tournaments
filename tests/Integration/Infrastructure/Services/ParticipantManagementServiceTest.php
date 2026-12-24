@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tournaments\Tests\Integration\Infrastructure\Services;
 
+use App\Application\EventParticipants\Services\ErasedEventGuestsInterface;
 use App\Application\SiteNotifications\Services\NoticesNamingPeopleInterface;
 use App\Infrastructure\Persistence\Eloquent\Models\EventModel;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
@@ -14,6 +15,7 @@ use Modules\Tournaments\Application\DTOs\RegisterParticipantDTO;
 use Modules\Tournaments\Domain\Enums\ParticipantStatus;
 use Modules\Tournaments\Domain\Enums\TournamentStatus;
 use Modules\Tournaments\Domain\Events\ParticipantRegistered;
+use Modules\Tournaments\Infrastructure\EventParticipants\TournamentEventParticipantSource;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\ParticipantModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Repositories\EloquentParticipantRepository;
@@ -53,7 +55,12 @@ final class ParticipantManagementServiceTest extends TestCase
             new EloquentTournamentRepository,
             new EloquentParticipantRepository,
             $this->app->make(UserDataProvider::class),
-            new ParticipantEraser(new SystemClock, new NamedParticipants($this->app->make(NoticesNamingPeopleInterface::class))),
+            new ParticipantEraser(
+                new SystemClock,
+                new NamedParticipants($this->app->make(NoticesNamingPeopleInterface::class)),
+                new TournamentEventParticipantSource(new EloquentParticipantRepository),
+                $this->app->make(ErasedEventGuestsInterface::class),
+            ),
         );
     }
 

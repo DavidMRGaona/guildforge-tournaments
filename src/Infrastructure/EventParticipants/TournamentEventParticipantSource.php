@@ -16,7 +16,10 @@ use Modules\Tournaments\Domain\Repositories\ParticipantRepositoryInterface;
  * of a tournament's own survey). A draft or cancelled tournament never took place, and organizers
  * count only when they play. Accounts go whatever their state: the core reader, which joins every
  * source, sorts out the ones nobody can reach. Guests with a place and no address to write to, erased
- * or never given, go as a number (core#1173).
+ * or never given, go as a number (core#1173), but for the erased ones who still count in the event
+ * through another registration (core#1281).
+ *
+ * ParticipantEraser asks it who is in `guests` before erasing them, so that rule is only here.
  */
 final readonly class TournamentEventParticipantSource implements EventParticipantSourceInterface
 {
@@ -45,7 +48,10 @@ final readonly class TournamentEventParticipantSource implements EventParticipan
                 ),
                 array_filter($players, static fn (Participant $player): bool => $player->isReachableGuest()),
             )),
-            unidentified: count(array_filter($players, static fn (Participant $player): bool => $player->isUnreachableGuest())),
+            unidentified: count(array_filter(
+                $players,
+                static fn (Participant $player): bool => $player->isUnreachableGuest() && ! $player->countedElsewhere(),
+            )),
         );
     }
 }
