@@ -36,7 +36,7 @@ final class TournamentsPolicyPieces extends AbstractPrivacyPolicyPieces
             new PolicyUseDTO(
                 key: 'tournaments.organization',
                 title: 'Organización de torneos',
-                data: 'Qué torneos organiza, si la asociación le indica como quien los organiza, y el correo que la asociación indica en un torneo para recibir sus avisos, que puede ser el de quien lo organiza.',
+                data: 'Qué torneos organiza, si la asociación le indica como quien los organiza, y el correo que la asociación indica en un torneo para recibir sus avisos, que puede ser el de quien lo crea o lo organiza.',
                 legalBasis: 'Interés legítimo en saber quién organiza cada torneo y en que reciba sus avisos (art. 6.1.f RGPD).',
                 legalBases: [PersonalDataLegalBasis::LegitimateInterests],
                 mandatory: 'No. Si pide que se quite, deja de constar y de recibir esos avisos.',
@@ -51,7 +51,7 @@ final class TournamentsPolicyPieces extends AbstractPrivacyPolicyPieces
         return [
             new PolicyLineDTO('Cualquier persona, que puede ver su nombre si participa en un torneo, en la lista de inscritos (si el torneo la muestra), en las rondas con sus resultados y en la clasificación. Si tiene cuenta, sale su nombre público o, si no lo tiene, "Participante sin nombre público". Si se inscribió sin cuenta, sale el nombre que dio.', order: 1),
             new PolicyLineDTO('Quien recibe los avisos de un torneo, que ve el nombre de su cuenta, o el que dio al inscribirse sin ella, y su correo. Si discute un resultado, ve también el motivo.', order: 2),
-            new PolicyLineDTO('Su rival en un torneo, que recibe su nombre y el resultado que usted comunica y, si discute el suyo, el motivo.', order: 3),
+            new PolicyLineDTO('Su rival en un torneo, que recibe su nombre público y el resultado que usted comunica y, si discute el suyo, el motivo.', order: 3),
         ];
     }
 
