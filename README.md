@@ -25,7 +25,7 @@ Módulo de GuildForge para organizar torneos vinculados a eventos: inscripción 
 
 ## Requisitos
 
-- GuildForge core `^3.126.0` (invitados que siguen contando una sola vez en el evento al borrar sus datos. Antes, asistencia del evento con los invitados a los que no se puede escribir. Antes, avisos que declaran a quién nombran. Antes, contrato de datos personales y plazos de conservación. Antes, valores escritos por personas como texto en los correos, `LiteralMailLine`; antes, correos editables desde el panel e «Información para los inscritos», miniaturas de la biblioteca de medios que cada fuente declara, perfil público con secciones y contadores de módulos, almacenamiento de fechas en UTC, zona horaria de visualización, contrato de encuestas y campo «Encuesta al terminar»)
+- GuildForge core `^3.128.0` (textos de los módulos en la política de privacidad. Antes, invitados que siguen contando una sola vez en el evento al borrar sus datos. Antes, asistencia del evento con los invitados a los que no se puede escribir. Antes, avisos que declaran a quién nombran. Antes, contrato de datos personales y plazos de conservación. Antes, valores escritos por personas como texto en los correos, `LiteralMailLine`; antes, correos editables desde el panel e «Información para los inscritos», miniaturas de la biblioteca de medios que cada fuente declara, perfil público con secciones y contadores de módulos, almacenamiento de fechas en UTC, zona horaria de visualización, contrato de encuestas y campo «Encuesta al terminar»)
 - PHP >= 8.5, Laravel >= 13, Filament 5
 
 El core rechaza el módulo si no se cumplen (`module.json` → `requires`).
@@ -355,6 +355,10 @@ Cuando una cuenta se desactiva, por baja propia o desde el panel, sus inscripcio
 - **Al anonimizar** la cuenta se comprueba de nuevo. Las de invitado se cancelan dentro de `eraseFor()`, antes de borrar los datos por los que se reconocen, y el aviso sale en cola tras el commit (`TellOfWithdrawnRegistration`), así que una vista previa no cancela ni avisa. Vale también si la cuenta se desactiva y se anonimiza en la misma transacción.
 - **Fallos**: va en cola después del commit, con tres intentos, y no impide la baja. Cada inscripción se cancela por separado, con sus avisos en la misma transacción, y en el registro solo quedan ids y la clase del error.
 - **Bloqueos**: primero la cuenta (`AccountPresenceInterface`) y después el torneo, igual que al inscribirse. Una cuenta que ya no está no puede ocupar plaza, ni desde el panel.
+
+### Política de privacidad
+
+Lo que la política de privacidad del sitio dice de los torneos está en `src/Infrastructure/Legal/TournamentsPolicyPieces.php` (contrato del core `docs/modules/privacy-policy-pieces.md`), solo en castellano y sin `lang/`. **Si cambia qué datos se guardan, cuánto tiempo o quién los ve, hay que repasar ese texto en el mismo cambio.** `tests/Feature/Legal/PrivacyPolicyPiecesTest.php` compara sus frases con lo que hace el código.
 
 ## Encuestas
 

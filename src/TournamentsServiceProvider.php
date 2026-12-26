@@ -10,6 +10,7 @@ use App\Application\Calendar\Contracts\CalendarAttendanceSourceInterface;
 use App\Application\Cookies\DTOs\DeclaredCookieDTO;
 use App\Application\Cookies\Services\CookieDeclarationRegistryInterface;
 use App\Application\EventParticipants\Contracts\EventParticipantSourceInterface;
+use App\Application\Legal\Contracts\PrivacyPolicyPiecesInterface;
 use App\Application\Linking\Contracts\LinkableRecordSourceInterface;
 use App\Application\Mail\Content\Contracts\EditableMailInterface;
 use App\Application\Mail\Contracts\MailSubjectTitleSourceInterface;
@@ -102,6 +103,7 @@ use Modules\Tournaments\Infrastructure\Activity\AnnouncesActivityChanges;
 use Modules\Tournaments\Infrastructure\Activity\TournamentActivitySource;
 use Modules\Tournaments\Infrastructure\Calendar\TournamentAttendanceSource;
 use Modules\Tournaments\Infrastructure\EventParticipants\TournamentEventParticipantSource;
+use Modules\Tournaments\Infrastructure\Legal\TournamentsPolicyPieces;
 use Modules\Tournaments\Infrastructure\Linking\TournamentLinkableRecordSource;
 use Modules\Tournaments\Infrastructure\Mail\TournamentMailSubjectTitleSource;
 use Modules\Tournaments\Infrastructure\Media\TournamentMediaSource;
@@ -888,6 +890,16 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
             ResultsPersonalDataSource::class,
             OrganizersPersonalDataSource::class,
         ];
+    }
+
+    /**
+     * What the privacy policy says about the module (core >= 3.128, core#1278).
+     *
+     * @return array<class-string<PrivacyPolicyPiecesInterface>>
+     */
+    public function registerPrivacyPolicyPieces(): array
+    {
+        return [TournamentsPolicyPieces::class];
     }
 
     /**
