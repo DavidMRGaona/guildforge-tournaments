@@ -33,7 +33,7 @@ final class PrivacyPolicyPiecesTest extends PrivacyPolicyPiecesTestCase
         $this->assertNotContains('tournaments', $policy->reserveModules);
         $this->assertNotContains('tournaments', array_map(static fn ($gap): string => $gap->module, $policy->gaps));
 
-        foreach (['<h3>Torneos</h3>', '<h3>Organización de torneos</h3>', 'Quien recibe los avisos de un torneo, que ve el nombre de su cuenta', 'Su rival en un torneo, que recibe su nombre público'] as $said) {
+        foreach (['<h3>Torneos</h3>', '<h3>Organización de torneos</h3>', 'Quien recibe por correo los avisos de un torneo, que ve su nombre público', 'Quienes gestionan los torneos de la asociación ven el nombre de su cuenta.', 'Su rival en un torneo, que recibe su nombre público'] as $said) {
             $this->assertStringContainsString($said, $policy->html);
         }
     }
@@ -69,7 +69,7 @@ final class PrivacyPolicyPiecesTest extends PrivacyPolicyPiecesTestCase
     }
 
     /**
-     * «Quien recibe los avisos de un torneo, que ve el nombre… y su correo»
+     * «Quien recibe por correo los avisos de un torneo, que ve su nombre público… y su correo». Who reads which name: AccountNameNeverShownTest.
      */
     public function test_the_address_of_the_tournament_gets_what_the_policy_says(): void
     {

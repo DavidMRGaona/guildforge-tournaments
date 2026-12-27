@@ -441,7 +441,7 @@ final readonly class ParticipantManagementService implements ParticipantManageme
                 participantId: $participantId,
                 tournamentId: $participant->tournamentId(),
                 userId: $participant->userId(),
-                participantName: $name ?? __('tournaments::messages.participants.unknown'),
+                participantName: $this->nameOfGoneAccount($participant, $name),
             );
 
             if ($tellAfterCommit) {
@@ -456,6 +456,17 @@ final readonly class ParticipantManagementService implements ParticipantManageme
 
             return true;
         });
+    }
+
+    /**
+     * One made without signing in goes by the name given then, never by the account's: the notice is
+     * mailed to an address that may be anybody's, and nothing in it says there was an account (#259).
+     */
+    private function nameOfGoneAccount(Participant $participant, ?string $accountName): string
+    {
+        $name = $accountName !== null && $participant->userId() === null ? $participant->guestName() : $accountName;
+
+        return $name ?? __('tournaments::messages.participants.unknown');
     }
 
     public function disqualify(string $participantId, ?string $reason = null): ParticipantResponseDTO

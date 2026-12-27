@@ -50,7 +50,7 @@ final class TournamentsPolicyPieces extends AbstractPrivacyPolicyPieces
     {
         return [
             new PolicyLineDTO('Cualquier persona, que puede ver su nombre si participa en un torneo, en la lista de inscritos (si el torneo la muestra), en las rondas con sus resultados y en la clasificación. Si tiene cuenta, sale su nombre público o, si no lo tiene, "Participante sin nombre público". Si se inscribió sin cuenta, sale el nombre que dio.', order: 1),
-            new PolicyLineDTO('Quien recibe los avisos de un torneo, que ve el nombre de su cuenta, o el que dio al inscribirse sin ella, y su correo. Si discute un resultado, ve también el motivo.', order: 2),
+            new PolicyLineDTO('Quien recibe por correo los avisos de un torneo, que ve su nombre público, si lo tiene, o el que dio al inscribirse sin cuenta, y su correo. Si discute un resultado, ve también el motivo. Quienes gestionan los torneos de la asociación ven el nombre de su cuenta.', order: 2),
             new PolicyLineDTO('Su rival en un torneo, que recibe su nombre público y el resultado que usted comunica y, si discute el suyo, el motivo.', order: 3),
         ];
     }

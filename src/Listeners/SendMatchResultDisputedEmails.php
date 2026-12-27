@@ -28,7 +28,8 @@ use Modules\Tournaments\Notifications\TournamentManagementNotification;
 
 /**
  * Tells the organization, which decides (its address by mail, the accounts that record results in
- * the bell), and the reporter, who may correct the report, that the opponent disputed it.
+ * the bell), and the reporter, who may correct the report, that the opponent disputed it. The mails say
+ * public names, also the one to the address: it may be anybody's.
  */
 final readonly class SendMatchResultDisputedEmails
 {
@@ -64,10 +65,10 @@ final readonly class SendMatchResultDisputedEmails
 
         $notification = fn (?string $recipientName, bool $toOrganization): MatchResultDisputedNotification => new MatchResultDisputedNotification(
             recipientName: $recipientName,
-            disputerName: $this->nameOf($disputer, $toOrganization),
+            disputerName: $this->nameOf($disputer),
             tournamentName: $tournament->name(),
             tournamentSlug: $tournament->slug(),
-            result: $summary($this->nameOf($one, $toOrganization), $this->nameOf($two, $toOrganization)),
+            result: $summary($this->nameOf($one), $this->nameOf($two)),
             reason: (string) $report->disputeReason(),
             toOrganization: $toOrganization,
             tournamentId: $event->tournamentId,

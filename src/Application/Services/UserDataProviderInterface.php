@@ -21,6 +21,12 @@ interface UserDataProviderInterface
     public function getUsersInfo(array $userIds): array;
 
     /**
+     * The `public_name` of getUserInfo(), also of an account already deactivated, whose withdrawal is still
+     * told. Null for one that was erased or never existed.
+     */
+    public function getPublicName(string $userId): ?string;
+
+    /**
      * @return array<string>
      */
     public function getUserRoles(string $userId): array;

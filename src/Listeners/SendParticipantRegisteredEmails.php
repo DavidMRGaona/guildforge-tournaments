@@ -19,6 +19,7 @@ use Modules\Tournaments\Domain\ValueObjects\ParticipantId;
 use Modules\Tournaments\Domain\ValueObjects\TournamentId;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
 use Modules\Tournaments\Listeners\Concerns\MailsParticipants;
+use Modules\Tournaments\Listeners\Concerns\NamesParticipantsToTheAddress;
 use Modules\Tournaments\Listeners\Concerns\NoticesTournamentManagers;
 use Modules\Tournaments\Notifications\AnonymousNotifiable;
 use Modules\Tournaments\Notifications\ParticipantRegisteredToOrganizer;
@@ -28,6 +29,7 @@ use Modules\Tournaments\Notifications\TournamentManagementNotification;
 final readonly class SendParticipantRegisteredEmails
 {
     use MailsParticipants;
+    use NamesParticipantsToTheAddress;
     use NoticesTournamentManagers;
 
     public function __construct(
@@ -88,7 +90,7 @@ final readonly class SendParticipantRegisteredEmails
             $organizerNotifiable = new AnonymousNotifiable($organizerEmail);
             $organizerNotifiable->notify(new ParticipantRegisteredToOrganizer(
                 tournamentName: $tournament->name(),
-                participantName: $participantName,
+                participantName: $this->nameForTheAddress($event->userId, $participantName),
                 participantEmail: $participantEmail,
                 isGuest: $event->isGuest,
                 currentParticipantCount: $currentCount,

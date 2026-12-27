@@ -57,6 +57,13 @@ final readonly class UserDataProvider implements UserDataProviderInterface
         return $result;
     }
 
+    public function getPublicName(string $userId): ?string
+    {
+        $user = UserModel::query()->withTrashed()->whereNull('anonymized_at')->find($userId, ['id', 'display_name']);
+
+        return $user instanceof UserModel ? $this->publicNameOf($user) : null;
+    }
+
     /**
      * The roles in force, as the core decides them: a role paused because it requires
      * membership or two-factor authentication the account lacks is left out.

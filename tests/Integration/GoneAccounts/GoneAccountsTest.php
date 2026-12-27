@@ -141,7 +141,9 @@ final class GoneAccountsTest extends ModuleTestCase
         $this->assertSame([$this->gone->id], json_decode((string) $this->bell()[0]['actors'], true));
         $mails = $this->mails();
         $this->assertSame(['torneos@example.test'], array_column($mails, 'to'));
-        $this->assertStringContainsString('Ana Ruiz', $mails[0]['text']);
+        // By the public name: the address may be anybody's (tournaments#259)
+        $this->assertStringContainsString('Ana', $mails[0]['text']);
+        $this->assertStringNotContainsString('Ruiz', $mails[0]['text']);
         $this->assertStringNotContainsString('ana@example.test', $mails[0]['text']);
         $this->assertStringNotContainsString('Email:', $mails[0]['text']);
     }
@@ -194,6 +196,35 @@ final class GoneAccountsTest extends ModuleTestCase
         $this->assertStatus(ParticipantStatus::Confirmed, $somebodyElses);
         $this->assertCount(1, $this->mails());
         $this->assertCount(1, $this->bell());
+    }
+
+    /**
+     * The address of the tournament may be anybody's: it reads the name given without an account, and
+     * nothing tells it there was one, nor its name (tournaments#259).
+     */
+    public function test_a_registration_made_as_a_guest_is_told_by_the_name_given_then(): void
+    {
+        $this->guest('ana@example.test', 'Ana');
+
+        $this->leave('deactivate');
+
+        $mails = $this->mails();
+        $this->assertSame(['torneos@example.test'], array_column($mails, 'to'));
+        $this->assertStringContainsString('Ana', $mails[0]['text']);
+        $this->assertStringNotContainsString('Ruiz', $mails[0]['text']);
+        // The bell of the managers says what the panel shows of that registration
+        $this->assertStringContainsString('Ana', $this->bell()[0]['title']);
+        $this->assertStringNotContainsString('Ruiz', $this->bell()[0]['title']);
+    }
+
+    public function test_a_guest_of_an_account_anonymized_while_the_job_works_is_named_to_nobody(): void
+    {
+        $registration = $this->guest('ana@example.test', 'Ana');
+
+        app(ParticipantManagementServiceInterface::class)->withdrawGoneAccount($registration->id, null);
+
+        $this->assertStatus(ParticipantStatus::Withdrawn, $registration);
+        $this->assertStringNotContainsString('Ana', $this->mails()[0]['text']);
     }
 
     #[DataProvider('waysOfLeaving')]
