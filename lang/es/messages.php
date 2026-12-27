@@ -332,6 +332,7 @@ return [
 
     'validation' => [
         'gdpr_consent_required' => 'Debes aceptar la política de privacidad',
+        'data_consent_required' => 'Debes aceptar el tratamiento de tus datos',
         'registration_closes_after_start' => 'El cierre de inscripción no puede ser posterior al inicio del evento (:date)',
     ],
 

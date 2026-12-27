@@ -323,7 +323,7 @@ Los perfiles del sistema no se pueden borrar y solo se puede editar su descripci
 
 ## Inscripciones de invitados
 
-Un invitado se inscribe con nombre, email y consentimiento, y su inscripción no cuenta hasta que confirma el email.
+Un invitado se inscribe con nombre, email y consentimiento, y su inscripción no cuenta hasta que confirma el email. La casilla del consentimiento, también la del check-in, es `GuestDataConsent.vue`: enlaza la política de privacidad solo mientras está publicada (`PrivacyPolicyLink`), y sin ella dice para qué se usan los datos. No se guarda qué frase se aceptó.
 
 - **Confirmación.** Al enviar el formulario recibe un email con un enlace (`/torneos/confirmar/{token}`). La página solo muestra la inscripción: el botón **Confirmar inscripción** la confirma, de modo que un rastreador de enlaces no confirma nada. Al confirmar se envía el email de inscripción habitual y se avisa a la organización. Un enlace vencido muestra «Este enlace ya no es válido» y, si las inscripciones siguen abiertas, invita a volver a apuntarse.
 - **Modo `hold`.** La plaza queda reservada hasta el plazo (`hold_hours`), que nunca pasa del cierre de inscripciones (o del inicio del evento si no hay cierre). Un torneo reserva como máximo `max_unconfirmed_held` plazas sin confirmar a la vez: las demás inscripciones esperan sin plaza.

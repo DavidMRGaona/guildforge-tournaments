@@ -13,14 +13,13 @@ import type {
 import HelpLink from '@/components/knowledge/HelpLink.vue';
 import ParticipantInformation from '@/components/records/ParticipantInformation.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
-import CheckboxField from '../../components/form/CheckboxField.vue';
+import GuestDataConsent from '../../components/form/GuestDataConsent.vue';
 import MyMatchCard from '../../components/MyMatchCard.vue';
 import { useTournaments } from '../../composables/useTournaments';
 import { statusBadgeClasses } from '../../utils/statusColors';
 import { useAuth } from '@/composables/useAuth';
 import { useVerificationGate } from '@/composables/useVerificationGate';
 import { useNotifications } from '@/composables/useNotifications';
-import { useRoutes } from '@/composables/useRoutes';
 import { VENUE_TIMEZONE } from '@/utils/datetime';
 import { csrfHeaders, isCsrfFailure } from '@/utils/csrf';
 
@@ -29,7 +28,6 @@ type FormErrors = Partial<Record<GuestRegistrationField, string | undefined>>;
 const props = defineProps<TournamentShowProps>();
 
 const { t, locale } = useI18n();
-const routes = useRoutes();
 const {
     formatStatus,
     formatPoints,
@@ -929,38 +927,14 @@ const handleWithdrawKeydown = (event: KeyboardEvent): void => {
                         </div>
 
                         <!-- GDPR Consent -->
-                        <div>
-                            <CheckboxField
-                                id="guest-gdpr"
-                                v-model="guestForm.gdpr_consent"
-                                required
-                                :disabled="guestFormProcessing"
-                                :aria-invalid="!!guestFormErrors.gdpr_consent"
-                                :aria-describedby="
-                                    guestFormErrors.gdpr_consent ? 'guest-gdpr-error' : undefined
-                                "
-                            >
-                                <span class="text-base-muted">
-                                    {{ t('tournaments.public.gdpr_consent') }}
-                                    <a
-                                        :href="routes.legal.privacy"
-                                        target="_blank"
-                                        class="text-primary underline hover:no-underline"
-                                    >
-                                        {{ t('tournaments.public.privacy_policy') }}
-                                    </a>
-                                    <span class="text-error" aria-label="required">*</span>
-                                </span>
-                            </CheckboxField>
-                            <p
-                                v-if="guestFormErrors.gdpr_consent"
-                                id="guest-gdpr-error"
-                                class="mt-1 text-sm text-error"
-                                role="alert"
-                            >
-                                {{ guestFormErrors.gdpr_consent }}
-                            </p>
-                        </div>
+                        <GuestDataConsent
+                            id="guest-gdpr"
+                            v-model="guestForm.gdpr_consent"
+                            :policy-url="tournamentPrivacyPolicyUrl"
+                            :without-policy="t('tournaments.public.data_consent')"
+                            :error="guestFormErrors.gdpr_consent"
+                            :disabled="guestFormProcessing"
+                        />
 
                         <!-- Before sending: what happens next, and whether this browser already registered -->
                         <p

@@ -35,7 +35,7 @@ Verás "¡Check-in realizado!" con la hora, y tu inscripción pasa a **Registrad
 
 1. Pulsa el enlace al check-in del correo de tu inscripción, o abre la página del torneo: sin iniciar sesión, el recuadro **Check-in** dice cuándo abre y, mientras está abierto, tiene el botón **Hacer check-in**.
 2. Escribe el correo con el que te inscribiste.
-3. Marca que aceptas el tratamiento de tus datos según la **política de privacidad**.
+3. Marca que aceptas el tratamiento de tus datos.
 4. Pulsa **Hacer check-in**.
 
 Antes tienes que haber confirmado tu inscripción con el enlace del correo.

@@ -332,6 +332,7 @@ return [
 
     'validation' => [
         'gdpr_consent_required' => 'You must accept the privacy policy',
+        'data_consent_required' => 'You must accept the processing of your data',
         'registration_closes_after_start' => 'Registration cannot close after the event starts (:date)',
     ],
 

@@ -103,6 +103,7 @@ use Modules\Tournaments\Infrastructure\Activity\AnnouncesActivityChanges;
 use Modules\Tournaments\Infrastructure\Activity\TournamentActivitySource;
 use Modules\Tournaments\Infrastructure\Calendar\TournamentAttendanceSource;
 use Modules\Tournaments\Infrastructure\EventParticipants\TournamentEventParticipantSource;
+use Modules\Tournaments\Infrastructure\Legal\PrivacyPolicyLink;
 use Modules\Tournaments\Infrastructure\Legal\TournamentsPolicyPieces;
 use Modules\Tournaments\Infrastructure\Linking\TournamentLinkableRecordSource;
 use Modules\Tournaments\Infrastructure\Mail\TournamentMailSubjectTitleSource;
@@ -634,6 +635,7 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
             'userRegistration' => $this->getUserRegistrationForCurrentRoute(...),
             'canRegister' => $this->getCanRegisterForCurrentRoute(...),
             'guestConfirmation' => $this->getGuestConfirmationForCurrentRoute(...),
+            'tournamentPrivacyPolicyUrl' => $this->getPrivacyPolicyUrlForCurrentRoute(...),
         ]);
     }
 
@@ -655,6 +657,18 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
         }
 
         return app(GuestConfirmationQueryInterface::class)->forTournament($tournament->id);
+    }
+
+    /**
+     * Where the guest form of the event page links the privacy policy: null without such a form too.
+     */
+    private function getPrivacyPolicyUrlForCurrentRoute(): ?string
+    {
+        $eventId = auth()->guest() ? $this->getEventIdFromCurrentRoute() : null;
+
+        return $eventId !== null && $this->findTournamentByEventId($eventId) instanceof TournamentResponseDTO
+            ? app(PrivacyPolicyLink::class)->url()
+            : null;
     }
 
     /**
@@ -1203,7 +1217,7 @@ final class TournamentsServiceProvider extends ModuleServiceProvider
                 module: $this->moduleName(),
                 order: 20, // After game-tables (10)
                 props: [],
-                dataKeys: ['tournament', 'userRegistration', 'canRegister', 'guestConfirmation'],
+                dataKeys: ['tournament', 'userRegistration', 'canRegister', 'guestConfirmation', 'tournamentPrivacyPolicyUrl'],
             ),
             new SlotRegistrationDTO(
                 slot: 'profile-sections',

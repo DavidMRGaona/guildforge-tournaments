@@ -11,6 +11,7 @@ function mountPage(props: Partial<TournamentCheckInProps> = {}): VueWrapper {
             tournament: tournament(),
             userRegistration: null,
             checkInWindow: { status: 'open', opens_at: null, closes_at: null },
+            tournamentPrivacyPolicyUrl: '/politica-de-privacidad',
             ...props,
         } as TournamentCheckInProps,
     });
@@ -46,5 +47,14 @@ describe('CheckIn', () => {
         expect(
             wrapper.find('label[for="checkin-gdpr"] [data-testid="checkbox-box"]').exists()
         ).toBe(true);
+    });
+
+    it('asks for the data of the check-in, not of a new registration, without a published policy', () => {
+        const label = mountPage({ tournamentPrivacyPolicyUrl: null }).get(
+            'label[for="checkin-gdpr"]'
+        );
+
+        expect(label.text()).toContain('Acepto el tratamiento de mis datos para hacer el check-in');
+        expect(label.find('a').exists()).toBe(false);
     });
 });

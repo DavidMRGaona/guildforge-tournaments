@@ -26,6 +26,7 @@ use Modules\Tournaments\Application\Services\TournamentParticipantInformationInt
 use Modules\Tournaments\Application\Services\TournamentQueryServiceInterface;
 use Modules\Tournaments\Application\Services\UserDataProviderInterface;
 use Modules\Tournaments\Http\CheckInWindow;
+use Modules\Tournaments\Infrastructure\Legal\PrivacyPolicyLink;
 use Modules\Tournaments\Infrastructure\Surveys\TournamentSurveySubjectSource;
 
 final class TournamentController extends Controller
@@ -119,6 +120,7 @@ final class TournamentController extends Controller
                 ? $this->matchQuery->findPlayerMatch($tournament->id, (string) $user->id)?->toArray()
                 : null,
             'guestConfirmation' => $this->guestConfirmation->forTournament($tournament->id),
+            'tournamentPrivacyPolicyUrl' => $user === null ? app(PrivacyPolicyLink::class)->url() : null,
             // Its surveys, through the core: a surveys module answers, and without one nothing shows
             'surveyLinks' => $user !== null ? $this->surveyLinksFor($tournament->id, (string) $user->id) : null,
             // «Información para los inscritos»: the lines only for its participants and organizers, never the text to anybody else

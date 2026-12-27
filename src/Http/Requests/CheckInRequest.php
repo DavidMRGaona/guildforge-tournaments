@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Modules\Tournaments\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\Tournaments\Http\Requests\Concerns\AsksForDataConsent;
 
 final class CheckInRequest extends FormRequest
 {
+    use AsksForDataConsent;
+
     public function authorize(): bool
     {
         return true;
@@ -38,8 +41,7 @@ final class CheckInRequest extends FormRequest
         return [
             'email.required' => __('validation.required', ['attribute' => 'email']),
             'email.email' => __('validation.email', ['attribute' => 'email']),
-            'gdpr_consent.required' => __('tournaments::messages.validation.gdpr_consent_required'),
-            'gdpr_consent.accepted' => __('tournaments::messages.validation.gdpr_consent_required'),
+            ...$this->consentMessages(),
         ];
     }
 }

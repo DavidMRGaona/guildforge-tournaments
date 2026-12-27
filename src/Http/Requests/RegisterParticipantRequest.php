@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Modules\Tournaments\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\Tournaments\Http\Requests\Concerns\AsksForDataConsent;
 
 final class RegisterParticipantRequest extends FormRequest
 {
+    use AsksForDataConsent;
+
     public function authorize(): bool
     {
         return true;
@@ -40,8 +43,7 @@ final class RegisterParticipantRequest extends FormRequest
     {
         return [
             'guest_email.required_with' => __('tournaments::messages.errors.guest_email_required'),
-            'gdpr_consent.required' => __('tournaments::messages.validation.gdpr_consent_required'),
-            'gdpr_consent.accepted' => __('tournaments::messages.validation.gdpr_consent_required'),
+            ...$this->consentMessages(),
         ];
     }
 }
