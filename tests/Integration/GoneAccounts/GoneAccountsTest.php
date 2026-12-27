@@ -198,6 +198,35 @@ final class GoneAccountsTest extends ModuleTestCase
         $this->assertCount(1, $this->bell());
     }
 
+    /**
+     * The address of the tournament may be anybody's: it reads the name given without an account, and
+     * nothing tells it there was one, nor its name (tournaments#259).
+     */
+    public function test_a_registration_made_as_a_guest_is_told_by_the_name_given_then(): void
+    {
+        $this->guest('ana@example.test', 'Ana');
+
+        $this->leave('deactivate');
+
+        $mails = $this->mails();
+        $this->assertSame(['torneos@example.test'], array_column($mails, 'to'));
+        $this->assertStringContainsString('Ana', $mails[0]['text']);
+        $this->assertStringNotContainsString('Ruiz', $mails[0]['text']);
+        // The bell of the managers says what the panel shows of that registration
+        $this->assertStringContainsString('Ana', $this->bell()[0]['title']);
+        $this->assertStringNotContainsString('Ruiz', $this->bell()[0]['title']);
+    }
+
+    public function test_a_guest_of_an_account_anonymized_while_the_job_works_is_named_to_nobody(): void
+    {
+        $registration = $this->guest('ana@example.test', 'Ana');
+
+        app(ParticipantManagementServiceInterface::class)->withdrawGoneAccount($registration->id, null);
+
+        $this->assertStatus(ParticipantStatus::Withdrawn, $registration);
+        $this->assertStringNotContainsString('Ana', $this->mails()[0]['text']);
+    }
+
     #[DataProvider('waysOfLeaving')]
     public function test_a_guest_who_may_be_somebody_else_with_the_same_address_stays(string $way): void
     {

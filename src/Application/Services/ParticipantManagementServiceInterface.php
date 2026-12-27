@@ -200,7 +200,8 @@ interface ParticipantManagementServiceInterface
      * nothing changes once the tournament or its event has started. The organization is told in the
      * same transaction, the person is not. Called holding the account (AccountPresenceInterface).
      *
-     * @param  string|null  $name  The account's name, null once it is anonymized
+     * @param  string|null  $name  The account's name, null once it is anonymized. A registration made without
+     *                             signing in is told by the name given then, not by this one
      * @param  bool  $tellAfterCommit  while the account is being erased: the notices wait for the caller's commit
      * @return bool Whether there was something to withdraw
      */
