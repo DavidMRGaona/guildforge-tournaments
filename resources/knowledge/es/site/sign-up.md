@@ -18,7 +18,7 @@ Te inscribes desde la página del torneo o desde la ficha de su evento, en el re
 
 Verás "Inscripción realizada correctamente" y, en lugar del botón, **Ya estás inscrito** con el estado de tu inscripción. También te llega un correo.
 
-En la lista de participantes, las rondas y la clasificación sales con tu **nombre público**, el que eliges en **Ajustes de la cuenta**. La organización ve además el nombre de tu cuenta.
+En la lista de participantes, las rondas y la clasificación sales con tu **nombre público**, el que eliges en **Ajustes de la cuenta**. Quien gestiona los torneos en la web ve además el nombre de tu cuenta. El correo de avisos del torneo recibe tu nombre público y tu email.
 
 ### El estado de tu inscripción
 

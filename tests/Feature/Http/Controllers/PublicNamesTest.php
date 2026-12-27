@@ -165,7 +165,7 @@ final class PublicNamesTest extends ModuleTestCase
             ->assertDontSee('Cuenta Primera');
     }
 
-    public function test_the_mails_name_the_rival_in_public_and_the_account_to_the_organization(): void
+    public function test_the_mails_name_everybody_in_public(): void
     {
         // Who has no public name cannot report nor dispute: the core asks for one first
         $this->two->update(['display_name' => 'Luis']);
@@ -188,7 +188,10 @@ final class PublicNamesTest extends ModuleTestCase
         $toReporter = $this->mailsTo($this->one->email);
         $this->assertStringContainsString('Luis', $toReporter);
         $this->assertStringNotContainsString('Cuenta Segunda', $toReporter);
-        $this->assertStringContainsString('Cuenta Segunda', $this->mailsTo('organizacion@example.com'));
+        // The address is written by hand and may be anybody's (tournaments#259)
+        $toAddress = $this->mailsTo('organizacion@example.com');
+        $this->assertStringContainsString('Luis', $toAddress);
+        $this->assertStringNotContainsString('Cuenta', $toAddress);
     }
 
     /**

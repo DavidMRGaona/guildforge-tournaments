@@ -14,7 +14,8 @@ use Modules\Tournaments\Domain\Enums\MatchResult;
 trait DescribesMatches
 {
     /**
-     * As the other players read it. The person and the organization read the account name ($accountName).
+     * As the other players and the address for the notices read it. Only the person and whoever manages
+     * tournaments, in the bell, read the account name ($accountName).
      */
     private function nameOf(?Participant $participant, bool $accountName = false): string
     {

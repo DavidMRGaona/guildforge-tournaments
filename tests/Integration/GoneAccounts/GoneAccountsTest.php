@@ -141,7 +141,9 @@ final class GoneAccountsTest extends ModuleTestCase
         $this->assertSame([$this->gone->id], json_decode((string) $this->bell()[0]['actors'], true));
         $mails = $this->mails();
         $this->assertSame(['torneos@example.test'], array_column($mails, 'to'));
-        $this->assertStringContainsString('Ana Ruiz', $mails[0]['text']);
+        // By the public name: the address may be anybody's (tournaments#259)
+        $this->assertStringContainsString('Ana', $mails[0]['text']);
+        $this->assertStringNotContainsString('Ruiz', $mails[0]['text']);
         $this->assertStringNotContainsString('ana@example.test', $mails[0]['text']);
         $this->assertStringNotContainsString('Email:', $mails[0]['text']);
     }

@@ -483,6 +483,19 @@ Solo entra lo que quien mira ya vería en la página del torneo, con la misma re
 | Un jugador informa del resultado (`MatchResultReported`) | El rival: con confirmación, que lo confirme o lo discuta; sin confirmación, que ya cuenta y que hable con la organización si no es correcto; si es invitado, que lo confirmará la organización |
 | El rival discute el resultado (`MatchResultDisputed`) | El email de notificaciones del torneo y quien informó, con el motivo |
 
+### Qué nombre se enseña
+
+El nombre de la cuenta (`users.name`), que suele ser el nombre y los apellidos reales, es solo para el equipo (#228, #259). `UserDataProvider` da el público como `public_name`.
+
+| Dónde | Con nombre público | Sin nombre público |
+|---|---|---|
+| Participantes, rondas, clasificación, su rival y los correos entre jugadores | El nombre público | "Participante sin nombre público" |
+| Correos al email de notificaciones del torneo, que puede ser de cualquiera | El nombre público | "Participante sin nombre público" |
+| Panel, y campana de quien gestiona torneos | El nombre de la cuenta | El nombre de la cuenta |
+| Saludo de los correos a la propia persona | El nombre de la cuenta | El nombre de la cuenta |
+
+Quien se inscribió sin cuenta sale con el nombre que dio. `AccountNameNeverShownTest` recorre todas las salidas y falla si vuelve a salir el nombre de la cuenta.
+
 Con la confirmación por email, el email de inscripción (`ParticipantRegistered`) se envía al confirmar. Los avisos de aprobación, cancelación y descalificación van al email de la cuenta o al del invitado solo si este lo confirmó (o la organización lo avaló antes, por ejemplo al hacer el check-in); a una dirección sin confirmar no se envía nada. `MatchResultConfirmed` se emite al confirmar un informe, sin correo.
 
 ## Permisos
