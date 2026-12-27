@@ -16,6 +16,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Tournaments\Application\DTOs\Response\TournamentResponseDTO;
+use Modules\Tournaments\Infrastructure\Legal\PrivacyPolicyLink;
 use Modules\Tournaments\Notifications\Concerns\BuildsEditableTournamentMail;
 use Modules\Tournaments\Notifications\Concerns\NoticesTournamentOnTheSite;
 use Modules\Tournaments\Notifications\EditableMails\RegistrationConfirmedEditableMail;
@@ -119,8 +120,11 @@ final class ParticipantRegisteredToParticipant extends Notification implements H
 
         EditableMailMessage::extraButtons($message, $content);
 
-        // A legal notice, never a slot: the association's text cannot take it away
-        $message->line(__('tournaments::messages.emails.registration_confirmed.gdpr_notice'));
+        // A legal notice, never a slot: the association's text cannot take it away. It names the privacy policy
+        // only while there is one to read when the mail goes out
+        $message->line(app(PrivacyPolicyLink::class)->url() !== null
+            ? __('tournaments::messages.emails.registration_confirmed.gdpr_notice')
+            : __('tournaments::messages.emails.registration_confirmed.data_use'));
 
         return EditableMailMessage::signOff($message, $content, static fn (MailMessage $mail): MailMessage => $awaitingApproval
             ? $mail

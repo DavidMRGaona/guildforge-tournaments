@@ -9,11 +9,13 @@ use App\Application\Services\SettingsServiceInterface;
 use App\Infrastructure\Persistence\Eloquent\Models\EventModel;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use Carbon\CarbonImmutable;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Log;
 use Inertia\Testing\AssertableInertia as Assert;
 use Mockery;
 use Modules\Tournaments\Domain\Enums\TournamentStatus;
 use Modules\Tournaments\Infrastructure\Persistence\Eloquent\Models\TournamentModel;
+use Modules\Tournaments\Notifications\ParticipantRegisteredToParticipant;
 use RuntimeException;
 use Tests\Support\Modules\ModuleTestCase;
 
@@ -81,6 +83,20 @@ final class UnpublishedPrivacyPolicyTest extends ModuleTestCase
 
         $this->publishPolicy();
         $this->assertConsentAskedAs('Debes aceptar la política de privacidad');
+    }
+
+    /**
+     * A fixed line, that the association cannot change
+     */
+    public function test_the_registration_mail_names_the_policy_only_while_it_can_be_read(): void
+    {
+        $lines = fn (): array => ParticipantRegisteredToParticipant::preview(null, guest: true, awaitingApproval: false)
+            ->toMail(new AnonymousNotifiable)->outroLines;
+
+        $this->assertContains('Usamos tus datos para gestionar tu participación en este torneo.', $lines());
+
+        $this->publishPolicy();
+        $this->assertContains('Tus datos serán tratados conforme a nuestra política de privacidad.', $lines());
     }
 
     public function test_without_knowing_whether_it_is_published_no_form_links_it(): void

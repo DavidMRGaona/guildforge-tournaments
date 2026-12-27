@@ -832,6 +832,8 @@ return [
             'cancel_intro' => 'If you need to cancel your registration, you can do it with this link:',
             'cancel_link' => 'Cancel registration',
             'gdpr_notice' => 'Your data will be processed according to our privacy policy.',
+            // Instead of the line above while the site has no published policy
+            'data_use' => 'We use your data to manage your participation in this tournament.',
         ],
         'registration_pending' => [
             'subject' => 'Registration received: :tournament',
