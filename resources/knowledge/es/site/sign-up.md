@@ -47,7 +47,7 @@ Solo en los torneos que admiten invitados:
 
 1. Pulsa **Inscribirse**. Se abre **Registro como invitado**.
 2. Escribe tu **Nombre** y tu **Correo electrónico**.
-3. Marca que aceptas el tratamiento de tus datos según la **política de privacidad**.
+3. Marca que aceptas el tratamiento de tus datos.
 4. Pulsa **Inscribirse**.
 5. Abre el correo "Confirma tu inscripción en…" y pulsa **Confirmar inscripción**.
 6. En la página que se abre, vuelve a pulsar **Confirmar inscripción**.
@@ -62,7 +62,7 @@ Antes de enviar, el formulario te dice cómo funciona la confirmación en ese to
 > [!TIP]
 > Si después creas una cuenta con el mismo correo y lo verificas, al inscribirte desde ella tu inscripción de invitado pasa a tu cuenta: "Ya tenías una inscripción como invitado y ahora está en tu cuenta.".
 
-La **política de privacidad** dice cuánto tiempo se guardan tu nombre y tu correo después de que el torneo acabe o se cancele. Cuando se borran, en las rondas y la clasificación apareces como **Invitado/a**.
+Si {{site_name}} tiene publicada su política de privacidad, en ella pone cuánto tiempo se guardan tu nombre y tu correo después de que el torneo acabe o se cancele. Cuando se borran, en las rondas y la clasificación apareces como **Invitado/a**.
 
 ## Si algo no sale bien
 

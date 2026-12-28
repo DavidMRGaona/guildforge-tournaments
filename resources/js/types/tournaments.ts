@@ -294,6 +294,8 @@ export interface TournamentShowProps {
     /** When the self check-in opens and closes; visitors reach its page from the tournament page */
     checkInWindow: CheckInWindow;
     guestConfirmation: GuestConfirmationTerms | null;
+    /** Where the privacy policy is read; null while the site has none published */
+    tournamentPrivacyPolicyUrl: string | null;
     /** Its surveys for this person, when a surveys module offers any */
     surveyLinks?: TournamentSurveyLinks | null;
     /** The player's match of the current round, for them only */
@@ -370,6 +372,8 @@ export interface EventTournamentSectionProps {
     userRegistration: Participant | null;
     canRegister: boolean;
     guestConfirmation: GuestConfirmationTerms | null;
+    /** Where the privacy policy is read; null while the site has none published */
+    tournamentPrivacyPolicyUrl: string | null;
 }
 
 /**
@@ -393,6 +397,8 @@ export interface TournamentCheckInProps {
     tournament: Tournament;
     userRegistration: Participant | null;
     checkInWindow: CheckInWindow;
+    /** Where the privacy policy is read; null while the site has none published */
+    tournamentPrivacyPolicyUrl: string | null;
 }
 
 /**

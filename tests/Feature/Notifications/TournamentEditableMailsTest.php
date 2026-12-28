@@ -8,6 +8,7 @@ use App\Application\Mail\Content\Contracts\EditableMailInterface;
 use App\Application\Mail\Content\DTOs\EditableMailRegistrationDTO;
 use App\Application\Mail\Content\Services\EditableMailRegistryInterface;
 use App\Application\Mail\Content\Services\MailContentStoreInterface;
+use App\Application\Services\SettingsServiceInterface;
 use App\Application\Services\TimezoneServiceInterface;
 use App\Domain\Mail\Content\MailButton;
 use App\Domain\Mail\Content\MailContentDocument;
@@ -56,6 +57,8 @@ final class TournamentEditableMailsTest extends ModuleTestCase
 
         app()->setLocale('es');
         app('router')->getRoutes()->refreshNameLookups();
+        app(SettingsServiceInterface::class)->set('legal_privacy_content', '<p>Política</p>');
+        app(SettingsServiceInterface::class)->set('legal_privacy_published', '1');
     }
 
     /**

@@ -35,6 +35,7 @@ function mountSection(
             userRegistration: props.userRegistration ?? null,
             canRegister: props.canRegister ?? true,
             guestConfirmation: null,
+            tournamentPrivacyPolicyUrl: null,
         },
         attachTo: document.body,
         global:
@@ -260,6 +261,9 @@ describe('EventTournamentSection', () => {
                 'label[for="event-guest-gdpr"] [data-testid="checkbox-box"]'
             )
         ).not.toBeNull();
+        expect(openDialog()?.textContent).toContain(
+            'Acepto el tratamiento de mis datos para gestionar mi inscripción'
+        );
         wrapper.unmount();
     });
 });

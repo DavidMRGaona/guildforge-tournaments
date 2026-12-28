@@ -332,6 +332,7 @@ return [
 
     'validation' => [
         'gdpr_consent_required' => 'Debes aceptar la política de privacidad',
+        'data_consent_required' => 'Debes aceptar el tratamiento de tus datos',
         'registration_closes_after_start' => 'El cierre de inscripción no puede ser posterior al inicio del evento (:date)',
     ],
 
@@ -831,6 +832,8 @@ return [
             'cancel_intro' => 'Si necesitas cancelar tu inscripción, puedes hacerlo usando el siguiente enlace:',
             'cancel_link' => 'Cancelar inscripción',
             'gdpr_notice' => 'Tus datos serán tratados conforme a nuestra política de privacidad.',
+            // Instead of the line above while the site has no published policy
+            'data_use' => 'Usamos tus datos para gestionar tu participación en este torneo.',
         ],
         'registration_pending' => [
             'subject' => 'Inscripción recibida: :tournament',

@@ -175,6 +175,7 @@ export default {
             withdraw_title: 'Cancel registration',
             withdraw_confirm: 'Are you sure you want to cancel your registration?',
             gdpr_consent: 'I accept the processing of my data according to the',
+            data_consent: 'I accept the processing of my data to manage my registration',
             privacy_policy: 'privacy policy',
             already_registered: 'Already registered',
             registered_status: 'Status: {status}',
@@ -286,7 +287,7 @@ export default {
             not_registered: 'You are not registered for this tournament',
             window_opens_at: 'Check-in opens on {date} at {time}',
             window_closed_started: 'Check-in has closed',
-            gdpr_consent: 'I accept the processing of my data according to the',
+            data_consent: 'I accept the processing of my data to check in',
             connection_error:
                 'The check-in could not be completed. Check your connection and try again.',
         },

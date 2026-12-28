@@ -332,6 +332,7 @@ return [
 
     'validation' => [
         'gdpr_consent_required' => 'You must accept the privacy policy',
+        'data_consent_required' => 'You must accept the processing of your data',
         'registration_closes_after_start' => 'Registration cannot close after the event starts (:date)',
     ],
 
@@ -831,6 +832,8 @@ return [
             'cancel_intro' => 'If you need to cancel your registration, you can do it with this link:',
             'cancel_link' => 'Cancel registration',
             'gdpr_notice' => 'Your data will be processed according to our privacy policy.',
+            // Instead of the line above while the site has no published policy
+            'data_use' => 'We use your data to manage your participation in this tournament.',
         ],
         'registration_pending' => [
             'subject' => 'Registration received: :tournament',

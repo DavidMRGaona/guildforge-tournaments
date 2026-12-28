@@ -23,6 +23,7 @@ use Modules\Tournaments\Domain\Exceptions\InvalidStateTransitionException;
 use Modules\Tournaments\Domain\Exceptions\ParticipantNotFoundException;
 use Modules\Tournaments\Http\CheckInWindow;
 use Modules\Tournaments\Http\Requests\CheckInRequest;
+use Modules\Tournaments\Infrastructure\Legal\PrivacyPolicyLink;
 
 final class TournamentCheckInController extends Controller
 {
@@ -66,6 +67,7 @@ final class TournamentCheckInController extends Controller
             'tournament' => $tournament->toArray(),
             'userRegistration' => $userRegistration,
             'checkInWindow' => $checkInWindow,
+            'tournamentPrivacyPolicyUrl' => $user === null ? app(PrivacyPolicyLink::class)->url() : null,
             'eventStartDate' => $timezone->iso($eventStartDate),
             'seo' => $this->seo->forPage(new SeoPageDTO(
                 title: (string) __('tournaments::messages.seo.check_in_title', ['name' => $tournament->name]),

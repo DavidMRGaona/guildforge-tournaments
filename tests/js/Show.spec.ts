@@ -21,6 +21,7 @@ function mountPage(
             canCheckIn: false,
             checkInWindow: { status: 'not_available', opens_at: null, closes_at: null },
             guestConfirmation: null,
+            tournamentPrivacyPolicyUrl: null,
             participantInformation: [],
             ...props,
         },
@@ -275,6 +276,7 @@ describe('Show', () => {
                 canCheckIn: false,
                 checkInWindow: { status: 'not_available', opens_at: null, closes_at: null },
                 guestConfirmation: null,
+                tournamentPrivacyPolicyUrl: null,
                 participantInformation: [],
             },
             attachTo: document.body,
@@ -291,6 +293,9 @@ describe('Show', () => {
         expect(
             document.querySelector('label[for="guest-gdpr"] [data-testid="checkbox-box"]')
         ).not.toBeNull();
+        expect(document.querySelector('label[for="guest-gdpr"]')?.textContent).toContain(
+            'Acepto el tratamiento de mis datos para gestionar mi inscripción'
+        );
         wrapper.unmount();
     });
 });

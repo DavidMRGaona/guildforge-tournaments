@@ -10,11 +10,10 @@ import type {
 } from '../../types/tournaments';
 import HelpLink from '@/components/knowledge/HelpLink.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
-import CheckboxField from '../../components/form/CheckboxField.vue';
+import GuestDataConsent from '../../components/form/GuestDataConsent.vue';
 import { useAuth } from '@/composables/useAuth';
 import { useVerificationGate } from '@/composables/useVerificationGate';
 import { useNotifications } from '@/composables/useNotifications';
-import { useRoutes } from '@/composables/useRoutes';
 import { VENUE_TIMEZONE } from '@/utils/datetime';
 import { csrfHeaders, isCsrfFailure } from '@/utils/csrf';
 
@@ -23,7 +22,6 @@ type FormErrors = Partial<Record<CheckInField, string | undefined>>;
 const props = defineProps<TournamentCheckInProps>();
 
 const { t, locale } = useI18n();
-const routes = useRoutes();
 const { isAuthenticated } = useAuth();
 const { error: notifyError, success: notifySuccess } = useNotifications();
 // A signed-in user checks in as themselves, which is closed to accounts that must verify their email
@@ -339,38 +337,14 @@ const handleEmailCheckIn = async (): Promise<void> => {
                             </div>
 
                             <!-- GDPR Consent -->
-                            <div>
-                                <CheckboxField
-                                    id="checkin-gdpr"
-                                    v-model="emailForm.gdpr_consent"
-                                    required
-                                    :disabled="isProcessing"
-                                    :aria-invalid="!!formErrors.gdpr_consent"
-                                    :aria-describedby="
-                                        formErrors.gdpr_consent ? 'checkin-gdpr-error' : undefined
-                                    "
-                                >
-                                    <span class="text-base-muted">
-                                        {{ t('tournaments.check_in.gdpr_consent') }}
-                                        <a
-                                            :href="routes.legal.privacy"
-                                            target="_blank"
-                                            class="text-primary underline hover:no-underline"
-                                        >
-                                            {{ t('tournaments.public.privacy_policy') }}
-                                        </a>
-                                        <span class="text-error" aria-label="required">*</span>
-                                    </span>
-                                </CheckboxField>
-                                <p
-                                    v-if="formErrors.gdpr_consent"
-                                    id="checkin-gdpr-error"
-                                    class="mt-1 text-sm text-error"
-                                    role="alert"
-                                >
-                                    {{ formErrors.gdpr_consent }}
-                                </p>
-                            </div>
+                            <GuestDataConsent
+                                id="checkin-gdpr"
+                                v-model="emailForm.gdpr_consent"
+                                :policy-url="tournamentPrivacyPolicyUrl"
+                                :without-policy="t('tournaments.check_in.data_consent')"
+                                :error="formErrors.gdpr_consent"
+                                :disabled="isProcessing"
+                            />
 
                             <BaseButton
                                 type="submit"
